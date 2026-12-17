@@ -64,7 +64,7 @@ assert.match(js, /exampleBooksSeeded:library\.exampleBooksSeeded/, 'library back
 assert.match(js, /exampleBooksSeeded:data\.exampleBooksSeeded!==false/, 'library imports must not silently recreate intentionally deleted sample books');
 assert.match(js, /function safeIdentifier\(/, 'imported identifiers must be constrained before reaching HTML attributes');
 assert.match(js, /textBudget=20\*1024\*1024/, 'normalisation must enforce a total text budget');
-assert.match(js, /slice\(0,10000\)/, 'project entries must have an upper bound');
+assert.match(js, /entryCount>=10000/, 'project entries must have an upper bound');
 assert.match(js, /Object\.prototype\.hasOwnProperty\.call\(FORMAT_PRESETS,source\.format\)/, 'preset lookup must reject inherited object keys');
 assert.match(js, /if\(file\.size>25\*1024\*1024\)/, 'backup import must enforce a file-size ceiling');
 assert.match(js, /if\(library\.books\.length>=100\)/, 'single-book imports must respect the library limit');
