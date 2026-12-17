@@ -264,3 +264,26 @@ select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-vis
 /* Branded destructive confirmation action. */
 #modalConfirm.danger{border-color:#a65348;background:#a65348;color:#fff}
 #modalConfirm.danger:hover{background:#8f4339;border-color:#8f4339;color:#fff}
+
+/* Library landing state: editing controls exist only while a publication is open. */
+.app.library-mode .sidebar{display:none!important}
+.app.library-mode .main{width:100%;max-width:none;padding:clamp(22px,5vw,64px)}
+.app.library-mode .main-inner{max-width:1180px;margin:0 auto}
+.library-home{min-height:calc(100vh - 150px);display:flex;flex-direction:column;gap:28px}
+.library-home-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:12px 0 24px;border-bottom:1px solid var(--line)}
+.library-home-heading h1{font:clamp(34px,5vw,54px)/1.08 var(--serif);font-weight:500;margin:9px 0}
+.library-home-heading p{max-width:620px;color:var(--muted);font-size:13px;line-height:1.7;margin:0}
+.library-home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.library-home-card{min-width:0;padding:24px;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow-soft,0 8px 24px #00000008);display:flex;flex-direction:column;gap:13px}
+.library-home-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.library-home-count{font:10px var(--mono);color:var(--muted)}
+.library-home-card h2{font:25px/1.2 var(--serif);font-weight:500;margin:0}
+.library-home-card p{font-size:12px;line-height:1.6;color:var(--muted);margin:0;min-height:38px}
+.library-home-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
+.library-home-empty{grid-column:1/-1;padding:48px 24px;text-align:center;border:1px dashed var(--line)}
+.library-home-empty h2{font:26px var(--serif);font-weight:500}
+.library-home-empty p{font-size:12px;color:var(--muted)}
+.library-home-foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line);font:10px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.workspace-menu-card:disabled{opacity:.38;cursor:not-allowed;transform:none!important;background:#f5f4f0}
+.workspace-menu-card:disabled:hover{border-color:#eeece7;background:#f5f4f0}
+@media(max-width:700px){.library-home-heading{align-items:flex-start;flex-direction:column}.library-home-grid{grid-template-columns:1fr}.library-home{min-height:0}.app.library-mode .main{padding:25px 16px 55px}.library-home-card{padding:19px}}
