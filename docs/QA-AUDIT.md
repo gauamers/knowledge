@@ -12,7 +12,8 @@ Reviewed the current `index.html`, external stylesheet, and application runtime.
    - Locked `contenteditable` elements stopped matching the field detector after their editable state was changed to false.
    - Programmatic autofocus in modals, the navigation search, and newly created sections could bypass the intended first-touch state.
    - The second activation could fail to reopen the virtual keyboard if the field was already focused.
-   - Corrected field detection, retained the managed-field marker while locked, restored the original contenteditable mode, removed automatic focus from writing fields, and added a controlled blur/refocus handoff on the second activation.
+- Programmatic autofocus could focus a newly inserted field before the MutationObserver locked it.
+   - Corrected field detection, retained the managed-field marker while locked, restored the original contenteditable mode, synchronously locks on focusin, removed automatic focus from writing fields, and added a controlled blur/refocus handoff on the second activation.
    - Original read-only and disabled fields are not converted into editable fields.
 
 2. **Library backup import**
@@ -28,6 +29,9 @@ Reviewed the current `index.html`, external stylesheet, and application runtime.
 4. **Empty-home shortcuts**
    - The empty-home design and library cards referenced obsolete header button IDs.
    - They now call the relevant functions directly.
+
+8. **Stale browser assets**
+   - Added version query strings to the CSS and JavaScript asset URLs so browsers are less likely to reuse an older cached runtime after deployment.
 
 5. **Structured JSON export**
    - The export action depended on the legacy header backup button, which is removed by the menu design.
@@ -48,7 +52,7 @@ Reviewed the current `index.html`, external stylesheet, and application runtime.
 - No large inline style or script blocks remain in the HTML shell.
 - Required static application IDs exist and are unique.
 - The workflow, import picker, JSON export, and two-tap activation safeguards are checked by `tests/smoke-check.mjs`.
-- A GitHub Actions workflow now runs these checks on pushes and pull requests to `main`.
+- A GitHub Actions workflow is configured to run these checks on pushes and pull requests to `main`. No workflow run was returned by GitHub during this audit, so CI execution is not yet confirmed.
 - Asset URLs include a version query to reduce stale browser-cache behaviour.
 
 ## Not yet verified
