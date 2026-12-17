@@ -62,6 +62,7 @@ test('hostile imported text is rendered as text, not executable markup', async (
 });
 
 test('backup export and malformed import are handled', async ({ page }) => {
+  await page.getByRole('button', { name: /open publication/i }).first().click();
   await page.getByRole('button', { name: /menu/i }).click();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: /export backup/i }).click();
