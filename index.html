@@ -170,6 +170,40 @@ body[data-book-template="fieldguide"] .book-cover{background:linear-gradient(145
 .workspace-menu-note{max-width:190px;font-size:9px;line-height:1.6;color:var(--muted);text-align:right}
 @media(max-width:600px){.topbar{height:auto;min-height:62px;padding:10px 13px}.brand-sub{font-size:8px}.workspace-menu-trigger{min-width:86px;padding:9px 11px}.workspace-menu-overlay{padding:10px;align-items:flex-end}.workspace-menu-panel{max-height:92vh;padding:20px 16px;border-radius:8px 8px 0 0}.workspace-menu-grid{grid-template-columns:1fr;gap:7px}.workspace-menu-card{min-height:72px}.workspace-menu-bottom{display:block}.workspace-menu-note{max-width:none;text-align:left;margin-top:12px}.workspace-current{align-items:flex-start;flex-direction:column}.workspace-current select{max-width:none;width:100%}}
 
+
+/* Reference-inspired central navigation overlay */
+.topbar{height:66px;padding:0 clamp(14px,3vw,30px)}
+.top-actions{gap:10px}
+.workspace-menu-trigger{min-width:104px;padding:10px 17px;font-size:12px}
+.workspace-menu-trigger span{margin-right:7px}
+.workspace-menu-overlay{position:fixed;inset:0;z-index:110;background:rgba(22,24,22,.48);backdrop-filter:blur(7px);display:none;align-items:center;justify-content:center;padding:24px}
+.workspace-menu-overlay.open{display:flex}
+.workspace-menu-panel{width:min(850px,94vw);max-height:min(86vh,900px);overflow:auto;background:#fff;border:1px solid #e8e6df;border-radius:22px;box-shadow:0 28px 100px #0003;padding:clamp(20px,3.5vw,34px);color:#262923;animation:workspacePanelIn .18s ease-out}
+@keyframes workspacePanelIn{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+.workspace-menu-search{height:42px;border:1px solid #ecebe7;border-radius:22px;display:flex;align-items:center;gap:10px;padding:0 13px;margin-bottom:25px;color:#92958e}
+.workspace-menu-search>span{font-size:22px}
+.workspace-menu-search input{border:0;outline:0;box-shadow:none;flex:1;min-width:0;font-size:12px;background:transparent;color:#262923}
+.workspace-menu-search button{border:0;background:transparent;color:#777;font-size:23px;line-height:1;padding:2px 4px}
+.workspace-menu-heading h2{font:clamp(24px,3vw,31px)/1.15 var(--serif);font-weight:500;margin:7px 0}
+.workspace-menu-heading p{font-size:11px;color:#777b73;margin:0 0 17px}
+.workspace-current{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:12px 14px;background:#f8f7f3;border:1px solid #eeece5;border-radius:12px;margin-bottom:22px}
+.workspace-current strong{display:block;font:15px var(--serif);margin-top:4px}
+.workspace-current select{max-width:48%;min-width:150px;border:1px solid #e4e1d8;border-radius:8px;background:white;padding:9px;color:#343830;font-size:11px}
+.workspace-menu-section{margin:19px 0 0}
+.workspace-menu-section-title{font:9px var(--mono);letter-spacing:.16em;color:#92958e;margin:0 0 10px}
+.workspace-menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.workspace-menu-card{display:flex;align-items:center;gap:12px;min-height:78px;text-align:left;padding:12px 14px;border:1px solid #eeece7;border-radius:13px;background:#fff;color:#292d27;transition:.16s}
+.workspace-menu-card:hover{border-color:#c7d1c5;background:#f8faf7;transform:translateY(-1px)}
+.workspace-menu-card.featured{background:#faf7f3;border-color:#e5ddd2}
+.workspace-menu-card[hidden],.workspace-menu-section[hidden]{display:none!important}
+.workspace-menu-icon{width:34px;height:34px;display:grid;place-items:center;flex-shrink:0;background:#f3f1eb;border-radius:50%;color:#687765;font:20px var(--serif)}
+.workspace-menu-card>span:nth-child(2){flex:1;min-width:0}
+.workspace-menu-card b{display:block;font:14px var(--serif);font-weight:600}
+.workspace-menu-card small{display:block;font-size:10px;line-height:1.45;color:#858980;margin-top:4px}
+.workspace-menu-empty{display:none;padding:25px 4px;color:#777;font-size:12px}
+.workspace-menu-footer{border-top:1px solid #eeece7;padding-top:14px;margin-top:22px;color:#92958e;font-size:9px}
+@media(max-width:600px){.topbar{height:auto;min-height:62px;padding:10px 13px}.workspace-menu-trigger{min-width:86px;padding:9px 12px}.workspace-menu-overlay{padding:10px;align-items:center}.workspace-menu-panel{width:100%;max-height:88vh;padding:17px 15px;border-radius:17px}.workspace-menu-search{margin-bottom:19px}.workspace-menu-grid{grid-template-columns:1fr;gap:7px}.workspace-menu-card{min-height:67px;padding:10px 12px}.workspace-current{align-items:flex-start;flex-direction:column}.workspace-current select{max-width:none;width:100%}}
+
 </style>
 </head>
 <body>
@@ -399,6 +433,26 @@ function addAdvancedGuideSteps(){guideSteps.push(
 
 
 addAdvancedGuideSteps();enhanceHomeWorkflow();setupLibraryControls();applyBookDesign();
+function setupWorkspaceMenu(){
+ const top=document.querySelector('.top-actions');if(!top||document.getElementById('workspaceMenuBtn'))return;
+ const status=document.getElementById('saveStatus');
+ top.querySelectorAll(':scope > *').forEach(el=>{if(el!==status)el.style.display='none'});
+ const trigger=document.createElement('button');trigger.id='workspaceMenuBtn';trigger.className='btn primary workspace-menu-trigger';trigger.innerHTML='<span aria-hidden="true">☰</span> Menu';trigger.setAttribute('aria-haspopup','dialog');top.appendChild(trigger);
+ const overlay=document.createElement('div');overlay.id='workspaceMenuOverlay';overlay.className='workspace-menu-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','workspaceMenuTitle');
+ overlay.innerHTML='<section class="workspace-menu-panel"><div class="workspace-menu-search"><span aria-hidden="true">⌕</span><input id="workspaceMenuSearch" type="search" placeholder="Search tools and destinations…" aria-label="Search menu"><button id="workspaceMenuClose" aria-label="Close menu">×</button></div><div class="workspace-menu-heading"><div class="eyebrow">KNOWLEDGE · NAVIGATION</div><h2 id="workspaceMenuTitle">Where would you like to go?</h2><p>Choose a workspace destination or publication action.</p></div><div class="workspace-current"><div><span class="eyebrow">ACTIVE PUBLICATION</span><strong id="workspaceActiveBook"></strong></div><select id="workspaceBookSelect" aria-label="Switch publication"></select></div><div class="workspace-menu-section"><div class="workspace-menu-section-title">PRIMARY DESTINATIONS</div><div class="workspace-menu-grid"><button class="workspace-menu-card featured" data-menu-action="newBook"><span class="workspace-menu-icon">＋</span><span><b>Create a new book</b><small>Start a separate publication.</small></span></button><button class="workspace-menu-card" data-menu-action="books"><span class="workspace-menu-icon">▤</span><span><b>My books</b><small>Open, duplicate or organise your library.</small></span></button><button class="workspace-menu-card" data-menu-action="design"><span class="workspace-menu-icon">▧</span><span><b>Book design</b><small>Choose page format and editorial template.</small></span></button><button class="workspace-menu-card" data-menu-action="preview"><span class="workspace-menu-icon">◫</span><span><b>Publication preview</b><small>Review and print your publication.</small></span></button></div></div><div class="workspace-menu-section"><div class="workspace-menu-section-title">CONTENT CREATION</div><div class="workspace-menu-grid"><button class="workspace-menu-card" data-menu-action="chapter"><span class="workspace-menu-icon">Ⅰ</span><span><b>Add a chapter</b><small>Create a major subject division.</small></span></button><button class="workspace-menu-card" data-menu-action="entry"><span class="workspace-menu-icon">✎</span><span><b>New entry</b><small>Write a concept or subject page.</small></span></button></div></div><div class="workspace-menu-section"><div class="workspace-menu-section-title">UTILITIES</div><div class="workspace-menu-grid"><button class="workspace-menu-card" data-menu-action="studio"><span class="workspace-menu-icon">⌘</span><span><b>Studio tools</b><small>Typography, quality checks and editorial tools.</small></span></button><button class="workspace-menu-card" data-menu-action="tutorial"><span class="workspace-menu-icon">▣</span><span><b>Tutorial & workflow</b><small>Learn the recommended creation process.</small></span></button><button class="workspace-menu-card" data-menu-action="backup"><span class="workspace-menu-icon">⇩</span><span><b>Export library backup</b><small>Save all publications in one file.</small></span></button><button class="workspace-menu-card" data-menu-action="import"><span class="workspace-menu-icon">⇧</span><span><b>Import backup</b><small>Restore a library or add an older book.</small></span></button></div></div><div class="workspace-menu-empty" id="workspaceMenuEmpty">No matching destinations.</div><div class="workspace-menu-footer">Your publications are stored locally in this browser.</div></section>';
+ document.body.appendChild(overlay);
+ const close=()=>{overlay.classList.remove('open');document.getElementById('workspaceMenuSearch').value='';filter('')};
+ const refresh=()=>{const sel=document.getElementById('workspaceBookSelect');sel.innerHTML=library.books.map(b=>'<option value="'+b.id+'" '+(b.id===library.activeId?'selected':'')+'>'+esc(b.name)+'</option>').join('');document.getElementById('workspaceActiveBook').textContent=state.title||'Untitled book'};
+ const filter=q=>{q=q.trim().toLowerCase();let visible=0;overlay.querySelectorAll('.workspace-menu-card').forEach(card=>{const show=!q||card.textContent.toLowerCase().includes(q);card.hidden=!show;if(show)visible++});overlay.querySelectorAll('.workspace-menu-section').forEach(section=>{section.hidden=!section.querySelector('.workspace-menu-card:not([hidden])')});document.getElementById('workspaceMenuEmpty').style.display=visible?'none':'block'};
+ trigger.onclick=()=>{refresh();overlay.classList.add('open');document.getElementById('workspaceMenuSearch').focus()};
+ document.getElementById('workspaceMenuClose').onclick=close;
+ overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+ document.getElementById('workspaceMenuSearch').addEventListener('input',e=>filter(e.target.value));
+ document.getElementById('workspaceBookSelect').onchange=e=>{close();switchBook(e.target.value)};
+ overlay.querySelectorAll('[data-menu-action]').forEach(b=>b.onclick=()=>{const action=b.dataset.menuAction;close();if(action==='newBook')createBook();else if(action==='books')manageLibrary();else if(action==='design')editBookSettings();else if(action==='chapter')addChapter();else if(action==='entry')addEntry(null);else if(action==='preview')openBook();else if(action==='studio')openStudioTools();else if(action==='tutorial')openGuide();else if(action==='backup')libraryBackup();else if(action==='import')document.getElementById('backupFile').click()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ const oldRefresh=refreshBookSelector;refreshBookSelector=function(){oldRefresh();if(overlay.classList.contains('open'))refresh()};
+}
 setupWorkspaceMenu();
 const previousRender=render;render=function(){previousRender();bindWorkflowClicks();applyBookDesign()};
 const previousBackupExport=document.getElementById('backupExport').onclick;document.getElementById('backupExport').onclick=libraryBackup;
