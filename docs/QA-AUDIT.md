@@ -63,3 +63,13 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 No browser storage was cleared or migrated during this audit. Existing content is retained through the normalisation path. Before any future storage migration, export a library backup and keep it outside the browser.
 
 - Additional architecture cleanup: consolidated persistence into one canonical `save()` implementation and moved the editorial workflow into a normal `renderWorkflowPanel()` helper. Neither storage nor home rendering is monkey-patched now.
+
+## Follow-up: library/editor separation and menu interaction
+
+- Added an explicit `bookIsOpen` runtime state. A stored last-active publication is not treated as an open editing session.
+- Startup now presents the library landing screen. The user must choose **Open publication** or create a new book before chapter, group, entry, design or preview actions become available.
+- The chapter-creation command is guarded in JavaScript as well as being absent from the library landing screen. Group and entry creation have equivalent guards.
+- Rebuilt menu interaction using direct listeners on the close control and each menu action instead of relying on delegated `closest()` event handling.
+- The menu now marks book-dependent actions disabled when no publication is open. Its publication selector includes an explicit no-selection state.
+- Added a dedicated library landing screen with open, duplicate, delete and create actions. The editing sidebar is removed from that state.
+- Static checks cover the new state transitions and direct event bindings. Real-device browser interaction still requires manual verification.
