@@ -94,3 +94,10 @@ No browser storage was cleared or migrated during this audit. Existing content i
 - JavaScript parser check passed before the commit.
 - The adversarial suite and static smoke suite are now part of CI; their current run must complete before this batch is marked CI-verified.
 - No claim is made about real-browser interaction, Android keyboard behaviour, or print output until those are exercised on actual browsers.
+
+
+## Follow-up: expanded editorial quality audit
+
+- The Studio Quality Audit now checks duplicate internal identifiers, duplicate entry titles within a folder, duplicate group titles within a chapter, empty chapters/groups/pages, placeholder headings, missing lexical categories, missing definitions and meanings, missing source metadata, unusually long sections, and unsupported section display settings.
+- Diagnostics distinguish warnings from editorial suggestions and retain entry links where a correction can be made in context.
+- The audit remains advisory: an empty field is not automatically a defect, and the user retains control over editorial decisions.
