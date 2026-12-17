@@ -46,7 +46,7 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 - The menu panel exists in the HTML before runtime initialisation.
 - All ten menu actions are present and have handlers.
 - The project/library integrity assertions pass.
-- The smoke suite passed in GitHub Actions **run #50**, on commit `1fb06248e979978bbf93ed8fc2c2373c5641c7d5`.
+- The smoke suite passed in GitHub Actions **run #54**, on commit `05143e3a68596b1b072c1ad4b0aac2372ec4b59b`. The expanded suite also verifies that every static menu action has a runtime handler and that retired selectors do not return.
 
 ## Known limitations and remaining checks
 
@@ -55,7 +55,7 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 - **Print/PDF pagination and page dimensions still need inspection** in desktop and mobile browsers.
 - **Live GitHub Pages delivery has not been independently verified.** Matching source asset tokens do not prove that the published site is serving the latest commit.
 - Destructive actions still use native browser confirmation dialogs. They function, but they are not yet visually consistent with the custom modal system.
-- The stylesheet retains responsive cascade overrides where they are currently needed. This audit removed confirmed orphaned selectors and duplicate menu rules; it did not flatten every responsive override into a single rule.
+- A source scan found no remaining unreferenced CSS class selectors beyond fragments of the Google Fonts URL. The stylesheet retains responsive cascade overrides where they are currently needed; this audit did not flatten every responsive override into a single rule.
 - Data remains in browser `localStorage`; there is no cloud synchronisation.
 
 ## Data safety
