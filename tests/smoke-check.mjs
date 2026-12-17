@@ -15,7 +15,7 @@ new Function(js);
 
 const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
 assert.equal(new Set(ids).size, ids.length, 'static HTML IDs must be unique');
-for (const id of ['app','saveStatus','tutorialBtn','backupFile','previewBtn','searchInput','tree','mainContent','modalBackdrop','modalFields','modalConfirm']) {
+for (const id of ['app','saveStatus','tutorialBtn','backupFile','workspaceMenuBtn','searchInput','tree','mainContent','modalBackdrop','modalFields','modalConfirm']) {
   assert.ok(ids.includes(id), 'required application element missing: ' + id);
 }
 
@@ -35,10 +35,15 @@ assert.match(js, /suppressFocusout\.add\(el\)/);
 assert.match(js, /if\(isField\(el\)&&!enabled\.has\(el\)\)lock\(el\)/);
 assert.doesNotMatch(js, /workspaceMenuSearch'\)\.focus\(\)/, 'menu autofocus must not bypass the two-tap gate');
 assert.doesNotMatch(js, /first\.focus\(\)/, 'modal autofocus must not bypass the two-tap gate');
-assert.match(js, /el\.id!=='backupFile'/, 'menu cleanup must preserve the hidden file picker');
+assert.match(js, /el\.id!=='backupFile'&&el\.id!=='workspaceMenuBtn'/, 'menu cleanup must preserve the canonical menu trigger and hidden file picker');
+assert.doesNotMatch(html, /id=[\"'](?:backupExport|backupImport|previewBtn|newEntryTop)[\"']/, 'legacy header controls must not exist in the document');
+assert.doesNotMatch(js, /setupLibraryControls|studioToolsBtn|newEntryTop|previewBtn/, 'legacy header injection and bindings must be removed');
+assert.doesNotMatch(js, /const previousRender=render/, 'the old fallback renderer must not replace the canonical renderer');
+assert.match(js, /function setupWorkspaceMenu\(\)/, 'the central workspace menu must be initialized');
+assert.match(js, /function seedExampleBooks\(\)/, 'the two reference books must be seeded');
 assert.ok(js.includes("html.replace('</section><section class=\"home-note\">'"), 'workflow must be inserted into the current home layout');
 assert.match(js, /if\(action==='design'\)editBookSettings\(\)/, 'workflow actions must call current functions');
-assert.match(js, /knowledge-studio-backup/, 'single-book JSON export/import format must remain available');
+assert.match(js, /data\.project\|\|data/, 'legacy single-book backups must remain importable');
 assert.doesNotMatch(js, /\\\\n/, 'Markdown/CSV exports must not contain literal escaped line-break sequences');
 
 console.log('Knowledge static smoke checks passed.');
