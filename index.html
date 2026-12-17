@@ -536,6 +536,7 @@ const previousRender=render;render=function(){
 const previousBackupExport=document.getElementById('backupExport').onclick;document.getElementById('backupExport').onclick=libraryBackup;
 document.getElementById('backupFile').onchange=async ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;try{await importLibraryFile(file)}catch(err){alert('Could not import this backup. Check that it is a valid Knowledge backup.')}finally{ev.target.value=''}};
 render();save();
+setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host.textContent.trim()){try{selected={type:'home',id:null};render()}catch(err){console.error('Home recovery failed',err)}}},120);
 })();
 
 /* Global two-tap writing gate.
@@ -546,7 +547,7 @@ render();save();
  if(window.__knowledgeTwoTapWritingInstalled)return;
  window.__knowledgeTwoTapWritingInstalled=true;
  const WAIT=2000, armed=new WeakMap(), enabled=new WeakSet();
- const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable="true"],[contenteditable=""]';
+ const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable="true"],[contenteditable=""],[data-two-tap-locked="true"]';
  function isField(el){
   if(!el||el.nodeType!==1)return false;
   if(el.matches('textarea'))return true;
@@ -614,15 +615,6 @@ render();save();
   if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const prior=armed.get(el);if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus()}else arm(el)}
  },true);
 })();
-
-// Final first-visit recovery: render after the document has settled, then
-// guarantee a visible home panel even if an earlier startup hook failed.
-setTimeout(()=>{
- const host=document.getElementById('mainContent');
- if(host&&!host.textContent.trim()){
-  try{selected={type:'home',id:null};render()}catch(err){console.error('Home recovery failed',err)}
- }
-},120);
 </script>
 </body>
 </html>
