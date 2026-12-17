@@ -1,6 +1,6 @@
 # Knowledge Studio — Code audit
 
-Date: 2026-12-16
+Date: 2026-12-17
 
 ## Scope
 
@@ -65,3 +65,13 @@ Reviewed the current `index.html`, external stylesheet, and application runtime.
 ## Data safety
 
 The application continues to use browser localStorage. The audit did not intentionally clear, migrate, or overwrite the user's local browser data. Export a library backup before any future storage migration.
+
+
+## Follow-up audit — 2026-12-17
+
+- The latest published commit's CI run was inspected. JavaScript syntax passed, but the smoke suite failed because its menu-cleanup assertion still expected the previous button-based implementation. The assertion was stale: the current trigger is the native `details` wrapper.
+- The menu panel is now semantic HTML inside the native `details` element rather than markup injected by JavaScript. This allows the panel to become visible independently of the menu initialisation routine. JavaScript binds to the one canonical panel instead of generating a duplicate.
+- Removed the superseded first set of menu CSS rules. The active menu styles now have one authoritative definition.
+- CSS and JavaScript asset URLs now share one release token so the browser requests a matched pair.
+- Removed an unused legacy-save alias.
+- A fresh CI run and real-browser interaction testing are still required. Static checks do not certify Android keyboard behaviour, visual layout, or print pagination.
