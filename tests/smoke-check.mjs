@@ -42,3 +42,10 @@ assert.match(js, /knowledge-studio-backup/, 'single-book JSON export/import form
 assert.doesNotMatch(js, /\\\\n/, 'Markdown/CSV exports must not contain literal escaped line-break sequences');
 
 console.log('Knowledge static smoke checks passed.');
+
+assert.match(js, /function seedExampleBooks\(\)/);
+assert.match(js, /exampleBooksSeeded:!!raw\.exampleBooksSeeded/);
+assert.match(js, /sample-compendium/);
+assert.match(js, /sample-monograph/);
+assert.match(js, /newBookModel/);
+assert.match(js, /21/);
