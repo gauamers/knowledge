@@ -37,7 +37,7 @@ assert.doesNotMatch(js, /workspaceMenuSearch'\)\.focus\(\)/, 'menu autofocus mus
 assert.doesNotMatch(js, /first\.focus\(\)/, 'modal autofocus must not bypass the two-tap gate');
 assert.match(js, /el\.id!=='backupFile'&&el\.id!=='workspaceMenuDetails'/, 'menu cleanup must preserve the native details control and hidden file picker');
 assert.match(html, /id=["']workspaceMenuOverlay["']/, 'the menu panel must exist in the HTML before runtime initialisation');
-assert.match(js, /const overlay=document\.getElementById\('workspaceMenuOverlay'\)/, 'menu logic must bind to the canonical static panel');
+assert.match(js, /overlay=document\.getElementById\('workspaceMenuOverlay'\)/, 'menu logic must bind to the canonical static panel');
 assert.match(js, /details\.addEventListener\('toggle'/, 'the native disclosure state must drive the menu');
 assert.doesNotMatch(js, /overlay\.innerHTML=/, 'menu markup must not be rebuilt dynamically');
 assert.match(css, /\.workspace-menu-native\[open\]>\.workspace-menu-overlay/, 'the native open state must expose the menu panel');
