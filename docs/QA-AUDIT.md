@@ -101,3 +101,9 @@ No browser storage was cleared or migrated during this audit. Existing content i
 - The Studio Quality Audit now checks duplicate internal identifiers, duplicate entry titles within a folder, duplicate group titles within a chapter, empty chapters/groups/pages, placeholder headings, missing lexical categories, missing definitions and meanings, missing source metadata, unusually long sections, and unsupported section display settings.
 - Diagnostics distinguish warnings from editorial suggestions and retain entry links where a correction can be made in context.
 - The audit remains advisory: an empty field is not automatically a defect, and the user retains control over editorial decisions.
+
+
+## Follow-up: safe spreadsheet exports
+
+- CSV cells now neutralise formula-leading values (including values beginning with whitespace followed by `=`, `+`, `-` or `@`) before quoting and escaping. This reduces spreadsheet formula-injection risk when exported metadata is opened in spreadsheet software.
+- Added regression coverage for common formula prefixes and ordinary text preservation.
