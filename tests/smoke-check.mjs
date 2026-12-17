@@ -103,3 +103,5 @@ assert.match(js, /function renderLibraryWorkspace\(/, 'the library must have a d
 assert.match(js, /button\.addEventListener\('click',event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);if\(button\.disabled\)return;/, 'menu actions must have direct click handlers');
 assert.match(js, /closeButton\.addEventListener\('click'/, 'menu close control must have a direct click handler');
 assert.match(css, /\.app\.library-mode \.sidebar\{display:none!important\}/, 'editing sidebar must be absent in library mode');
+
+assert.match(css, /\.app\.library-mode \.layout\{grid-template-columns:minmax\(0,1fr\)\}/, 'library landing must reclaim the full workspace width when the sidebar is removed');
