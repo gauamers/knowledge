@@ -260,3 +260,7 @@ select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-vis
 .workspace-menu-native>summary::-webkit-details-marker{display:none}
 .workspace-menu-native>.workspace-menu-overlay{display:none;visibility:hidden;opacity:0;pointer-events:none}
 .workspace-menu-native[open]>.workspace-menu-overlay{display:flex!important;visibility:visible;opacity:1;pointer-events:auto}
+
+/* Branded destructive confirmation action. */
+#modalConfirm.danger{border-color:#a65348;background:#a65348;color:#fff}
+#modalConfirm.danger:hover{background:#8f4339;border-color:#8f4339;color:#fff}
