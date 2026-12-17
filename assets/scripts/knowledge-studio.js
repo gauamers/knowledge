@@ -142,7 +142,7 @@ function safeMarkdown(value){
  const flush=()=>{if(para.length){out.push('<p>'+para.map(inline).join('<br>')+'</p>');para=[]}if(list.length){out.push('<ul>'+list.map(x=>'<li>'+inline(x)+'</li>').join('')+'</ul>');list=[]}};
  lines.forEach(line=>{const t=line.trim();if(!t){flush();return}if(/^#{1,3} /.test(t)){flush();const n=t.match(/^#+/)[0].length;out.push('<h'+(n+2)+'>'+inline(t.replace(/^#{1,3} /,''))+'</h'+(n+2)+'>')}else if(/^[-•] /.test(t)){if(para.length)flush();list.push(t.slice(2))}else if(/^> /.test(t)){flush();out.push('<blockquote>'+inline(t.slice(2))+'</blockquote>')}else{if(list.length)flush();para.push(t)}});flush();return out.join('');
 }
-function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
+function csvCell(v){const value=String(v??'');const protectedValue=/^[\s]*[=+\-@]/.test(value)?"'"+value:value;return '"'+protectedValue.replace(/"/g,'""')+'"'}
 function downloadText(name,text,mime='text/plain'){const blob=new Blob([text],{type:mime+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function entryMarkdown(e,l){let out='# '+e.title+'\n\n';if(e.pronunciation)out+='**Pronunciation:** '+e.pronunciation+'\n';if(e.partOfSpeech)out+='**Category:** '+e.partOfSpeech+'\n';if(e.tags?.length)out+='**Tags:** '+e.tags.join(', ')+'\n';if(e.shortDefinition)out+='\n> '+e.shortDefinition+'\n';if(e.meaning)out+='\n## Meaning\n\n'+e.meaning+'\n';(e.blocks||[]).forEach(b=>{if(b.content?.trim())out+='\n## '+b.label+'\n\n'+b.content+'\n'});if(e.sources)out+='\n## Sources\n\n'+e.sources+'\n';if(l)out+='\n---\n*'+l.c.name+' / '+l.g.name+'*\n';return out}
 function auditProject(){
