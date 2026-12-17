@@ -283,3 +283,11 @@ select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-vis
 .top-actions #backupFile{display:none!important}
 .workspace-menu-trigger{min-width:104px}
 @media(max-width:600px){.topbar{height:60px;min-height:60px;padding:0 14px;flex-wrap:nowrap;align-items:center}.top-actions{width:auto;min-width:0;overflow:visible;display:flex;flex-wrap:nowrap;gap:7px;padding:0}.top-actions .status{display:none!important}.top-actions #tutorialBtn,.top-actions #workspaceMenuBtn{display:inline-flex!important;white-space:nowrap}.workspace-menu-trigger{min-width:84px;padding:9px 11px}}
+
+/* Native disclosure control: menu opening does not depend on JavaScript click handlers. */
+.workspace-menu-native{position:relative;display:inline-block}
+.workspace-menu-native>summary{list-style:none;cursor:pointer}
+.workspace-menu-native>summary::-webkit-details-marker{display:none}
+.workspace-menu-native[open]>.workspace-menu-overlay{display:flex!important;visibility:visible;opacity:1;pointer-events:auto}
+.workspace-menu-native>.workspace-menu-overlay{display:none;visibility:hidden;opacity:0;pointer-events:none}
+.workspace-menu-native .workspace-menu-overlay.open{display:flex}
