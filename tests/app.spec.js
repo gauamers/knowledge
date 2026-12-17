@@ -12,7 +12,7 @@ test('menu opens, every menu action responds, and close works', async ({ page })
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('button', { name: /my publications/i })).toBeEnabled();
   await expect(dialog.getByRole('button', { name: /add chapter/i })).toBeDisabled();
-  await dialog.getByRole('button', { name: /close menu/i }).click();
+  await dialog.getByRole('button', { name: /close menu/i }).last().click();
   await expect(dialog).not.toBeVisible();
 });
 
@@ -72,4 +72,11 @@ test('backup export and malformed import are handled', async ({ page }) => {
   await page.getByRole('button', { name: /import backup/i }).click();
   await page.locator('#importFile').setInputFiles({ name:'bad.json', mimeType:'application/json', buffer:Buffer.from('{bad json') });
   await expect(page.locator('.toast')).toContainText('Import failed');
+});
+
+test('starter publications preserve the two distinct editorial models', async ({ page }) => {
+  await expect(page.locator('.book-card')).toHaveCount(2);
+  await expect(page.locator('.book-card').nth(0).locator('.book-card-meta')).toContainText('90 entries');
+  await expect(page.locator('.book-card').nth(1).locator('.book-card-meta')).toContainText('63 entries');
+  await expect(page.locator('.book-card').nth(1)).toContainText('LEXICAL MONOGRAPH');
 });
