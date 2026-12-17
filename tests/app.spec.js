@@ -145,3 +145,54 @@ test('duplicate and delete publication use working confirmation controls', async
   await page.getByRole('button', { name: /delete publication/i }).click();
   await expect(cards).toHaveCount(2);
 });
+
+test('migrates an existing local Knowledge library without losing its entries', async ({ page }) => {
+  await page.evaluate(() => {
+    localStorage.setItem('knowledge-studio-library-v3', JSON.stringify({
+      books: [{
+        id: 'legacy-book-001',
+        name: 'Legacy Knowledge Book',
+        project: {
+          title: 'Old internal title',
+          model: 'monograph',
+          chapters: [{
+            name: 'Legacy chapter',
+            groups: [{
+              name: 'Legacy folder',
+              entries: [{
+                title: 'however',
+                pronunciation: '/haʊˈɛvə/',
+                partOfSpeech: 'adverb',
+                shortDefinition: 'Introduces a contrast.',
+                meaning: 'A contrastive discourse marker.',
+                blocks: [{ label: 'Example', content: 'The claim is plausible; however, evidence is limited.' }]
+              }]
+            }]
+          }]
+        }
+      }],
+      activeId: 'legacy-book-001'
+    }));
+  });
+  await page.reload();
+  await expect(page.locator('.book-card')).toContainText('Legacy Knowledge Book');
+  await page.getByRole('button', { name: /open publication/i }).click();
+  await expect(page.locator('.tree-entry')).toContainText('however');
+  await page.locator('.tree-entry').click();
+  await expect(page.locator('#entryDefinition')).toHaveValue('Introduces a contrast.');
+  await expect(page.locator('#sectionList')).toContainText('The claim is plausible');
+});
+
+test('imports a single legacy publication as an additional book', async ({ page }) => {
+  await page.locator('[data-action="menu"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: /import backup/i }).click();
+  const singleBook = {
+    title: 'Imported Single Book',
+    chapters: [{ name: 'Chapter', groups: [{ name: 'Folder', entries: [{ title: 'Entry', shortDefinition: 'Legacy definition.' }] }] }]
+  };
+  await page.locator('#importFile').setInputFiles({ name:'single.json', mimeType:'application/json', buffer:Buffer.from(JSON.stringify(singleBook)) });
+  await expect(page.locator('#formDialog')).toBeVisible();
+  await page.getByRole('button', { name: /add publication/i }).click();
+  await expect(page.locator('.book-card')).toContainText('Imported Single Book');
+  await expect(page.locator('.book-card')).toHaveCount(3);
+});
