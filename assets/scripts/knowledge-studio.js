@@ -201,48 +201,37 @@ const BOOK_TEMPLATES={
  fieldguide:{name:'Field Guide',desc:'Practical observations, classifications, examples and quick-reference blocks.',cover:'IDENTIFY · UNDERSTAND · APPLY',accent:'#65734a'},
  minimal:{name:'Minimalist Monograph',desc:'Restrained typography, quiet pages and long-form reading.',cover:'A STUDY IN IDEAS',accent:'#55585a'}
 };
+function safeIdentifier(value,seen){const raw=typeof value==='string'?value:'';let id=/^[A-Za-z0-9_-]{6,80}$/.test(raw)?raw:uid();if(seen.has(id))id=uid();while(seen.has(id))id=uid();seen.add(id);return id}
+function safeText(value,fallback='',max=50000){if(value===null||value===undefined)return fallback;if(typeof value!=='string'&&typeof value!=='number'&&typeof value!=='boolean')return fallback;return String(value).replace(/\u0000/g,'').slice(0,max)}
 function normaliseProject(p){
- const source=p&&typeof p==='object'?p:{};
- const chapters=(Array.isArray(source.chapters)?source.chapters:[]).map(rawChapter=>{
-  const chapter=rawChapter&&typeof rawChapter==='object'?rawChapter:{};
-  const groups=(Array.isArray(chapter.groups)?chapter.groups:[]).map(rawGroup=>{
-   const group=rawGroup&&typeof rawGroup==='object'?rawGroup:{};
-   const entries=(Array.isArray(group.entries)?group.entries:[]).map(rawEntry=>{
-    const entry=rawEntry&&typeof rawEntry==='object'?rawEntry:{};
-    const blocks=(Array.isArray(entry.blocks)?entry.blocks:[]).map(rawBlock=>{
-     const block=rawBlock&&typeof rawBlock==='object'?rawBlock:{};
-     return {...block,id:block.id||uid(),label:String(block.label||'Notes'),content:String(block.content||''),columns:Number(block.columns)===2?2:1,align:['left','center','right'].includes(block.align)?block.align:'left',font:['serif','sans','mono'].includes(block.font)?block.font:'serif',fontSize:['small','medium','large'].includes(block.fontSize)?block.fontSize:'medium'};
-    });
-    return {...entry,id:entry.id||uid(),title:String(entry.title||'Untitled entry'),pronunciation:String(entry.pronunciation||''),partOfSpeech:String(entry.partOfSpeech||''),shortDefinition:String(entry.shortDefinition||''),meaning:String(entry.meaning||''),blocks};
-   });
-   return {...group,id:group.id||uid(),name:String(group.name||'Untitled group'),description:String(group.description||''),entries};
+ const source=p&&typeof p==='object'&&!Array.isArray(p)?p:{},seen=new Set();let entryCount=0,blockCount=0,textBudget=20*1024*1024;const bounded=(v,fallback,max)=>{const value=safeText(v,fallback,max),out=value.slice(0,textBudget);textBudget-=out.length;return out};
+ const chapters=(Array.isArray(source.chapters)?source.chapters:[]).slice(0,200).map(rawChapter=>{
+  const chapter=rawChapter&&typeof rawChapter==='object'&&!Array.isArray(rawChapter)?rawChapter:{};
+  const groups=(Array.isArray(chapter.groups)?chapter.groups:[]).slice(0,100).map(rawGroup=>{
+   const group=rawGroup&&typeof rawGroup==='object'&&!Array.isArray(rawGroup)?rawGroup:{};
+   const entries=(Array.isArray(group.entries)?group.entries:[]).slice(0,500).map(rawEntry=>{
+    if(entryCount>=10000)return null;entryCount++;
+    const entry=rawEntry&&typeof rawEntry==='object'&&!Array.isArray(rawEntry)?rawEntry:{};
+    const blocks=(Array.isArray(entry.blocks)?entry.blocks:[]).slice(0,40).map(rawBlock=>{
+     if(blockCount>=30000)return null;blockCount++;
+     const block=rawBlock&&typeof rawBlock==='object'&&!Array.isArray(rawBlock)?rawBlock:{};
+     return {...block,id:safeIdentifier(block.id,seen),label:bounded(block.label,'Notes',180),content:bounded(block.content,'',100000),columns:Number(block.columns)===2?2:1,align:['left','center','right'].includes(block.align)?block.align:'left',font:['serif','sans','mono'].includes(block.font)?block.font:'serif',fontSize:['small','medium','large'].includes(block.fontSize)?block.fontSize:'medium'};
+    }).filter(Boolean);
+    return {...entry,id:safeIdentifier(entry.id,seen),title:bounded(entry.title,'Untitled entry',240)||'Untitled entry',pronunciation:bounded(entry.pronunciation,'',240),partOfSpeech:bounded(entry.partOfSpeech,'',120),shortDefinition:bounded(entry.shortDefinition,'',12000),meaning:bounded(entry.meaning,'',50000),blocks};
+   }).filter(Boolean);
+   return {...group,id:safeIdentifier(group.id,seen),name:bounded(group.name,'Untitled group',240)||'Untitled group',description:bounded(group.description,'',4000),entries};
   });
-  return {...chapter,id:chapter.id||uid(),name:String(chapter.name||'Untitled chapter'),description:String(chapter.description||''),groups};
+  return {...chapter,id:safeIdentifier(chapter.id,seen),name:bounded(chapter.name,'Untitled chapter',240)||'Untitled chapter',description:bounded(chapter.description,'',4000),groups};
  });
- return {...source,title:String(source.title||'Untitled book'),subtitle:String(source.subtitle||''),chapters,updatedAt:source.updatedAt||new Date().toISOString(),format:Object.prototype.hasOwnProperty.call(FORMAT_PRESETS,source.format)?source.format:'a4p',template:Object.prototype.hasOwnProperty.call(BOOK_TEMPLATES,source.template)?source.template:'encyclopedia',model:source.model==='monograph'?'monograph':'compendium'};
+ return {...source,title:bounded(source.title,'Untitled book',240)||'Untitled book',subtitle:bounded(source.subtitle,'',2000),chapters,updatedAt:bounded(source.updatedAt,new Date().toISOString(),80),format:Object.prototype.hasOwnProperty.call(FORMAT_PRESETS,source.format)?source.format:'a4p',template:Object.prototype.hasOwnProperty.call(BOOK_TEMPLATES,source.template)?source.template:'encyclopedia',model:source.model==='monograph'?'monograph':'compendium'};
 }
-function readLibrary(){
- try{
-  const raw=JSON.parse(localStorage.getItem(LIBRARY_KEY));
-  if(raw&&Array.isArray(raw.books)&&raw.books.length){
-   const seen=new Set();
-   const books=raw.books.map(b=>{
-    let id=b.id||uid();if(seen.has(id))id=uid();seen.add(id);
-    const project=normaliseProject(b.project||b);
-    return {id,name:String(b.name||project.title||'Untitled book'),project};
-   });
-   const activeId=raw.activeId==null?null:(books.some(b=>b.id===raw.activeId)?raw.activeId:null);
-   return {books,activeId,exampleBooksSeeded:!!raw.exampleBooksSeeded};
-  }
- }catch(e){}
- return null;
-}
+function readLibrary(){try{const raw=JSON.parse(localStorage.getItem(LIBRARY_KEY));if(!raw||typeof raw!=='object'||!Array.isArray(raw.books))return null;const seenBooks=new Set();const books=raw.books.filter(b=>b&&typeof b==='object'&&!Array.isArray(b)).slice(0,100).map(b=>{const id=safeIdentifier(b.id,seenBooks),project=normaliseProject(b.project&&typeof b.project==='object'?b.project:b);return {id,name:safeText(b.name,project.title||'Untitled book',240)||'Untitled book',project}});if(!books.length)return null;const activeId=raw.activeId==null?null:(books.some(b=>b.id===raw.activeId)?raw.activeId:null);return {books,activeId,exampleBooksSeeded:!!raw.exampleBooksSeeded}}catch(e){return null}}
 let library=readLibrary();
 if(!library){const hasLegacyProject=!!localStorage.getItem(KEY);if(hasLegacyProject){const first=normaliseProject(state);first.format=first.format||'a4p';first.template=first.template||'encyclopedia';library={books:[{id:uid(),name:first.title,project:first}],activeId:null}}else{library={books:[],activeId:null,exampleBooksSeeded:false}}if(library.books.length)library.activeId=library.books[0].id}
 function seedExampleBooks(){if(library.exampleBooksSeeded)return;const existing=new Set(library.books.map(b=>b.id));if(!existing.has('sample-compendium'))library.books.push(makeCompendium());if(!existing.has('sample-monograph'))library.books.push(makeMonograph());library.exampleBooksSeeded=true;if(library.activeId&&!library.books.some(b=>b.id===library.activeId))library.activeId=null;}
 let activeBook=()=>library.books.find(b=>b.id===library.activeId)||null;
 if(activeBook())state=activeBook().project;
-function persistLibrary(){try{localStorage.setItem(LIBRARY_KEY,JSON.stringify(library));localStorage.setItem(KEY,JSON.stringify(state));return true}catch(e){return false}}
+function persistLibrary(){try{localStorage.setItem(LIBRARY_KEY,JSON.stringify(library));try{localStorage.setItem(KEY,JSON.stringify(state))}catch(legacyError){}return true}catch(e){return false}}
 seedExampleBooks();
 function save(){state.updatedAt=new Date().toISOString();const b=bookIsOpen?activeBook():null;if(b){b.project=state;b.name=state.title||b.name}const ok=persistLibrary();const el=document.getElementById('saveStatus');if(el)el.textContent=ok?'LIBRARY SAVED · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):'STORAGE FULL · EXPORT LIBRARY BACKUP';return ok}
 function applyBookDesign(){const p=normaliseProject(state),f=FORMAT_PRESETS[p.format]||FORMAT_PRESETS.a4p,t=BOOK_TEMPLATES[p.template]||BOOK_TEMPLATES.encyclopedia;document.documentElement.style.setProperty('--book-accent',t.accent);document.body.dataset.bookTemplate=p.template;let st=document.getElementById('bookFormatStyle');if(!st){st=document.createElement('style');st.id='bookFormatStyle';document.head.appendChild(st)}st.textContent='@page{size:'+f.w+' '+f.h+';margin:18mm}.book-page{width:min(100%,'+(f.w)+');min-height:'+f.h+';margin:22px auto;padding:18mm;background:#fff;box-shadow:0 8px 35px #00000012;position:relative;page-break-after:always}.book-page:last-child{page-break-after:auto}.book-cover{display:flex;flex-direction:column;justify-content:space-between;border-top:8px solid '+t.accent+'}.book-cover .cover-sub{font:10px var(--mono);letter-spacing:.18em;color:'+t.accent+'}.book-cover h1{font:clamp(38px,6vw,76px)/1.06 var(--serif);font-weight:500}.book-page h1,.book-page h2{color:'+t.accent+'}@media print{.book-page{width:auto;min-height:0;margin:0;padding:0;box-shadow:none}}'}
@@ -252,7 +241,26 @@ function manageLibrary(){const options=library.books.map(b=>'<option value="'+b.
 function allBookEntryCount(p){return (p.chapters||[]).reduce((n,c)=>n+(c.groups||[]).reduce((m,g)=>m+(g.entries||[]).length,0),0)}
 function editBookSettings(){if(!bookIsOpen||!activeBook()){toast('Open a publication before changing its design.');return}const f=Object.entries(FORMAT_PRESETS).map(([k,v])=>'<option value="'+k+'" '+(state.format===k?'selected':'')+'>'+v.name+' · '+v.desc+'</option>').join(''),t=Object.entries(BOOK_TEMPLATES).map(([k,v])=>'<option value="'+k+'" '+(state.template===k?'selected':'')+'>'+v.name+' · '+v.desc+'</option>').join('');openModal('Page format & visual style','The editorial model is fixed. These adjustments do not change the book structure.','<div class="field"><label>Fixed editorial model</label><div class="model-lock-note"><strong>'+(state.model==='monograph'?'Lexical Monograph':'Lexical Compendium')+'</strong><p>Permanent for this publication. Create a separate book to use the other model.</p></div></div><div class="field"><label>Page format</label><select id="editBookFormat">'+f+'</select></div><div class="format-preview" id="formatPreview"></div><div class="field"><label>Visual template</label><select id="editBookTemplate">'+t+'</select></div><div class="template-description" id="templateDescription"></div>',()=>{state.format=document.getElementById('editBookFormat').value;state.template=document.getElementById('editBookTemplate').value;save();applyBookDesign();render();toast('Page design updated')},'Apply design');const update=()=>{const x=FORMAT_PRESETS[document.getElementById('editBookFormat').value],t=BOOK_TEMPLATES[document.getElementById('editBookTemplate').value],ratio=v=>parseFloat(v)*(v.includes('in')?25.4:1);document.getElementById('formatPreview').innerHTML='<div class="format-sheet" style="aspect-ratio:'+ratio(x.w)+'/'+ratio(x.h)+'"><span>'+esc(x.name)+'</span></div><p>'+esc(x.desc)+'</p>';document.getElementById('templateDescription').innerHTML='<b>'+esc(t.name)+'</b><p>'+esc(t.desc)+'</p>'};document.getElementById('editBookFormat').onchange=update;document.getElementById('editBookTemplate').onchange=update;update()}
 function libraryBackup(){const payload={format:'knowledge-library-backup',version:3,exportedAt:new Date().toISOString(),activeId:library.activeId,exampleBooksSeeded:library.exampleBooksSeeded,books:library.books};downloadText('knowledge-library-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(payload,null,2),'application/json');toast('Complete library backup exported')}
-async function importLibraryFile(file){const raw=await file.text();const data=JSON.parse(raw);if(data.format==='knowledge-library-backup'&&Array.isArray(data.books)){if(!data.books.length)throw new Error('Library backup contains no books');if(!await confirmDialog('Replace the entire local library with this backup? Export your current library first to keep it.'))return;const importedBooks=data.books.map(b=>{const project=normaliseProject(b.project||b);return {id:b.id||uid(),name:String(b.name||project.title),project}});const requestedActiveId=data.activeId;library={books:importedBooks,activeId:importedBooks.some(b=>b.id===requestedActiveId)?requestedActiveId:importedBooks[0].id,exampleBooksSeeded:data.exampleBooksSeeded!==false};state=activeBook()?.project||load();bookIsOpen=false}else{const p=data.project||data;if(!p||!Array.isArray(p.chapters))throw new Error('Invalid backup');if(!await confirmDialog('Import this single book as a NEW book in your library? Your existing books will be preserved.'))return;const project=normaliseProject(p);library.books.push({id:uid(),name:project.title,project});library.activeId=library.books[library.books.length-1].id;state=project;bookIsOpen=true}selected={type:'home',id:null};expanded=new Set();save();applyBookDesign();render();toast('Library imported')}
+async function importLibraryFile(file){
+ if(!file||typeof file.text!=='function')throw new Error('No valid backup file was selected');
+ if(file.size>25*1024*1024)throw new Error('Backup exceeds the 25 MB safety limit');
+ const raw=await file.text();if(raw.length>25*1024*1024)throw new Error('Backup exceeds the 25 MB safety limit');
+ let data;try{data=JSON.parse(raw)}catch(e){throw new Error('The selected file is not valid JSON')}
+ if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid backup structure');
+ if(data.format==='knowledge-library-backup'&&Array.isArray(data.books)){
+  if(!data.books.length||data.books.length>100)throw new Error('Library backup must contain between 1 and 100 books');
+  if(!await confirmDialog('Replace the entire local library with this backup? Export your current library first to keep it.'))return;
+  const seen=new Set(),importedBooks=data.books.filter(b=>b&&typeof b==='object'&&!Array.isArray(b)).map(b=>{const project=normaliseProject(b.project&&typeof b.project==='object'?b.project:b);return {id:safeIdentifier(b.id,seen),name:safeText(b.name,project.title,240)||'Untitled book',project}});
+  if(!importedBooks.length)throw new Error('No valid publications were found in this backup');
+  const requestedActiveId=data.activeId;library={books:importedBooks,activeId:importedBooks.some(b=>b.id===requestedActiveId)?requestedActiveId:importedBooks[0].id,exampleBooksSeeded:data.exampleBooksSeeded!==false};state=activeBook()?.project||load();bookIsOpen=false;
+ }else{
+  const p=data.project||data;if(!p||!Array.isArray(p.chapters))throw new Error('Invalid backup');
+  if(library.books.length>=100)throw new Error('The library limit is 100 publications');
+  if(!await confirmDialog('Import this single book as a NEW book in your library? Your existing books will be preserved.'))return;
+  const project=normaliseProject(p);library.books.push({id:uid(),name:project.title,project});library.activeId=library.books[library.books.length-1].id;state=project;bookIsOpen=true;
+ }
+ selected={type:'home',id:null};expanded=new Set();if(!save())throw new Error('The backup was read, but there is not enough browser storage to save the imported library');applyBookDesign();render();toast('Library imported');
+}
 
 function renderWorkflowPanel(){const chapters=state.chapters.length,groups=state.chapters.reduce((n,c)=>n+c.groups.length,0),entries=allEntries(),defined=entries.filter(x=>x.e.shortDefinition?.trim()).length,sourced=entries.filter(x=>x.e.sources?.trim()||(x.e.blocks||[]).some(b=>/source|reference/i.test(b.label)&&b.content.trim())).length;const tasks=[['Define the publication','Set the title, subtitle, format and visual template.',!!state.title&&!!state.format,'design'],['Create the chapter structure','Divide the subject into major areas of knowledge.',chapters>0,'chapter'],['Organise each chapter','Create groups for coherent subtopics.',groups>0,'group'],['Write individual entries','Create a page for each concept or term.',entries.length>0,'entry'],['Write concise definitions','Give readers a clear starting point.',defined>0,'entry'],['Document your sources','Record books, papers and reliable references.',sourced>0,'studio'],['Review the publication','Inspect the complete book before exporting.',false,'preview'],['Protect your work','Export a backup of the entire library.',false,'backup']];const done=tasks.filter(t=>t[2]).length;const panel='<section class="workflow-panel"><div class="workflow-top"><div><span class="eyebrow">YOUR EDITORIAL WORKFLOW</span><h2>Build this book, step by step</h2><p>There is no need to design everything at once. Follow the sequence, then refine each page.</p></div><div class="workflow-progress"><strong>'+done+'/'+tasks.length+'</strong><span>STEPS STARTED</span><div><i style="width:'+(done/tasks.length*100)+'%"></i></div></div></div><div class="workflow-list">'+tasks.map((t,i)=>'<button class="workflow-step '+(t[2]?'done':'')+'" data-workflow="'+t[3]+'"><span class="workflow-number">'+(t[2]?'✓':String(i+1).padStart(2,'0'))+'</span><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span class="workflow-arrow">↗</span></button>').join('')+'</div><div class="workflow-foot">Recommended order · You can revisit any step whenever your book evolves.</div></section>';return panel;}
 function bindWorkflowClicks(){document.querySelectorAll('[data-workflow]').forEach(b=>b.onclick=()=>{const action=b.dataset.workflow;if(action==='design')editBookSettings();else if(action==='chapter')addChapter();else if(action==='group'){if(state.chapters.length)addGroup(state.chapters[0].id);else addChapter()}else if(action==='entry')addEntry(null);else if(action==='studio')openStudioTools();else if(action==='preview')openBook();else if(action==='backup')libraryBackup()})}
