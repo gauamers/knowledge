@@ -47,3 +47,8 @@ The JavaScript currently remains one classic script because its application stat
 ## Deployment
 
 The site uses relative asset paths so it can run from a GitHub Pages project URL as well as a local static server. No bundler or server-side runtime is required.
+
+
+## Immutable editorial models
+
+Each publication stores a fixed `model` value: `compendium` (legacy/default) or `monograph`. Existing books normalise to `compendium` so stored content is preserved. The model is selected only during book creation; page format and visual template remain adjustable. A monograph uses the existing hierarchy as Chapter → word folder (group) → ordered pages (entries). Alphabetical folder sorting is a presentation order (`groupsAlphabetical`) and never sorts or moves pages inside a folder.
