@@ -114,3 +114,10 @@ No browser storage was cleared or migrated during this audit. Existing content i
 - Debounced autosave now clears its timer reference after execution.
 - Pending edits are synchronously flushed on `pagehide` and when the document becomes hidden, reducing the chance of losing the final 350 ms of edits when a user switches apps or closes the tab.
 - The structural audit's duplicate-ID navigation is restricted to entry IDs; duplicate chapter/group/block diagnostics remain informational rather than navigating to an unrelated entry.
+
+
+## Verification update
+
+- GitHub Actions quality run **#111** passed on commit `c3006ccc36bb3b7d1939d47cd8daf1ecdfdfa696`. Both the static smoke suite and adversarial data suite completed successfully.
+- The autosave lifecycle and audit-navigation source changes also passed the preceding quality runs **#109** and **#110**.
+- GitHub Pages deployment for the latest documentation/cache-bust commit was still pending at the time of this update. A successful CI run does not, by itself, certify that the published site has finished deploying.
