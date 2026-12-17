@@ -67,7 +67,6 @@ assert.match(html, /knowledge-studio\.css\?v=([^"]+)/);
 assert.match(html, /knowledge-studio\.js\?v=([^"]+)/);
 assert.equal(html.match(/knowledge-studio\.css\?v=([^"]+)/)?.[1], html.match(/knowledge-studio\.js\?v=([^"]+)/)?.[1], 'CSS and JavaScript cache tokens must stay in sync');
 
-console.log('Knowledge static smoke checks passed.');
 
 assert.doesNotMatch(js, /const originalRender=render/, 'the canonical renderer must not be monkey-patched');
 assert.doesNotMatch(js, /refreshBookSelector|bookSwitcher|activeBookName/, 'removed book-switcher controls must not leave dead functions or references');
@@ -75,3 +74,13 @@ assert.doesNotMatch(js, /if\(!searchTerm\)return;const q=searchTerm\.toLowerCase
 for (const obsolete of ['brand-mark','welcome','welcome-rule','stats','stat','plain-input','add-block','preview-mode','book-switcher','home-safe-dashboard','monograph-folder-divider']) {
   assert.doesNotMatch(css, new RegExp('\\.' + obsolete + '(?:[\\s:{.#]|$)'), 'obsolete CSS selector must be removed: ' + obsolete);
 }
+
+const menuActions = [...html.matchAll(/data-menu-action=["']([^"']+)["']/g)].map(match => match[1]);
+const handledMenuActions = [...js.matchAll(/action==='([^']+)'/g)].map(match => match[1]);
+assert.equal(new Set(menuActions).size, menuActions.length, 'menu action identifiers must be unique');
+for (const action of menuActions) {
+  assert.ok(handledMenuActions.includes(action), 'menu action has no runtime handler: ' + action);
+}
+assert.ok(html.indexOf('id="workspaceMenuDetails"') < html.indexOf('id="workspaceMenuOverlay"'), 'menu panel must be nested in the native disclosure');
+assert.doesNotMatch(js, /\b(?:alert|prompt)\s*\(/, 'native alert/prompt dialogs must not be introduced');
+console.log('Knowledge static smoke checks passed.');
