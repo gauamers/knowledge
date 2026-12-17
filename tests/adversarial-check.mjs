@@ -29,8 +29,8 @@ for(const chapter of hostile.chapters){ids.push(chapter.id);for(const group of c
 assert.equal(new Set(ids).size,ids.length,'identifiers must be unique across the complete hierarchy');
 assert.ok(ids.every(id=>/^[A-Za-z0-9_-]{6,80}$/.test(id)),'identifiers must be safe in HTML attributes');
 assert.equal(hostile.chapters[0].groups.length,0,'null and array group records must be harmless');
-assert.equal(hostile.chapters[2].groups[0].entries[1].title,'42','primitive text is converted safely');
-assert.equal(hostile.chapters[2].groups[0].entries[1].blocks.length,0,'malformed block collections become empty arrays');
+assert.equal(hostile.chapters[2].groups[2].entries[1].title,'42','primitive text is converted safely');
+assert.equal(hostile.chapters[2].groups[2].entries[1].blocks.length,0,'malformed block collections become empty arrays');
 
 for(let i=0;i<250;i++){
   const content='x'.repeat(i*500);
