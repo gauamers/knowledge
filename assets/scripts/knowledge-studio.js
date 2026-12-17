@@ -219,7 +219,7 @@ function normaliseProject(p){
   });
   return {...chapter,id:chapter.id||uid(),name:String(chapter.name||'Untitled chapter'),description:String(chapter.description||''),groups};
  });
- return {...source,title:String(source.title||'Untitled book'),subtitle:String(source.subtitle||''),chapters,updatedAt:source.updatedAt||new Date().toISOString(),format:FORMAT_PRESETS[source.format]?source.format:'a4p',template:BOOK_TEMPLATES[source.template]?source.template:'encyclopedia',model:source.model==='monograph'?'monograph':'compendium'};
+ return {...source,title:String(source.title||'Untitled book'),subtitle:String(source.subtitle||''),chapters,updatedAt:source.updatedAt||new Date().toISOString(),format:Object.prototype.hasOwnProperty.call(FORMAT_PRESETS,source.format)?source.format:'a4p',template:Object.prototype.hasOwnProperty.call(BOOK_TEMPLATES,source.template)?source.template:'encyclopedia',model:source.model==='monograph'?'monograph':'compendium'};
 }
 function readLibrary(){
  try{
