@@ -54,7 +54,7 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 - **Android two-tap keyboard behaviour remains unverified.** Static tests cannot confirm the behaviour of a physical touch sequence or a particular mobile keyboard.
 - **Print/PDF pagination and page dimensions still need inspection** in desktop and mobile browsers.
 - **Live GitHub Pages delivery has not been independently verified.** Matching source asset tokens do not prove that the published site is serving the latest commit.
-- Destructive actions still use native browser confirmation dialogs. They function, but they are not yet visually consistent with the custom modal system.
+- Destructive actions now use the same branded modal system as the editor. Native browser confirmation dialogs have been removed.
 - A source scan found no remaining unreferenced CSS class selectors beyond fragments of the Google Fonts URL. The stylesheet retains responsive cascade overrides where they are currently needed; this audit did not flatten every responsive override into a single rule.
 - Data remains in browser `localStorage`; there is no cloud synchronisation.
 
