@@ -107,3 +107,10 @@ No browser storage was cleared or migrated during this audit. Existing content i
 
 - CSV cells now neutralise formula-leading values (including values beginning with whitespace followed by `=`, `+`, `-` or `@`) before quoting and escaping. This reduces spreadsheet formula-injection risk when exported metadata is opened in spreadsheet software.
 - Added regression coverage for common formula prefixes and ordinary text preservation.
+
+
+## Follow-up: autosave lifecycle reliability
+
+- Debounced autosave now clears its timer reference after execution.
+- Pending edits are synchronously flushed on `pagehide` and when the document becomes hidden, reducing the chance of losing the final 350 ms of edits when a user switches apps or closes the tab.
+- The structural audit's duplicate-ID navigation is restricted to entry IDs; duplicate chapter/group/block diagnostics remain informational rather than navigating to an unrelated entry.
