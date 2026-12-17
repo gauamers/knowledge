@@ -16,7 +16,7 @@ Knowledge is a browser-based workspace for building structured, long-form refere
 - Publication preview, page navigation, zoom and browser print/PDF export.
 - Markdown, CSV and JSON export, plus whole-library backup and restore.
 - Guided tutorial, editorial workflow and quality-audit tools.
-- Optional two-tap writing activation for text fields.
+- Two-tap writing activation for text fields.
 
 ## Run locally
 
