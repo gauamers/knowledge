@@ -80,3 +80,66 @@ test('starter publications preserve the two distinct editorial models', async ({
   await expect(page.locator('.book-card').nth(1).locator('.book-card-meta')).toContainText('63 entries');
   await expect(page.locator('.book-card').nth(1)).toContainText('LEXICAL MONOGRAPH');
 });
+
+test('all publication menu actions are live and dispatch correctly', async ({ page }) => {
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /create publication/i }).click();
+  await page.locator('#newTitle').fill('Menu Action Book');
+  await page.getByRole('button', { name: /create book/i }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /book design/i }).click();
+  await page.locator('#designFormat').selectOption('a5');
+  await page.getByRole('button', { name: /apply design/i }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /add chapter/i }).click();
+  await page.locator('#simpleValue').fill('Menu Chapter');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /add folder/i }).click();
+  await page.locator('#simpleValue').fill('Menu Folder');
+  await page.getByRole('button', { name: 'Save' }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /new entry/i }).click();
+  await expect(page.locator('#entryForm')).toBeVisible();
+  await page.locator('#entryTitle').fill('Menu-created entry');
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /preview book/i }).click();
+  await expect(page.locator('#previewView')).toBeVisible();
+  await expect(page.locator('#previewPages')).toContainText('Menu-created entry');
+  await page.getByRole('button', { name: /editor/i }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('dialog').getByRole('button', { name: /export backup/i }).click();
+  expect((await downloadPromise).suggestedFilename()).toContain('.json');
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /import backup/i }).click();
+  await page.locator('#importFile').setInputFiles({ name:'bad.json', mimeType:'application/json', buffer:Buffer.from('{broken') });
+  await expect(page.locator('.toast')).toContainText('Import failed');
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /how knowledge works/i }).click();
+  await expect(page.locator('#formDialog')).toBeVisible();
+  await page.getByRole('button', { name: /close guide/i }).click();
+
+  await page.getByRole('button', { name: /menu/i }).click();
+  await page.getByRole('dialog').getByRole('button', { name: /my publications/i }).click();
+  await expect(page.locator('#libraryView')).toBeVisible();
+});
+
+test('duplicate and delete publication use working confirmation controls', async ({ page }) => {
+  const cards = page.locator('.book-card');
+  await expect(cards).toHaveCount(2);
+  await cards.first().getByRole('button', { name: /duplicate/i }).click();
+  await expect(cards).toHaveCount(3);
+  await cards.nth(2).getByRole('button', { name: /delete/i }).click();
+  await expect(page.locator('#formDialog')).toBeVisible();
+  await page.getByRole('button', { name: /delete publication/i }).click();
+  await expect(cards).toHaveCount(2);
+});
