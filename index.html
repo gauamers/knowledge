@@ -246,7 +246,14 @@ body[data-book-template="fieldguide"] .book-cover{background:linear-gradient(145
 .home-note p{font:13px/1.7 var(--serif);margin:0;color:#55594f}
 @media(max-width:650px){.brand{gap:0}.home-dashboard{padding-bottom:22px}.home-hero{grid-template-columns:1fr;gap:20px;padding:12px 0 24px}.home-hero-art{min-height:170px}.home-art-page{min-height:140px;width:55%;padding:14px}.home-art-page b{font-size:23px}.home-overview{padding:20px 0}.home-overview-heading h2,.home-section-heading h2{font-size:22px}.home-metrics{gap:7px}.home-metrics>div{padding:11px 9px}.home-metrics strong{font-size:24px}.home-metrics span{font-size:7px}.home-action-grid{grid-template-columns:1fr;gap:8px}.home-action-card{min-height:100px;padding:14px 16px}.home-note{gap:12px;padding:14px}.home-note span{font-size:7px}}
 </style>
-<style id="twoTapWritingStyles">input[data-writing-armed="true"],textarea[data-writing-armed="true"],[contenteditable][data-writing-armed="true"]{caret-color:transparent;cursor:text;user-select:none}</style><style id="homeFirstViewGuard">.main{display:block;min-width:0}.main-inner{display:block;visibility:visible;min-height:calc(100vh - 150px)}.home-safe-dashboard{display:block!important;visibility:visible!important;min-height:60vh}.home-safe-dashboard>*{visibility:visible}@media(max-width:650px){.main{min-height:calc(100vh - 60px);padding:22px 16px 60px}.main-inner{min-height:calc(100vh - 170px)}.home-safe-dashboard{min-height:60vh}}</style></head>
+<style id="twoTapWritingStyles">input[data-writing-armed="true"],textarea[data-writing-armed="true"],[contenteditable][data-writing-armed="true"]{caret-color:transparent;cursor:text;user-select:none}</style><style id="homeFirstViewGuard">.main{display:block;min-width:0}.main-inner{display:block;visibility:visible;min-height:calc(100vh - 150px)}.home-safe-dashboard{display:block!important;visibility:visible!important;min-height:60vh}.home-safe-dashboard>*{visibility:visible}@media(max-width:650px){.main{min-height:calc(100vh - 60px);padding:22px 16px 60px}.main-inner{min-height:calc(100vh - 170px)}.home-safe-dashboard{min-height:60vh}}</style><style id="knowledgeFirstViewAndTwoTap">
+#mainContent{display:block!important;visibility:visible!important;opacity:1!important;min-height:60vh;width:100%}
+.main,.main-inner{display:block!important;visibility:visible!important;opacity:1!important}
+#mainContent:empty{min-height:60vh}
+[data-two-tap-locked="true"]{caret-color:transparent!important;cursor:text!important}
+[data-two-tap-armed="true"]{outline-color:var(--accent)!important}
+@media(max-width:650px){#mainContent{min-height:60vh;padding-bottom:28px}.main{display:block!important;min-height:60vh}.main-inner{min-height:60vh}}
+</style></head>
 <body>
 <div class="app" id="app">
 <header class="topbar">
@@ -531,52 +538,91 @@ document.getElementById('backupFile').onchange=async ev=>{const file=ev.target.f
 render();save();
 })();
 
-/* Two-tap writing activation: first tap arms a field; second tap within
-   two seconds grants focus. Delegation covers dynamically rendered fields. */
+/* Global two-tap writing gate.
+   Text fields are made genuinely readonly (not merely visually disguised).
+   First pointer press arms; the second press within 2s removes readonly and
+   focuses synchronously during the user gesture so Android may open its IME. */
 (function installTwoTapWriting(){
  if(window.__knowledgeTwoTapWritingInstalled)return;
  window.__knowledgeTwoTapWritingInstalled=true;
- const WINDOW=2000, armed=new WeakMap(), active=new WeakSet();
- const isWritingField=el=>{
+ const WAIT=2000, armed=new WeakMap(), enabled=new WeakSet();
+ const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable="true"],[contenteditable=""]';
+ function isField(el){
   if(!el||el.nodeType!==1)return false;
-  if(el.isContentEditable)return true;
-  if(el.tagName==='TEXTAREA')return true;
-  if(el.tagName!=='INPUT')return false;
-  return ['text','search','email','url','tel','number'].includes((el.getAttribute('type')||'text').toLowerCase());
- };
- const unavailable=el=>el.disabled||el.readOnly||el.getAttribute('aria-disabled')==='true';
- const clear=el=>{const a=armed.get(el);if(a){clearTimeout(a.timer);armed.delete(el)}el.removeAttribute('data-writing-armed')};
- const arm=el=>{clear(el);const timer=setTimeout(()=>clear(el),WINDOW);armed.set(el,{at:Date.now(),timer});el.setAttribute('data-writing-armed','true')};
- const grant=el=>{clear(el);active.add(el)};
- const find=target=>target.closest&&target.closest('input,textarea,[contenteditable="true"],[contenteditable=""],[role="textbox"]');
+  if(el.matches('textarea'))return true;
+  if(el.matches('input'))return ['text','search','email','url','tel','number','password'].includes((el.type||'text').toLowerCase());
+  return el.isContentEditable||el.getAttribute('contenteditable')==='true';
+ }
+ function lock(el){
+  if(!isField(el)||el.disabled)return;
+  if(el.matches('input,textarea')){if(!el.hasAttribute('data-two-tap-original-readonly'))el.dataset.twoTapOriginalReadonly=el.readOnly?'1':'0';el.readOnly=true}
+  else{if(!el.hasAttribute('data-two-tap-original-editable'))el.dataset.twoTapOriginalEditable=el.getAttribute('contenteditable')||'true';el.setAttribute('contenteditable','false')}
+  el.setAttribute('data-two-tap-locked','true');
+ }
+ function unlock(el){
+  const a=armed.get(el);if(a)clearTimeout(a.timer);armed.delete(el);
+  if(el.matches('input,textarea'))el.readOnly=false;
+  else el.setAttribute('contenteditable','true');
+  el.removeAttribute('data-two-tap-locked');enabled.add(el);
+ }
+ function relock(el){
+  if(!isField(el))return;
+  enabled.delete(el);
+  if(el.matches('input,textarea'))el.readOnly=el.dataset.twoTapOriginalReadonly==='1';
+  else el.setAttribute('contenteditable','false');
+  el.removeAttribute('data-two-tap-armed');
+ }
+ function arm(el){
+  const prior=armed.get(el);if(prior)clearTimeout(prior.timer);
+  el.setAttribute('data-two-tap-armed','true');
+  const timer=setTimeout(()=>{armed.delete(el);el.removeAttribute('data-two-tap-armed')},WAIT);
+  armed.set(el,{at:Date.now(),timer});
+ }
+ function targetOf(target){return target&&target.closest?target.closest(selector):null}
+ function initialise(root){
+  if(root.nodeType===1&&isField(root))lock(root);
+  if(root.querySelectorAll)root.querySelectorAll(selector).forEach(lock);
+ }
+ initialise(document);
+ new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)initialise(n)}))).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('pointerdown',ev=>{
-  const el=find(ev.target);if(!isWritingField(el)||unavailable(el))return;
-  if(active.has(el))return;
+  const el=targetOf(ev.target);if(!isField(el)||el.disabled)return;
+  if(enabled.has(el))return;
   const prior=armed.get(el);
-  if(prior&&Date.now()-prior.at<=WINDOW){grant(el);return}
-  ev.preventDefault();arm(el);
- },true);
- document.addEventListener('click',ev=>{
-  const el=find(ev.target);if(!isWritingField(el)||unavailable(el))return;
-  if(active.has(el)&&document.activeElement===el)return;
-  const prior=armed.get(el);
-  if(prior&&Date.now()-prior.at<=WINDOW){grant(el);el.focus({preventScroll:true})}
-  else{ev.preventDefault();arm(el)}
+  if(prior&&Date.now()-prior.at<=WAIT){
+   unlock(el);
+   /* Keep focus in the same trusted gesture. */
+   el.focus({preventScroll:true});
+  }else{
+   ev.preventDefault();
+   arm(el);
+  }
  },true);
  document.addEventListener('focusin',ev=>{
-  const el=ev.target;if(!isWritingField(el))return;
-  if(el.dataset.allowImmediateFocus==='true'){delete el.dataset.allowImmediateFocus;active.add(el);return}
-  if(active.has(el))return;
-  const prior=armed.get(el);if(prior&&Date.now()-prior.at<=WINDOW){grant(el);return}
+  const el=ev.target;if(!isField(el)||enabled.has(el))return;
+  /* Programmatic focus must not bypass the two-tap gate either. */
   el.blur();arm(el);
  },true);
- document.addEventListener('focusout',ev=>{const el=ev.target;if(isWritingField(el)){active.delete(el);clear(el)}},true);
- document.addEventListener('keydown',ev=>{
-  const el=ev.target;if(!isWritingField(el)||unavailable(el))return;
-  if(ev.key==='Enter'||ev.key===' '){if(active.has(el))return;const prior=armed.get(el);if(prior&&Date.now()-prior.at<=WINDOW){grant(el);el.focus({preventScroll:true})}else{ev.preventDefault();arm(el)}}
+ document.addEventListener('focusout',ev=>{
+  const el=ev.target;if(!isField(el))return;
+  const a=armed.get(el);if(a)clearTimeout(a.timer);armed.delete(el);
+  el.removeAttribute('data-two-tap-armed');
+  if(enabled.has(el))relock(el);
  },true);
- document.addEventListener('pointercancel',ev=>{const el=find(ev.target);if(isWritingField(el))clear(el)},true);
+ document.addEventListener('keydown',ev=>{
+  const el=targetOf(ev.target);if(!isField(el)||enabled.has(el))return;
+  if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const prior=armed.get(el);if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus()}else arm(el)}
+ },true);
 })();
+
+// Final first-visit recovery: render after the document has settled, then
+// guarantee a visible home panel even if an earlier startup hook failed.
+setTimeout(()=>{
+ const host=document.getElementById('mainContent');
+ if(host&&!host.textContent.trim()){
+  try{selected={type:'home',id:null};render()}catch(err){console.error('Home recovery failed',err)}
+ }
+},120);
 </script>
 </body>
 </html>
