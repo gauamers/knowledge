@@ -61,3 +61,5 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 ## Data safety
 
 No browser storage was cleared or migrated during this audit. Existing content is retained through the normalisation path. Before any future storage migration, export a library backup and keep it outside the browser.
+
+- Additional architecture cleanup: consolidated persistence into one canonical `save()` implementation and moved the editorial workflow into a normal `renderWorkflowPanel()` helper. Neither storage nor home rendering is monkey-patched now.
