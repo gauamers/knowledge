@@ -84,3 +84,7 @@ for (const action of menuActions) {
 assert.ok(html.indexOf('id="workspaceMenuDetails"') < html.indexOf('id="workspaceMenuOverlay"'), 'menu panel must be nested in the native disclosure');
 assert.doesNotMatch(js, /\b(?:alert|prompt)\s*\(/, 'native alert/prompt dialogs must not be introduced');
 console.log('Knowledge static smoke checks passed.');
+
+assert.equal((js.match(/function save\(\)/g) || []).length, 1, 'there must be one canonical save implementation');
+assert.doesNotMatch(js, /save=function|renderHome=function|enhanceHomeWorkflow/, 'storage and home rendering must not be monkey-patched');
+assert.match(js, /function renderWorkflowPanel\(\)/, 'the editorial workflow must be a normal render helper');
