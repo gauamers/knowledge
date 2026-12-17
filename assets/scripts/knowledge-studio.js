@@ -151,7 +151,7 @@ function auditProject(){
  const add=(level,name,detail,id=null,code='general')=>issues.push({level,name:String(name||'Untitled item'),detail, id, code});
  const register=(node,type,parent='')=>{
   if(!node?.id)return;
-  if(seenIds.has(node.id))add('warning',node.name||node.title||type,'Duplicate internal identifier; this item may open or save incorrectly.',node.id,'duplicate-id');
+  if(seenIds.has(node.id))add('warning',node.name||node.title||type,'Duplicate internal identifier; this item may open or save incorrectly.',type==='entry'?node.id:null,'duplicate-id');
   else seenIds.set(node.id,{type,parent});
  };
  state.chapters.forEach((c,ci)=>{
