@@ -77,6 +77,7 @@ test('backup export and malformed import are handled', async ({ page }) => {
 test('starter publications preserve the two distinct editorial models', async ({ page }) => {
   await expect(page.locator('.book-card')).toHaveCount(2);
   await expect(page.locator('.book-card').nth(0).locator('.book-card-meta')).toContainText('90 entries');
+  await expect(page.locator('.book-card').nth(1).locator('.book-card-meta')).toContainText('21 folders');
   await expect(page.locator('.book-card').nth(1).locator('.book-card-meta')).toContainText('63 entries');
   await expect(page.locator('.book-card').nth(1)).toContainText('LEXICAL MONOGRAPH');
 });
