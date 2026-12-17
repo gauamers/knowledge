@@ -75,3 +75,6 @@ The application continues to use browser localStorage. The audit did not intenti
 - CSS and JavaScript asset URLs now share one release token so the browser requests a matched pair.
 - Removed an unused legacy-save alias.
 - A fresh CI run and real-browser interaction testing are still required. Static checks do not certify Android keyboard behaviour, visual layout, or print pagination.
+
+- Follow-up data-integrity pass: project import and library loading now normalise nested chapters, groups, entries and content blocks while retaining unknown fields; invalid page-format/template values receive safe defaults.
+- Stale active-book IDs now fall back to a valid publication. Library backups preserve the example-book seeding flag so importing a backup does not unexpectedly recreate sample books that were deliberately deleted.
