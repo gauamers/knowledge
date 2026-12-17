@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync('index.html', 'utf8');
+const js = readFileSync('assets/scripts/knowledge-studio.js', 'utf8');
+const css = readFileSync('assets/styles/knowledge-studio.css', 'utf8');
+
+assert.match(html, /assets\/styles\/knowledge-studio\.css/);
+assert.match(html, /assets\/scripts\/knowledge-studio\.js/);
+assert.ok(css.length > 1000, 'stylesheet must not be empty');
+assert.ok(js.length > 1000, 'application runtime must not be empty');
+assert.doesNotMatch(html, /<style\b/i, 'styles belong in the CSS asset');
+assert.doesNotMatch(html, /<script\b(?![^>]*\bsrc=)[^>]*>/i, 'runtime belongs in the JS asset');
+new Function(js);
+
+const ids = [...html.matchAll(/\bid=["']([^"']+)["']/g)].map(match => match[1]);
+assert.equal(new Set(ids).size, ids.length, 'static HTML IDs must be unique');
+for (const id of ['app','saveStatus','tutorialBtn','backupFile','previewBtn','searchInput','tree','mainContent','modalBackdrop','modalFields','modalConfirm']) {
+  assert.ok(ids.includes(id), 'required application element missing: ' + id);
+}
+
+assert.match(js, /function installTwoTapWriting/);
+assert.match(js, /el\.readOnly=true/);
+assert.match(js, /el\.setAttribute\('contenteditable','false'\)/);
+assert.match(js, /ev\.preventDefault\(\);arm\(el\)/);
+assert.match(js, /unlock\(el\);el\.focus\(\{preventScroll:true\}\)/);
+assert.match(js, /suppressFocusout\.add\(el\)/);
+assert.match(js, /if\(isField\(el\)&&!enabled\.has\(el\)\)lock\(el\)/);
+assert.doesNotMatch(js, /workspaceMenuSearch'\)\.focus\(\)/, 'menu autofocus must not bypass the two-tap gate');
+assert.doesNotMatch(js, /first\.focus\(\)/, 'modal autofocus must not bypass the two-tap gate');
+assert.match(js, /el\.id!=='backupFile'/, 'menu cleanup must preserve the hidden file picker');
+assert.match(js, /html\.replace\('</section><section class="home-note">'/, 'workflow must be inserted into the current home layout');
+assert.match(js, /if\(action==='design'\)editBookSettings\(\)/, 'workflow actions must call current functions');
+assert.match(js, /knowledge-studio-backup/, 'single-book JSON export/import format must remain available');
+assert.doesNotMatch(js, /\\\\n/, 'Markdown/CSV exports must not contain literal escaped line-break sequences');
+
+console.log('Knowledge static smoke checks passed.');
