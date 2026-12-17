@@ -92,7 +92,7 @@ assert.match(js, /function renderWorkflowPanel\(\)/, 'the editorial workflow mus
 assert.match(js, /function confirmDialog\(/, 'destructive actions must use the branded confirmation dialog');
 assert.doesNotMatch(js, /\bconfirm\(/, 'native browser confirmation dialogs must not remain');
 
-assert.equal((js.match(/await confirmDialog\(/g) || []).length, 8, 'all eight destructive confirmation flows must await the branded dialog');
+assert.equal((js.match(/await confirmDialog\(/g) || []).length, 9, 'all nine destructive confirmation flows must await the branded dialog');
 
 assert.match(js, /let bookIsOpen=false/, 'library and active-editor states must be distinct');
 assert.match(js, /function showLibraryWorkspace\(/, 'the library landing state must be reachable');
