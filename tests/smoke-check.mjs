@@ -29,7 +29,7 @@ assert.match(js, /if\(isField\(el\)&&!enabled\.has\(el\)\)lock\(el\)/);
 assert.doesNotMatch(js, /workspaceMenuSearch'\)\.focus\(\)/, 'menu autofocus must not bypass the two-tap gate');
 assert.doesNotMatch(js, /first\.focus\(\)/, 'modal autofocus must not bypass the two-tap gate');
 assert.match(js, /el\.id!=='backupFile'/, 'menu cleanup must preserve the hidden file picker');
-assert.match(js, /html\.replace\('</section><section class="home-note">'/, 'workflow must be inserted into the current home layout');
+assert.ok(js.includes("html.replace('</section><section class=\"home-note\">'"), 'workflow must be inserted into the current home layout');
 assert.match(js, /if\(action==='design'\)editBookSettings\(\)/, 'workflow actions must call current functions');
 assert.match(js, /knowledge-studio-backup/, 'single-book JSON export/import format must remain available');
 assert.doesNotMatch(js, /\\\\n/, 'Markdown/CSV exports must not contain literal escaped line-break sequences');
