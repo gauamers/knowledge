@@ -18,3 +18,5 @@ jobs:
           node-version: 22
       - name: Run static smoke checks
         run: node tests/smoke-check.mjs
+      - name: Run adversarial data checks
+        run: node tests/adversarial-check.mjs
