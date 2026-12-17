@@ -20,6 +20,13 @@ for (const id of ['app','saveStatus','tutorialBtn','backupFile','previewBtn','se
 }
 
 assert.match(js, /function installTwoTapWriting/);
+assert.match(js, /newBookModel/);
+assert.match(js, /model:p.model==='monograph'\?'monograph':'compendium'/);
+assert.match(js, /function orderedGroups\(chapter\)/);
+assert.match(js, /chapterSortGroups/);
+assert.match(js, /state.model==='monograph'/);
+assert.match(js, /monograph-page/);
+assert.match(js, /state.model==='monograph'\?\['Syntactic profile/);
 assert.match(js, /el\.readOnly=true/);
 assert.match(js, /el\.setAttribute\('contenteditable','false'\)/);
 assert.match(js, /ev\.preventDefault\(\);arm\(el\)/);
