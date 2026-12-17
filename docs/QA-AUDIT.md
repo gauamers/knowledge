@@ -52,7 +52,7 @@ Reviewed the current `index.html`, external stylesheet, and application runtime.
 - No large inline style or script blocks remain in the HTML shell.
 - Required static application IDs exist and are unique.
 - The workflow, import picker, JSON export, and two-tap activation safeguards are checked by `tests/smoke-check.mjs`.
-- A GitHub Actions workflow is configured to run these checks on pushes and pull requests to `main`. No workflow run was returned by GitHub during this audit, so CI execution is not yet confirmed.
+- A GitHub Actions workflow is configured to run these checks on pushes and pull requests to `main`. GitHub Actions run #5 executed the `Run static smoke checks` step successfully; the job was still completing its cleanup steps when last inspected.
 - Asset URLs include a version query to reduce stale browser-cache behaviour.
 
 ## Not yet verified
