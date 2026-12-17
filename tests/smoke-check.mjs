@@ -93,3 +93,13 @@ assert.match(js, /function confirmDialog\(/, 'destructive actions must use the b
 assert.doesNotMatch(js, /\bconfirm\(/, 'native browser confirmation dialogs must not remain');
 
 assert.equal((js.match(/await confirmDialog\(/g) || []).length, 8, 'all eight destructive confirmation flows must await the branded dialog');
+
+assert.match(js, /let bookIsOpen=false/, 'library and active-editor states must be distinct');
+assert.match(js, /function showLibraryWorkspace\(/, 'the library landing state must be reachable');
+assert.match(js, /if\(!bookIsOpen\|\|!activeBook\(\)\)\{toast\('Open a publication before creating a chapter\.'/,'chapter creation must require an open publication');
+assert.match(js, /if\(!bookIsOpen\|\|!activeBook\(\)\)\{toast\('Open a publication before creating a group\.'/,'group creation must require an open publication');
+assert.match(js, /if\(!bookIsOpen\|\|!activeBook\(\)\)\{toast\('Open a publication before creating an entry\.'/,'entry creation must require an open publication');
+assert.match(js, /function renderLibraryWorkspace\(/, 'the library must have a dedicated landing screen');
+assert.match(js, /button\.addEventListener\('click',event=>\{event\.preventDefault\(\);event\.stopPropagation\(\);if\(button\.disabled\)return;/, 'menu actions must have direct click handlers');
+assert.match(js, /closeButton\.addEventListener\('click'/, 'menu close control must have a direct click handler');
+assert.match(css, /\.app\.library-mode \.sidebar\{display:none!important\}/, 'editing sidebar must be absent in library mode');
