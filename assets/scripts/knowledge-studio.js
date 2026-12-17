@@ -193,10 +193,10 @@ function manageLibrary(){const options=library.books.map(b=>'<option value="'+b.
 function allBookEntryCount(p){return (p.chapters||[]).reduce((n,c)=>n+(c.groups||[]).reduce((m,g)=>m+(g.entries||[]).length,0),0)}
 function editBookSettings(){const f=Object.entries(FORMAT_PRESETS).map(([k,v])=>'<option value="'+k+'" '+(state.format===k?'selected':'')+'>'+v.name+' · '+v.desc+'</option>').join(''),t=Object.entries(BOOK_TEMPLATES).map(([k,v])=>'<option value="'+k+'" '+(state.template===k?'selected':'')+'>'+v.name+' · '+v.desc+'</option>').join('');openModal('Book design & format','These choices affect the publication preview and print page dimensions. They do not change your written content.','<div class="field"><label>Page format</label><select id="editBookFormat">'+f+'</select></div><div class="format-preview" id="formatPreview"></div><div class="field"><label>Editorial template</label><select id="editBookTemplate">'+t+'</select></div><div class="template-description" id="templateDescription"></div>',()=>{state.format=document.getElementById('editBookFormat').value;state.template=document.getElementById('editBookTemplate').value;save();applyBookDesign();render();toast('Book design updated')},'Apply design');const update=()=>{const x=FORMAT_PRESETS[document.getElementById('editBookFormat').value],t=BOOK_TEMPLATES[document.getElementById('editBookTemplate').value],ratio=v=>parseFloat(v)*(v.includes('in')?25.4:1);document.getElementById('formatPreview').innerHTML='<div class="format-sheet" style="aspect-ratio:'+ratio(x.w)+'/'+ratio(x.h)+'"><span>'+esc(x.name)+'</span></div><p>'+esc(x.desc)+'</p>';document.getElementById('templateDescription').innerHTML='<b>'+esc(t.name)+'</b><p>'+esc(t.desc)+'</p>'};document.getElementById('editBookFormat').onchange=update;document.getElementById('editBookTemplate').onchange=update;update()}
 function libraryBackup(){const payload={format:'knowledge-library-backup',version:3,exportedAt:new Date().toISOString(),activeId:library.activeId,books:library.books};downloadText('knowledge-library-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(payload,null,2),'application/json');toast('Complete library backup exported')}
-function importLibraryFile(file){return file.text().then(raw=>{const data=JSON.parse(raw);if(data.format==='knowledge-library-backup'&&Array.isArray(data.books)){if(!confirm('Replace the entire local library with this backup? Export your current library first to keep it.'))return;library={books:data.books.map(b=>({id:b.id||uid(),name:b.name||b.project?.title||'Untitled book',project:normaliseProject(b.project||b)})),activeId:data.activeId||data.books[0]?.id};state=activeBook().project}else{const p=data.project||data;if(!p||!Array.isArray(p.chapters))throw new Error('Invalid backup');if(!confirm('Import this single book as a NEW book in your library? Your existing books will be preserved.'))return;const project=normaliseProject(p);library.books.push({id:uid(),name:project.title,project});library.activeId=library.books[library.books.length-1].id;state=project}selected={type:'home',id:null};expanded=new Set();save();applyBookDesign();refreshBookSelector();render();toast('Library imported')})}
+function importLibraryFile(file){return file.text().then(raw=>{const data=JSON.parse(raw);if(data.format==='knowledge-library-backup'&&Array.isArray(data.books)){if(!data.books.length)throw new Error('Library backup contains no books');if(!confirm('Replace the entire local library with this backup? Export your current library first to keep it.'))return;library={books:data.books.map(b=>({id:b.id||uid(),name:b.name||b.project?.title||'Untitled book',project:normaliseProject(b.project||b)})),activeId:data.activeId||data.books[0]?.id};state=activeBook().project}else{const p=data.project||data;if(!p||!Array.isArray(p.chapters))throw new Error('Invalid backup');if(!confirm('Import this single book as a NEW book in your library? Your existing books will be preserved.'))return;const project=normaliseProject(p);library.books.push({id:uid(),name:project.title,project});library.activeId=library.books[library.books.length-1].id;state=project}selected={type:'home',id:null};expanded=new Set();save();applyBookDesign();refreshBookSelector();render();toast('Library imported')})}
 function setupLibraryControls(){const actions=document.querySelector('.top-actions');if(!actions||document.getElementById('bookSwitcher'))return;const sel=document.createElement('select');sel.id='bookSwitcher';sel.className='book-switcher';sel.setAttribute('aria-label','Active book');sel.onchange=()=>switchBook(sel.value);actions.insertBefore(sel,actions.firstChild);const lib=document.createElement('button');lib.className='btn';lib.id='libraryManagerBtn';lib.textContent='My books';lib.title='Manage, duplicate, open or delete publications';lib.onclick=manageLibrary;actions.insertBefore(lib,sel.nextSibling);const add=document.createElement('button');add.className='btn primary';add.id='createBookBtn';add.textContent='＋ New book';add.onclick=createBook;actions.insertBefore(add,lib.nextSibling);const design=document.createElement('button');design.className='btn';design.id='bookDesignBtn';design.textContent='Book design';design.title='Choose page format and editorial template';design.onclick=editBookSettings;actions.insertBefore(design,add.nextSibling);const backup=document.createElement('button');backup.className='btn quiet';backup.id='libraryBackupBtn';backup.textContent='Library backup';backup.onclick=libraryBackup;actions.insertBefore(backup,document.getElementById('backupExport'));refreshBookSelector()}
-function enhanceHomeWorkflow(){const original=renderHome;renderHome=function(){let html=original();const chapters=state.chapters.length,groups=state.chapters.reduce((n,c)=>n+c.groups.length,0),entries=allEntries(),defined=entries.filter(x=>x.e.shortDefinition?.trim()).length,sourced=entries.filter(x=>x.e.sources?.trim()||(x.e.blocks||[]).some(b=>/source|reference/i.test(b.label)&&b.content.trim())).length;const tasks=[['Define the publication','Set the title, subtitle, format and visual template.',!!state.title&&!!state.format,'bookDesignBtn'],['Create the chapter structure','Divide the subject into major areas of knowledge.',chapters>0,'addChapter'],['Organise each chapter','Create groups for coherent subtopics.',groups>0,'addChapter'],['Write individual entries','Create a page for each concept or term.',entries.length>0,'newEntryTop'],['Write concise definitions','Give readers a clear starting point.',defined>0,'newEntryTop'],['Document your sources','Record books, papers and reliable references.',sourced>0,'studioToolsBtn'],['Review the publication','Inspect the complete book before exporting.',false,'previewBtn'],['Protect your work','Export a backup of the entire library.',false,'libraryBackupBtn']];const done=tasks.filter(t=>t[2]).length;const panel='<section class="workflow-panel"><div class="workflow-top"><div><span class="eyebrow">YOUR EDITORIAL WORKFLOW</span><h2>Build this book, step by step</h2><p>There is no need to design everything at once. Follow the sequence, then refine each page.</p></div><div class="workflow-progress"><strong>'+done+'/'+tasks.length+'</strong><span>STEPS STARTED</span><div><i style="width:'+(done/tasks.length*100)+'%"></i></div></div></div><div class="workflow-list">'+tasks.map((t,i)=>'<button class="workflow-step '+(t[2]?'done':'')+'" data-workflow="'+t[3]+'"><span class="workflow-number">'+(t[2]?'✓':String(i+1).padStart(2,'0'))+'</span><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span class="workflow-arrow">↗</span></button>').join('')+'</div><div class="workflow-foot">Recommended order · You can revisit any step whenever your book evolves.</div></section>';return html.replace('<div class="stats">',panel+'<div class="stats">')};}
-function bindWorkflowClicks(){document.querySelectorAll('[data-workflow]').forEach(b=>b.onclick=()=>{const id=b.dataset.workflow,el=document.getElementById(id);if(el)el.click()})}
+function enhanceHomeWorkflow(){const original=renderHome;renderHome=function(){let html=original();const chapters=state.chapters.length,groups=state.chapters.reduce((n,c)=>n+c.groups.length,0),entries=allEntries(),defined=entries.filter(x=>x.e.shortDefinition?.trim()).length,sourced=entries.filter(x=>x.e.sources?.trim()||(x.e.blocks||[]).some(b=>/source|reference/i.test(b.label)&&b.content.trim())).length;const tasks=[['Define the publication','Set the title, subtitle, format and visual template.',!!state.title&&!!state.format,'design'],['Create the chapter structure','Divide the subject into major areas of knowledge.',chapters>0,'addChapter'],['Organise each chapter','Create groups for coherent subtopics.',groups>0,'group'],['Write individual entries','Create a page for each concept or term.',entries.length>0,'entry'],['Write concise definitions','Give readers a clear starting point.',defined>0,'entry'],['Document your sources','Record books, papers and reliable references.',sourced>0,'studio'],['Review the publication','Inspect the complete book before exporting.',false,'preview'],['Protect your work','Export a backup of the entire library.',false,'backup']];const done=tasks.filter(t=>t[2]).length;const panel='<section class="workflow-panel"><div class="workflow-top"><div><span class="eyebrow">YOUR EDITORIAL WORKFLOW</span><h2>Build this book, step by step</h2><p>There is no need to design everything at once. Follow the sequence, then refine each page.</p></div><div class="workflow-progress"><strong>'+done+'/'+tasks.length+'</strong><span>STEPS STARTED</span><div><i style="width:'+(done/tasks.length*100)+'%"></i></div></div></div><div class="workflow-list">'+tasks.map((t,i)=>'<button class="workflow-step '+(t[2]?'done':'')+'" data-workflow="'+t[3]+'"><span class="workflow-number">'+(t[2]?'✓':String(i+1).padStart(2,'0'))+'</span><span><b>'+t[0]+'</b><small>'+t[1]+'</small></span><span class="workflow-arrow">↗</span></button>').join('')+'</div><div class="workflow-foot">Recommended order · You can revisit any step whenever your book evolves.</div></section>';return html.replace('</section><section class="home-note">',panel+'</section><section class="home-note">')};}
+function bindWorkflowClicks(){document.querySelectorAll('[data-workflow]').forEach(b=>b.onclick=()=>{const action=b.dataset.workflow;if(action==='design')editBookSettings();else if(action==='chapter')addChapter();else if(action==='group'){if(state.chapters.length)addGroup(state.chapters[0].id);else addChapter()}else if(action==='entry')addEntry(null);else if(action==='studio')openStudioTools();else if(action==='preview')openBook();else if(action==='backup')libraryBackup()})}
 function addAdvancedGuideSteps(){guideSteps.push(
 {title:'Create and manage multiple books',body:'<p>The library can contain separate publications. Use <strong>＋ New book</strong> to start another project, <strong>My books</strong> to open, duplicate or delete a book, and the book selector to switch between them.</p><div class="guide-example"><b>Example library</b><br>01 · The Human Knowledge Compendium<br>02 · A Dictionary of Logical Fallacies<br>03 · Rhetoric and Persuasion<br>04 · Cognitive Biases Field Guide</div><div class="guide-note">Each book has its own content, format and template. Switching books does not merge their chapters or entries.</div>'},
 {title:'Choose a physical page format',body:'<p>Open <strong>Book design</strong> to select the page proportions. A4 portrait suits conventional reference books; A4 landscape gives more room to compare ideas; A5 is compact; square and widescreen formats suit image-led atlases.</p><ul><li>Choose the format before fine-tuning page composition.</li><li>Preview the book after changing formats.</li><li>Print dimensions depend on the browser and printer settings, so inspect the PDF output.</li></ul>'},
@@ -213,7 +213,7 @@ function setupWorkspaceMenu(){
  const status=document.getElementById('saveStatus');
  /* Keep exactly two header actions: Tutorial and the central Menu. Remove legacy
     controls instead of merely hiding them, so mobile CSS cannot reveal them. */
- Array.from(top.children).forEach(el=>{if(el!==tutorial&&el!==status)el.remove()});
+ Array.from(top.children).forEach(el=>{if(el!==tutorial&&el!==status&&el.id!=='backupFile')el.remove()});
  if(document.getElementById('workspaceMenuBtn'))return;
  const trigger=document.createElement('button');trigger.id='workspaceMenuBtn';trigger.className='btn primary workspace-menu-trigger';trigger.innerHTML='<span aria-hidden="true">☰</span> Menu';trigger.setAttribute('aria-haspopup','dialog');top.appendChild(trigger);
  const overlay=document.createElement('div');overlay.id='workspaceMenuOverlay';overlay.className='workspace-menu-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-labelledby','workspaceMenuTitle');
@@ -258,46 +258,64 @@ setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host
 })();
 
 /* Global two-tap writing gate.
-   Text fields are made genuinely readonly (not merely visually disguised).
-   First pointer press arms; the second press within 2s removes readonly and
-   focuses synchronously during the user gesture so Android may open its IME. */
+   Editable controls begin genuinely read-only. A first deliberate pointer/key
+   activation arms the field; a second activation within two seconds unlocks it. */
 (function installTwoTapWriting(){
  if(window.__knowledgeTwoTapWritingInstalled)return;
  window.__knowledgeTwoTapWritingInstalled=true;
- const WAIT=2000, armed=new WeakMap(), enabled=new WeakSet();
- const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable="true"],[contenteditable=""],[data-two-tap-locked="true"]';
+ const WAIT=2000,armed=new WeakMap(),enabled=new WeakSet();
+ const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable="true"],[contenteditable=""],[data-two-tap-locked="true"],[role="textbox"]';
  function isField(el){
   if(!el||el.nodeType!==1)return false;
-  if(el.matches('textarea'))return true;
-  if(el.matches('input'))return ['text','search','email','url','tel','number','password'].includes((el.type||'text').toLowerCase());
-  return el.isContentEditable||el.getAttribute('contenteditable')==='true';
+  if(el.disabled)return false;
+  if(el.matches('input,textarea')){
+   if(el.dataset.twoTapOriginalReadonly==='1')return false;
+   return ['text','search','email','url','tel','number','password'].includes((el.type||'text').toLowerCase())&&(!el.readOnly||el.dataset.twoTapOriginalReadonly==='0'||el.hasAttribute('data-two-tap-locked'));
+  }
+  return el.isContentEditable||el.getAttribute('contenteditable')==='true'||el.hasAttribute('data-two-tap-locked')||el.getAttribute('role')==='textbox';
  }
  function lock(el){
   if(!isField(el)||el.disabled)return;
-  if(el.matches('input,textarea')){if(!el.hasAttribute('data-two-tap-original-readonly'))el.dataset.twoTapOriginalReadonly=el.readOnly?'1':'0';el.readOnly=true}
-  else{if(!el.hasAttribute('data-two-tap-original-editable'))el.dataset.twoTapOriginalEditable=el.getAttribute('contenteditable')||'true';el.setAttribute('contenteditable','false')}
+  if(el.matches('input,textarea')){
+   if(!el.hasAttribute('data-two-tap-original-readonly'))el.dataset.twoTapOriginalReadonly=el.readOnly?'1':'0';
+   if(el.dataset.twoTapOriginalReadonly==='1')return;
+   el.readOnly=true;
+  }else{
+   if(!el.hasAttribute('data-two-tap-original-editable'))el.dataset.twoTapOriginalEditable=el.getAttribute('contenteditable')||'true';
+   el.setAttribute('contenteditable','false');
+  }
   el.setAttribute('data-two-tap-locked','true');
  }
+ function clearArm(el){const a=armed.get(el);if(a)clearTimeout(a.timer);armed.delete(el);el.removeAttribute('data-two-tap-armed')}
  function unlock(el){
-  const a=armed.get(el);if(a)clearTimeout(a.timer);armed.delete(el);
+  clearArm(el);
   if(el.matches('input,textarea'))el.readOnly=false;
   else el.setAttribute('contenteditable','true');
-  el.removeAttribute('data-two-tap-locked');enabled.add(el);
+  el.removeAttribute('data-two-tap-locked');
+  enabled.add(el);
  }
  function relock(el){
-  if(!isField(el))return;
+  if(!enabled.has(el))return;
   enabled.delete(el);
-  if(el.matches('input,textarea'))el.readOnly=el.dataset.twoTapOriginalReadonly==='1';
+  if(el.matches('input,textarea'))el.readOnly=true;
   else el.setAttribute('contenteditable','false');
+  el.setAttribute('data-two-tap-locked','true');
   el.removeAttribute('data-two-tap-armed');
  }
  function arm(el){
-  const prior=armed.get(el);if(prior)clearTimeout(prior.timer);
+  clearArm(el);
   el.setAttribute('data-two-tap-armed','true');
   const timer=setTimeout(()=>{armed.delete(el);el.removeAttribute('data-two-tap-armed')},WAIT);
   armed.set(el,{at:Date.now(),timer});
  }
- function targetOf(target){return target&&target.closest?target.closest(selector):null}
+ function targetOf(target){
+  if(!target||!target.closest)return null;
+  let field=target.closest(selector);
+  if(field)return field;
+  const label=target.closest('label');
+  if(label)return label.control||(label.htmlFor&&document.getElementById(label.htmlFor))||label.querySelector(selector);
+  return null;
+ }
  function initialise(root){
   if(root.nodeType===1&&isField(root))lock(root);
   if(root.querySelectorAll)root.querySelectorAll(selector).forEach(lock);
@@ -305,31 +323,25 @@ setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host
  initialise(document);
  new MutationObserver(records=>records.forEach(r=>r.addedNodes.forEach(n=>{if(n.nodeType===1)initialise(n)}))).observe(document.documentElement,{childList:true,subtree:true});
  document.addEventListener('pointerdown',ev=>{
-  const el=targetOf(ev.target);if(!isField(el)||el.disabled)return;
-  if(enabled.has(el))return;
+  const el=targetOf(ev.target);if(!isField(el)||el.disabled||enabled.has(el))return;
   const prior=armed.get(el);
-  if(prior&&Date.now()-prior.at<=WAIT){
-   unlock(el);
-   /* Keep focus in the same trusted gesture. */
-   el.focus({preventScroll:true});
-  }else{
-   ev.preventDefault();
-   arm(el);
-  }
+  if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus({preventScroll:true})}
+  else{ev.preventDefault();arm(el)}
  },true);
- document.addEventListener('focusin',ev=>{
-  const el=ev.target;if(!isField(el)||enabled.has(el))return;
-  /* Programmatic focus must not bypass the two-tap gate either. */
-  el.blur();arm(el);
- },true);
+ /* Do not arm on focusin: modal autofocus is not a user activation. Readonly
+    prevents typing until the user performs the deliberate two-step gesture. */
  document.addEventListener('focusout',ev=>{
   const el=ev.target;if(!isField(el))return;
-  const a=armed.get(el);if(a)clearTimeout(a.timer);armed.delete(el);
-  el.removeAttribute('data-two-tap-armed');
+  clearArm(el);
   if(enabled.has(el))relock(el);
  },true);
  document.addEventListener('keydown',ev=>{
   const el=targetOf(ev.target);if(!isField(el)||enabled.has(el))return;
-  if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();const prior=armed.get(el);if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus()}else arm(el)}
+  if(ev.key==='Enter'||ev.key===' '){
+   ev.preventDefault();
+   const prior=armed.get(el);
+   if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus({preventScroll:true})}
+   else arm(el);
+  }
  },true);
 })();
