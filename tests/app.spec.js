@@ -71,7 +71,7 @@ test('backup export and malformed import are handled', async ({ page }) => {
   await page.locator('[data-action="menu"]').click();
   await page.getByRole('button', { name: /import backup/i }).click();
   await page.locator('#importFile').setInputFiles({ name:'bad.json', mimeType:'application/json', buffer:Buffer.from('{bad json') });
-  await expect(page.locator('.toast')).toContainText('Import failed');
+  await expect(page.locator('.toast').last()).toContainText('Import failed');
 });
 
 test('starter publications preserve the two distinct editorial models', async ({ page }) => {
