@@ -6,13 +6,13 @@
 <meta name="theme-color" content="#f4f1e9">
 <title>Knowledge — Editorial Knowledge Studio</title>
 
-<link rel="stylesheet" href="assets/styles/knowledge-studio.css?v=20261217-preview1">
+<link rel="stylesheet" href="assets/styles/knowledge-studio.css?v=20261217-structural1">
 </head>
 <body>
 <div class="app" id="app">
 <header class="topbar">
  <div class="brand"><div><div class="brand-name">Knowledge</div><div class="brand-sub">Editorial knowledge studio</div></div></div>
- <div class="top-actions"><span class="status" id="saveStatus">LOCAL WORKSPACE</span><button class="btn quiet" id="tutorialBtn">? Tutorial</button><button class="btn quiet" id="backupExport">Export backup</button><button class="btn quiet" id="backupImport">Import</button><input type="file" id="backupFile" accept="application/json,.json" hidden><button class="btn quiet" id="previewBtn">Preview book</button><button class="btn primary" id="newEntryTop">＋ New entry</button></div>
+ <div class="top-actions"><span class="status" id="saveStatus">LOCAL WORKSPACE</span><button class="btn quiet" id="tutorialBtn">? Tutorial</button><button class="btn primary workspace-menu-trigger" id="workspaceMenuBtn" aria-haspopup="dialog">☰ Menu</button><input type="file" id="backupFile" accept="application/json,.json" hidden></div>
 </header>
 <div class="layout" id="workspace">
 <aside class="sidebar">
@@ -34,6 +34,6 @@
  <div class="tutorial-content" id="tutorialContent"></div>
  <div class="tutorial-footer"><button class="btn" id="tutorialBack">← Previous</button><span id="tutorialDots"></span><button class="btn primary" id="tutorialNext">Next step →</button></div>
 </section></div>
-<script src="assets/scripts/knowledge-studio.js?v=20261217-preview1"></script>
+<script src="assets/scripts/knowledge-studio.js?v=20261217-structural1"></script>
 </body>
 </html>
