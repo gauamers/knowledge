@@ -67,7 +67,7 @@ No browser storage was cleared or migrated during this audit. Existing content i
 ## Follow-up: library/editor separation and menu interaction
 
 - Added an explicit `bookIsOpen` runtime state. A stored last-active publication is not treated as an open editing session.
-- Startup now presents the library landing screen. The user must choose **Open publication** or create a new book before chapter, group, entry, design or preview actions become available.
+- Startup now presents the library landing screen. The user must choose **Open publication** or create a new book before chapter, group, entry, design or preview actions become available. Missing or stale active-book IDs no longer silently select the first publication.
 - The chapter-creation command is guarded in JavaScript as well as being absent from the library landing screen. Group and entry creation have equivalent guards.
 - Rebuilt menu interaction using direct listeners on the close control and each menu action instead of relying on delegated `closest()` event handling.
 - The menu now marks book-dependent actions disabled when no publication is open. Its publication selector includes an explicit no-selection state.
