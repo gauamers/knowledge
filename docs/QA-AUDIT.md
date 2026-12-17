@@ -46,7 +46,7 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
 - The menu panel exists in the HTML before runtime initialisation.
 - All ten menu actions are present and have handlers.
 - The project/library integrity assertions pass.
-- The smoke suite passed in GitHub Actions **run #69**, on commit `bb4dc810fefb6fb680b9f847ce3f165434e4839f`. The expanded suite verifies all ten menu actions, all eight asynchronous destructive confirmations, paired asset tokens, data normalisation and the absence of retired code/selectors.
+- The smoke suite passed in GitHub Actions **run #71**, on commit `0891e8a440842922d6db0f9111ae9dd26ccc8d77`. The expanded suite verifies all ten menu actions, all eight asynchronous destructive confirmations, paired asset tokens, data normalisation and the absence of retired code/selectors.
 
 ## Known limitations and remaining checks
 
