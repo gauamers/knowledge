@@ -519,7 +519,8 @@ const previousRender=render;render=function(){
  const host=document.getElementById('mainContent');
  let failed=false;
  try{previousRender()}catch(err){failed=true;console.error('Knowledge render error:',err)}
- bindWorkflowClicks();applyBookDesign();
+ try{bindWorkflowClicks()}catch(err){failed=true;console.error('Workflow binding error:',err)}
+ try{applyBookDesign()}catch(err){failed=true;console.error('Book design application error:',err)}
  /* The first visit must never land on an empty canvas. If any enhancement or
     renderer fails, provide a self-contained home dashboard independent of it. */
  if(host&&selected.type==='home'&&(failed||!host.children.length||!host.textContent.trim())){
