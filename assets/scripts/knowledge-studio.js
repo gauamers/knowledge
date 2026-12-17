@@ -21,7 +21,7 @@ function scheduleSave(){document.getElementById('saveStatus').textContent='SAVIN
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
 function allEntries(){const a=[];state.chapters.forEach((c,ci)=>c.groups.forEach((g,gi)=>g.entries.forEach((e,ei)=>a.push({c,g,e,ci,gi,ei}))));return a}
 function locate(id,type){for(let ci=0;ci<state.chapters.length;ci++){const c=state.chapters[ci];if(type==='chapter'&&c.id===id)return {c,ci};for(let gi=0;gi<c.groups.length;gi++){const g=c.groups[gi];if(type==='group'&&g.id===id)return {c,g,ci,gi};for(let ei=0;ei<g.entries.length;ei++){const e=g.entries[ei];if(type==='entry'&&e.id===id)return {c,g,e,ci,gi,ei}}}}return null}
-function openModal(title,description,fields,action,confirm='Create'){document.getElementById('modalTitle').textContent=title;document.getElementById('modalDescription').textContent=description;document.getElementById('modalFields').innerHTML=fields;document.getElementById('modalConfirm').textContent=confirm;modalAction=action;document.getElementById('modalBackdrop').classList.add('open');const first=document.querySelector('#modalFields input');if(first)first.focus()}
+function openModal(title,description,fields,action,confirm='Create'){document.getElementById('modalTitle').textContent=title;document.getElementById('modalDescription').textContent=description;document.getElementById('modalFields').innerHTML=fields;document.getElementById('modalConfirm').textContent=confirm;modalAction=action;document.getElementById('modalBackdrop').classList.add('open');/* Inputs deliberately remain unfocused until the user completes the two-tap activation. */}
 function closeModal(){document.getElementById('modalBackdrop').classList.remove('open');modalAction=null}
 function fieldValue(id){const el=document.getElementById(id);return el?el.value.trim():''}
 function addChapter(){openModal('New chapter','Create a top-level chapter. Its Roman numeral is assigned automatically.','<div class="field"><label>Chapter title</label><input id="itemName" placeholder="e.g. Logical Fallacies" maxlength="120"></div><div class="field"><label>Short description (optional)</label><textarea id="itemDescription" placeholder="What belongs in this chapter?" rows="3"></textarea></div>',()=>{const c=blankChapter(fieldValue('itemName')||'Untitled chapter');c.description=fieldValue('itemDescription');state.chapters.push(c);expanded.add(c.id);selected={type:'chapter',id:c.id};scheduleSave();render();toast('Chapter created')})}
@@ -58,7 +58,7 @@ function bindEntry(l){const e=l.e;if(!Array.isArray(e.blocks))e.blocks=[];const 
 document.querySelectorAll('[data-block-label]').forEach(el=>el.addEventListener('input',()=>{const b=e.blocks.find(x=>x.id===el.dataset.blockLabel);if(b)b.label=el.value;scheduleSave()}));document.querySelectorAll('[data-block-content]').forEach(el=>el.addEventListener('input',()=>{const b=e.blocks.find(x=>x.id===el.dataset.blockContent);if(b)b.content=el.value;scheduleSave()}));
 ['columns','align','font','size'].forEach(key=>document.querySelectorAll('[data-block-'+key+']').forEach(el=>el.addEventListener('change',()=>{const b=e.blocks.find(x=>x.id===el.dataset['block'+key.charAt(0).toUpperCase()+key.slice(1)]);if(b){b[key==='size'?'fontSize':key]=key==='columns'?+el.value:el.value;scheduleSave();toast('Section design updated')}})));
 document.getElementById('entryColumns').onchange=ev=>{e.layoutColumns=+ev.target.value;document.getElementById('layoutExample').innerHTML=e.layoutColumns===2?'<span>SECTION 01</span><span>SECTION 02</span>':'<span style="grid-column:1/-1">FULL-WIDTH SECTION</span>';document.getElementById('blockList').style.gridTemplateColumns='repeat('+e.layoutColumns+',minmax(0,1fr))';scheduleSave();toast('Page layout updated')};
-const addSection=label=>{const block=blankBlock(label);e.blocks.push(block);scheduleSave();render();const el=document.querySelector('[data-block-label="'+block.id+'"]');if(el)el.focus();toast(label+' section added')};
+const addSection=label=>{const block=blankBlock(label);e.blocks.push(block);scheduleSave();render();/* Do not autofocus newly-created writing fields; activation is always user-driven. */toast(label+' section added')};
 document.getElementById('addBlock').onclick=()=>addSection('New section');
 document.getElementById('addTemplateBlock').onclick=()=>{const names=['Definition','Example','Meaning','Characteristics','How it works','Distinctions','Applications','Criticism','Sources'];addSection(names[+document.getElementById('sectionTemplate').value]||'New section')};
 document.querySelectorAll('[data-block-delete]').forEach(b=>b.onclick=()=>{if(confirm('Delete this section and its text?')){e.blocks=e.blocks.filter(x=>x.id!==b.dataset.blockDelete);scheduleSave();render()}});
@@ -222,7 +222,7 @@ function setupWorkspaceMenu(){
  const close=()=>{overlay.classList.remove('open');document.getElementById('workspaceMenuSearch').value='';filter('')};
  const refresh=()=>{const sel=document.getElementById('workspaceBookSelect');sel.innerHTML=library.books.map(b=>'<option value="'+b.id+'" '+(b.id===library.activeId?'selected':'')+'>'+esc(b.name)+'</option>').join('');document.getElementById('workspaceActiveBook').textContent=state.title||'Untitled book'};
  const filter=q=>{q=q.trim().toLowerCase();let visible=0;overlay.querySelectorAll('.workspace-menu-card').forEach(card=>{const show=!q||card.textContent.toLowerCase().includes(q);card.hidden=!show;if(show)visible++});overlay.querySelectorAll('.workspace-menu-section').forEach(section=>{section.hidden=!section.querySelector('.workspace-menu-card:not([hidden])')});document.getElementById('workspaceMenuEmpty').style.display=visible?'none':'block'};
- trigger.onclick=()=>{refresh();overlay.classList.add('open');document.getElementById('workspaceMenuSearch').focus()};
+ trigger.onclick=()=>{refresh();overlay.classList.add('open')};
  document.getElementById('workspaceMenuClose').onclick=close;
  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
  document.getElementById('workspaceMenuSearch').addEventListener('input',e=>filter(e.target.value));
@@ -263,7 +263,7 @@ setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host
 (function installTwoTapWriting(){
  if(window.__knowledgeTwoTapWritingInstalled)return;
  window.__knowledgeTwoTapWritingInstalled=true;
- const WAIT=2000,armed=new WeakMap(),enabled=new WeakSet();
+ const WAIT=2000,armed=new WeakMap(),enabled=new WeakSet(),suppressFocusout=new WeakSet();
  const selector='input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="number"],input[type="password"],textarea,[contenteditable]:not([contenteditable="false"]),[data-two-tap-locked="true"],[role="textbox"]';
  function isField(el){
   if(!el||el.nodeType!==1)return false;
@@ -325,14 +325,14 @@ setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host
  document.addEventListener('pointerdown',ev=>{
   const el=targetOf(ev.target);if(!isField(el)||el.disabled||enabled.has(el))return;
   const prior=armed.get(el);
-  if(prior&&Date.now()-prior.at<=WAIT){unlock(el);el.focus({preventScroll:true})}
+  if(prior&&Date.now()-prior.at<=WAIT){if(document.activeElement===el){suppressFocusout.add(el);el.blur();suppressFocusout.delete(el)}unlock(el);el.focus({preventScroll:true})}
   else{ev.preventDefault();arm(el)}
  },true);
  /* Autofocus from modals and newly inserted fields must be locked synchronously.
     Keep focus for keyboard navigation, but readonly/contenteditable=false blocks typing. */
  document.addEventListener('focusin',ev=>{const el=ev.target;if(isField(el)&&!enabled.has(el))lock(el)},true);
  document.addEventListener('focusout',ev=>{
-  const el=ev.target;if(!isField(el))return;
+  const el=ev.target;if(!isField(el)||suppressFocusout.has(el))return;
   clearArm(el);
   if(enabled.has(el))relock(el);
  },true);
