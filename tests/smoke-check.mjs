@@ -63,6 +63,10 @@ assert.match(js, /const activeId=raw\.activeId==null\?null:\(books\.some\(b=>b\.
 assert.match(js, /exampleBooksSeeded:library\.exampleBooksSeeded/, 'library backups must preserve the sample-book seed state');
 assert.match(js, /exampleBooksSeeded:data\.exampleBooksSeeded!==false/, 'library imports must not silently recreate intentionally deleted sample books');
 assert.match(js, /function safeIdentifier\(/, 'imported identifiers must be constrained before reaching HTML attributes');
+assert.match(js, /function auditProject\(\)/, 'the editorial audit must be a canonical function');
+assert.match(js, /duplicate-entry-title/, 'the audit must detect duplicate entry titles');
+assert.match(js, /missing-sources/, 'the audit must detect missing source metadata');
+assert.match(js, /invalid-section-style/, 'the audit must detect unsupported section settings');
 assert.match(js, /textBudget=20\*1024\*1024/, 'normalisation must enforce a total text budget');
 assert.match(js, /entryCount>=10000/, 'project entries must have an upper bound');
 assert.match(js, /Object\.prototype\.hasOwnProperty\.call\(FORMAT_PRESETS,source\.format\)/, 'preset lookup must reject inherited object keys');
