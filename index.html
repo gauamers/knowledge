@@ -246,7 +246,7 @@ body[data-book-template="fieldguide"] .book-cover{background:linear-gradient(145
 .home-note p{font:13px/1.7 var(--serif);margin:0;color:#55594f}
 @media(max-width:650px){.brand{gap:0}.home-dashboard{padding-bottom:22px}.home-hero{grid-template-columns:1fr;gap:20px;padding:12px 0 24px}.home-hero-art{min-height:170px}.home-art-page{min-height:140px;width:55%;padding:14px}.home-art-page b{font-size:23px}.home-overview{padding:20px 0}.home-overview-heading h2,.home-section-heading h2{font-size:22px}.home-metrics{gap:7px}.home-metrics>div{padding:11px 9px}.home-metrics strong{font-size:24px}.home-metrics span{font-size:7px}.home-action-grid{grid-template-columns:1fr;gap:8px}.home-action-card{min-height:100px;padding:14px 16px}.home-note{gap:12px;padding:14px}.home-note span{font-size:7px}}
 </style>
-<style id="twoTapWritingStyles">input[data-writing-armed="true"],textarea[data-writing-armed="true"],[contenteditable][data-writing-armed="true"]{caret-color:transparent;cursor:text;user-select:none}</style></head>
+<style id="twoTapWritingStyles">input[data-writing-armed="true"],textarea[data-writing-armed="true"],[contenteditable][data-writing-armed="true"]{caret-color:transparent;cursor:text;user-select:none}</style><style id="homeFirstViewGuard">.main{display:block;min-width:0}.main-inner{display:block;visibility:visible;min-height:calc(100vh - 150px)}.home-safe-dashboard{display:block!important;visibility:visible!important;min-height:60vh}.home-safe-dashboard>*{visibility:visible}@media(max-width:650px){.main{min-height:calc(100vh - 60px);padding:22px 16px 60px}.main-inner{min-height:calc(100vh - 170px)}.home-safe-dashboard{min-height:60vh}}</style></head>
 <body>
 <div class="app" id="app">
 <header class="topbar">
@@ -508,7 +508,24 @@ function setupWorkspaceMenu(){
  const oldRefresh=refreshBookSelector;refreshBookSelector=function(){oldRefresh();if(overlay.classList.contains('open'))refresh()};
 }
 setupWorkspaceMenu();
-const previousRender=render;render=function(){try{previousRender()}catch(err){console.error('Knowledge render error:',err)}bindWorkflowClicks();applyBookDesign();const host=document.getElementById('mainContent');if(host&&!host.children.length){host.innerHTML=renderHome();bindHome()}};
+const previousRender=render;render=function(){
+ const host=document.getElementById('mainContent');
+ let failed=false;
+ try{previousRender()}catch(err){failed=true;console.error('Knowledge render error:',err)}
+ bindWorkflowClicks();applyBookDesign();
+ /* The first visit must never land on an empty canvas. If any enhancement or
+    renderer fails, provide a self-contained home dashboard independent of it. */
+ if(host&&selected.type==='home'&&(failed||!host.children.length||!host.textContent.trim())){
+  const chapters=Array.isArray(state.chapters)?state.chapters:[];
+  const count=chapters.reduce((n,c)=>n+(c.groups||[]).reduce((m,g)=>m+(g.entries||[]).length,0),0);
+  host.innerHTML='<div class="home-dashboard home-safe-dashboard"><section class="home-hero"><div class="home-hero-copy"><div class="kicker">THE EDITORIAL KNOWLEDGE STUDIO</div><h1>'+esc(state.title||'Your knowledge, thoughtfully arranged.')+'</h1><p>'+esc(state.subtitle||'A dedicated space to collect ideas, develop concepts and shape them into a coherent publication.')+'</p><div class="home-hero-actions"><button class="btn primary" id="safeHomeCreate">＋ Create your first chapter</button><button class="btn" id="safeHomeDesign">Book design</button></div></div><div class="home-hero-art" aria-hidden="true"><div class="home-art-page"><span>KNOWLEDGE</span><i></i><b>Ideas<br>into<br>understanding.</b><small>AN EDITORIAL COMPENDIUM</small></div><div class="home-art-index">VOL. 01<br>YOUR LIBRARY</div></div></section><section class="home-overview"><div class="home-overview-heading"><div><span class="eyebrow">YOUR WORKSPACE</span><h2>Publication overview</h2></div><span class="home-live-label"><i></i> SAVED LOCALLY</span></div><div class="home-metrics"><div><strong>'+chapters.length+'</strong><span>Chapters</span></div><div><strong>'+chapters.reduce((n,c)=>n+(c.groups||[]).length,0)+'</strong><span>Groups</span></div><div><strong>'+count+'</strong><span>Entries</span></div></div></section><section class="home-start"><span class="eyebrow">A GOOD PLACE TO BEGIN</span><h2>Give your ideas a structure.</h2><p>Start with a broad subject. You can refine the structure as your knowledge grows.</p><div class="home-action-grid"><button class="home-action-card" id="safeHomeChapter"><span class="home-action-icon">Ⅰ</span><b>Create a chapter</b><small>Establish a major subject or field of knowledge.</small><span class="home-action-arrow">↗</span></button><button class="home-action-card" id="safeHomeLibrary"><span class="home-action-icon">▧</span><b>Manage your library</b><small>Create and organise separate publications.</small><span class="home-action-arrow">↗</span></button><button class="home-action-card" id="safeHomeTutorial"><span class="home-action-icon">?</span><b>Explore the tutorial</b><small>Learn the editorial workflow step by step.</small><span class="home-action-arrow">↗</span></button></div></section><section class="home-note"><span>EDITORIAL NOTE</span><p>A strong compendium is built incrementally. Begin with a clear structure, develop one concept at a time, and let the publication take shape through careful revision.</p></section></div>';
+  const create=()=>addChapter(),design=()=>editBookSettings(),lib=()=>manageLibrary(),guide=()=>openGuide();
+  ['safeHomeCreate','safeHomeChapter'].forEach(id=>{const b=document.getElementById(id);if(b)b.onclick=create});
+  document.getElementById('safeHomeDesign')?.addEventListener('click',design);
+  document.getElementById('safeHomeLibrary')?.addEventListener('click',lib);
+  document.getElementById('safeHomeTutorial')?.addEventListener('click',guide);
+ }
+};
 const previousBackupExport=document.getElementById('backupExport').onclick;document.getElementById('backupExport').onclick=libraryBackup;
 document.getElementById('backupFile').onchange=async ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;try{await importLibraryFile(file)}catch(err){alert('Could not import this backup. Check that it is a valid Knowledge backup.')}finally{ev.target.value=''}};
 render();save();
