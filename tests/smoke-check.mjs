@@ -88,3 +88,6 @@ console.log('Knowledge static smoke checks passed.');
 assert.equal((js.match(/function save\(\)/g) || []).length, 1, 'there must be one canonical save implementation');
 assert.doesNotMatch(js, /save=function|renderHome=function|enhanceHomeWorkflow/, 'storage and home rendering must not be monkey-patched');
 assert.match(js, /function renderWorkflowPanel\(\)/, 'the editorial workflow must be a normal render helper');
+
+assert.match(js, /function confirmDialog\(/, 'destructive actions must use the branded confirmation dialog');
+assert.doesNotMatch(js, /\\bconfirm\\s*\\(/, 'native browser confirmation dialogs must not remain');
