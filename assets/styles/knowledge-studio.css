@@ -255,3 +255,22 @@ input[data-writing-armed="true"],textarea[data-writing-armed="true"],[contentedi
 
 /* Fixed editorial models */
 .model-lock-note{padding:13px 15px;border:1px solid var(--line);background:#f7f6f1;border-radius:8px}.model-lock-note strong{font:17px var(--serif)}.model-lock-note p{margin:6px 0 0;color:var(--muted);font-size:11px;line-height:1.6}.monograph-folder-divider{break-after:avoid;margin:25px 0 12px;padding:12px 0;border-top:2px solid var(--book-accent);border-bottom:1px solid var(--line)}.monograph-folder-divider span{font:9px var(--mono);letter-spacing:.14em;color:var(--muted)}.monograph-folder-divider h2{margin:7px 0;font:30px var(--serif)}.monograph-page{break-before:page;page-break-before:always;break-inside:avoid-page;page-break-inside:avoid;padding-top:4mm}.monograph-page h1{font:32px/1.12 var(--serif);font-weight:500;margin:12px 0}.monograph-columns{display:grid;grid-template-columns:repeat(var(--entry-columns,1),minmax(0,1fr));gap:16px 22px}.monograph-columns .preview-block{break-inside:avoid;page-break-inside:avoid}.monograph-columns .preview-block h3{font:11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid var(--line);padding-bottom:5px}.monograph-columns .preview-block p{font:11px/1.65 var(--sans)}@media(max-width:650px){.monograph-columns{grid-template-columns:1fr}}@media print{.monograph-folder-divider{break-after:avoid}.monograph-page{break-before:page;page-break-before:always;break-inside:avoid-page;page-break-inside:avoid}}
+
+/* Refined publication preview controls and consistent form surfaces */
+#bookView{background:#e9e6dd;min-height:100vh}
+.book-toolbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(14px,3vw,34px);background:rgba(250,249,245,.96);border-bottom:1px solid #ded9cd;backdrop-filter:blur(14px)}
+.preview-toolbar-brand{display:flex;flex-direction:column;gap:3px;min-width:0}.preview-toolbar-brand strong{font:17px var(--serif);font-weight:500;max-width:24vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-navigation,.preview-toolbar-actions{display:flex;align-items:center;gap:9px}
+.preview-page-counter{display:flex;align-items:center;gap:6px;color:var(--muted);font:10px var(--mono);letter-spacing:.08em}
+.preview-page-counter input{width:52px;padding:7px 5px;border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--ink);text-align:center;font:12px var(--sans)}
+.preview-zoom-control{display:flex;align-items:center;gap:6px;color:var(--muted);font:10px var(--mono);letter-spacing:.08em}
+.preview-zoom-control select{width:78px;padding:7px 24px 7px 8px}
+#bookPages{--preview-zoom:1;padding:1px 16px 45px;zoom:var(--preview-zoom)}
+#bookPages .book-page{scroll-margin-top:88px}
+#bookPages .book-page:first-child{margin-top:24px}
+button:disabled{opacity:.35;cursor:not-allowed}
+select{appearance:none;-webkit-appearance:none;border:1px solid var(--line);border-radius:7px;background-color:#fff;color:var(--ink);padding:9px 34px 9px 11px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23776f61' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+select:focus-visible,input:focus-visible,textarea:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(max-width:760px){.book-toolbar{flex-wrap:wrap;gap:10px}.preview-toolbar-brand{width:100%;flex-direction:row;align-items:center;justify-content:space-between}.preview-toolbar-brand strong{max-width:60vw}.preview-navigation{order:2}.preview-toolbar-actions{order:3;margin-left:auto}.preview-zoom-control span{display:none}#bookPages{padding:1px 8px 30px}}
+@media(max-width:430px){.preview-toolbar-actions .btn{padding:7px 9px;font-size:10px}.preview-zoom-control select{width:68px}.preview-page-counter input{width:42px}}
+@media print{.book-toolbar{display:none!important}#bookPages{zoom:1!important;padding:0!important}}
