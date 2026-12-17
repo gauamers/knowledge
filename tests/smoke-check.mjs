@@ -64,6 +64,9 @@ assert.match(js, /exampleBooksSeeded:library\.exampleBooksSeeded/, 'library back
 assert.match(js, /exampleBooksSeeded:data\.exampleBooksSeeded!==false/, 'library imports must not silently recreate intentionally deleted sample books');
 assert.match(js, /function safeIdentifier\(/, 'imported identifiers must be constrained before reaching HTML attributes');
 assert.match(js, /function auditProject\(\)/, 'the editorial audit must be a canonical function');
+assert.match(js, /function flushPendingSave\(\)/, 'pending edits must be flushed before page suspension');
+assert.match(js, /window\.addEventListener\('pagehide',flushPendingSave\)/, 'page exit must flush the debounced save');
+assert.match(js, /visibilitychange',\(\)=>\{if\(document\.visibilityState==='hidden'\)flushPendingSave\(\)\}/, 'backgrounding the app must flush pending edits');
 assert.match(js, /function csvCell\(v\).*protectedValue/, 'CSV export must neutralise spreadsheet formula injection');
 assert.match(js, /duplicate-entry-title/, 'the audit must detect duplicate entry titles');
 assert.match(js, /missing-sources/, 'the audit must detect missing source metadata');
