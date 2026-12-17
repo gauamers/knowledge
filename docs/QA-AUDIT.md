@@ -24,7 +24,7 @@ Reviewed the current repository versions of `index.html`, `assets/scripts/knowle
    - Removed confirmed orphaned CSS for the retired welcome/stats layout, old add-block control, old book switcher, old preview mode, old home recovery wrapper, and unused monograph folder divider.
 
 3. **Asset consistency**
-   - CSS and JavaScript now use the same release query token in `index.html`.
+   - CSS and JavaScript now use the same release query token in `index.html` (`20261217-audit4` after the canonical renderer/persistence refactor).
    - The smoke suite checks that the tokens remain synchronised.
 
 4. **Data integrity**
