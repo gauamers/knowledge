@@ -1,22 +1,20 @@
-name: Knowledge quality checks
-
+name: Quality checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'rebuild/**']
   pull_request:
-    branches: [main]
-
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  static-smoke-check:
+  browser:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run static smoke checks
-        run: node tests/smoke-check.mjs
-      - name: Run adversarial data checks
-        run: node tests/adversarial-check.mjs
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
