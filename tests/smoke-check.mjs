@@ -90,4 +90,4 @@ assert.doesNotMatch(js, /save=function|renderHome=function|enhanceHomeWorkflow/,
 assert.match(js, /function renderWorkflowPanel\(\)/, 'the editorial workflow must be a normal render helper');
 
 assert.match(js, /function confirmDialog\(/, 'destructive actions must use the branded confirmation dialog');
-assert.doesNotMatch(js, /\\bconfirm\\s*\\(/, 'native browser confirmation dialogs must not remain');
+assert.doesNotMatch(js, /\bconfirm\(/, 'native browser confirmation dialogs must not remain');
