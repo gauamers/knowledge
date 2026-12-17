@@ -50,7 +50,7 @@ A monograph's alphabetical option sorts folders only. It must not reorder pages 
 
 The library is stored under `knowledge-studio-library-v3`. The application also maintains `knowledge-studio-v1` as a legacy compatibility mirror. Editor preferences use `knowledge-studio-preferences-v2`.
 
-Imported projects pass through `normaliseProject()`. It repairs missing nested arrays and identifiers, normalises text and content-block settings, and supplies safe format/template/model defaults while retaining additional fields it does not own. Library loading validates the active-book ID and falls back to a real book if the stored ID is stale.
+Imported projects pass through `normaliseProject()`. It repairs malformed nested records, regenerates unsafe or duplicate identifiers, constrains text and collection sizes, enforces an aggregate text budget, normalises content-block settings, and supplies safe format/template/model defaults while retaining additional fields it does not own. Library loading filters malformed book records, caps the library size, and validates the active-book ID.
 
 The two reference publications are seeded once. The library backup carries the seed-state flag so a restored library does not unexpectedly recreate reference books that were intentionally deleted.
 
@@ -76,3 +76,15 @@ The renderer is canonical: entry metadata tools are installed as part of the nor
 ## Deployment
 
 The project is a static site with relative asset paths. It requires no bundler, package manager or server-side application. GitHub Pages can serve it from the repository's configured publishing source.
+
+
+## Import and storage safety boundaries
+
+- Backups larger than 25 MiB are rejected before parsing.
+- Imported libraries are limited to 100 publications.
+- Projects are limited to 200 chapters, 100 groups per chapter, 500 entries per group, 10,000 entries and 30,000 blocks in total, with a 20 MiB aggregate normalised text budget.
+- Text fields are individually bounded; malformed non-text values fall back to safe defaults.
+- Imported identifiers must match `[A-Za-z0-9_-]{6,80}` and are unique within each project hierarchy. Book IDs are unique within the imported library.
+- Format/template names are checked as own properties, not inherited object keys.
+- The canonical library key is authoritative. Failure to update the legacy compatibility mirror does not invalidate a successful canonical write.
+- These are resource and data-integrity controls, not a substitute for browser security review or real-device testing.
