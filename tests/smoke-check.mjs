@@ -59,7 +59,7 @@ assert.match(js, /sample-monograph/);
 assert.match(js, /newBookModel/);
 assert.match(js, /21/);
 
-assert.match(js, /const activeId=books\.some\(b=>b\.id===raw\.activeId\)\?raw\.activeId:books\[0\]\.id/, 'stale active-book IDs must fall back to a real book');
+assert.match(js, /const activeId=raw\.activeId==null\?null:\(books\.some\(b=>b\.id===raw\.activeId\)\?raw\.activeId:null\)/, 'missing or stale active-book IDs must return to the library without opening a publication');
 assert.match(js, /exampleBooksSeeded:library\.exampleBooksSeeded/, 'library backups must preserve the sample-book seed state');
 assert.match(js, /exampleBooksSeeded:data\.exampleBooksSeeded!==false/, 'library imports must not silently recreate intentionally deleted sample books');
 assert.match(js, /chapters,updatedAt:source\.updatedAt/, 'legacy projects must pass through structural normalisation');
