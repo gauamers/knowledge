@@ -21,7 +21,7 @@ for (const id of ['app','saveStatus','tutorialBtn','backupFile','workspaceMenuBt
 
 assert.match(js, /function installTwoTapWriting/);
 assert.match(js, /newBookModel/);
-assert.match(js, /model:p.model==='monograph'\?'monograph':'compendium'/);
+assert.match(js, /model:source\.model==='monograph'\?'monograph':'compendium'/);
 assert.match(js, /function orderedGroups\(chapter\)/);
 assert.match(js, /chapterSortGroups/);
 assert.match(js, /state.model==='monograph'/);
@@ -51,7 +51,6 @@ assert.match(js, /if\(action==='design'\)editBookSettings\(\)/, 'workflow action
 assert.match(js, /data\.project\|\|data/, 'legacy single-book backups must remain importable');
 assert.doesNotMatch(js, /\\\\n/, 'Markdown/CSV exports must not contain literal escaped line-break sequences');
 
-console.log('Knowledge static smoke checks passed.');
 
 assert.match(js, /function seedExampleBooks\(\)/);
 assert.match(js, /exampleBooksSeeded:!!raw\.exampleBooksSeeded/);
@@ -67,3 +66,5 @@ assert.match(js, /chapters,updatedAt:source\.updatedAt/, 'legacy projects must p
 assert.match(html, /knowledge-studio\.css\?v=([^"]+)/);
 assert.match(html, /knowledge-studio\.js\?v=([^"]+)/);
 assert.equal(html.match(/knowledge-studio\.css\?v=([^"]+)/)?.[1], html.match(/knowledge-studio\.js\?v=([^"]+)/)?.[1], 'CSS and JavaScript cache tokens must stay in sync');
+
+console.log('Knowledge static smoke checks passed.');
