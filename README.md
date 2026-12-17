@@ -1,43 +1,29 @@
-# Knowledge — Editorial Knowledge Studio
+# Knowledge · Editorial Studio
 
-Knowledge is a browser-based workspace for building structured, long-form reference books and visual knowledge publications.
+Knowledge is a local-first editorial workspace for building dictionaries, visual encyclopedias, connector monographs and research books.
 
-## Current capabilities
+## Start
+Open `index.html` in a modern browser or publish the repository with GitHub Pages. No build step, framework, server or account is required.
 
-- A multi-book library with independent publications.
-- Two fixed editorial models:
-  - **Lexical Compendium** — broad coverage with concise entries.
-  - **Lexical Monograph** — one principal word per folder, with multiple ordered analysis pages.
-- Chapter → group/folder → entry/page → section hierarchy.
-- Editable section headings and content, with per-section width, alignment, typeface and text size.
-- Single- or two-column page composition.
-- Six physical page formats and five visual editorial templates.
-- Chapter/folder sorting, full-text search, entry duplication and reordering.
-- Publication preview, page navigation, zoom and browser print/PDF export.
-- Markdown, CSV and JSON export, plus whole-library backup and restore.
-- Guided tutorial, editorial workflow and quality-audit tools.
-- Two-tap writing activation for text fields.
+## Editorial models
+- **Lexical Compendium:** broad lexical coverage with concise entries and quick reference.
+- **Lexical Monograph:** one principal word or connector per folder, with multiple ordered pages inside each folder. Alphabetical sorting affects folders only.
 
-## Run locally
+The model is fixed when a publication is created. Create a separate publication to use the other model.
 
-Open `index.html` in a modern browser, or serve the repository with any static HTTP server. No package installation, build step or server-side runtime is required.
+## Included
+- Independent multi-book local library with two editable starter examples.
+- Chapter → folder → entry hierarchy.
+- Entry definitions, extended meanings and configurable editorial sections.
+- Section typography, alignment and one/two-column options.
+- Page format and editorial template settings.
+- Full-book preview and browser Print / Save PDF.
+- JSON library backup export/import, duplicate and delete publication.
+- Autosave, page-exit save flush, keyboard save shortcut and input limits.
+- Single document-level action dispatcher for reliable button handling.
 
-## Test
+## Data
+Publications are stored in browser `localStorage`. Data does not automatically sync across devices. Export backups regularly. Importing a library backup replaces the current local library after confirmation.
 
-With Node.js 22 or later:
-
-```bash
-node tests/smoke-check.mjs
-```
-
-GitHub Actions runs the same static smoke checks on pushes and pull requests to `main`.
-
-## Storage and backups
-
-Books and editor preferences are stored in the browser's `localStorage`. They are not synchronised to a cloud account and are not automatically shared between browsers or devices. Export a library backup regularly and keep a copy outside the browser.
-
-The application retains the legacy `knowledge-studio-v1` project key as a compatibility mirror while the multi-book library uses `knowledge-studio-library-v3`.
-
-## Project map
-
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the data model, asset responsibilities and maintenance rules. See [docs/QA-AUDIT.md](docs/QA-AUDIT.md) for the latest verified checks and known limitations.
+## Verification
+Run `npm ci`, `npx playwright install --with-deps chromium`, then `npm test`. The browser suite exercises actual menu, modal, library, editor, import/export and preview interactions.
