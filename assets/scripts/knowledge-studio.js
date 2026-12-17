@@ -145,7 +145,51 @@ function safeMarkdown(value){
 function csvCell(v){return '"'+String(v??'').replace(/"/g,'""')+'"'}
 function downloadText(name,text,mime='text/plain'){const blob=new Blob([text],{type:mime+';charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function entryMarkdown(e,l){let out='# '+e.title+'\n\n';if(e.pronunciation)out+='**Pronunciation:** '+e.pronunciation+'\n';if(e.partOfSpeech)out+='**Category:** '+e.partOfSpeech+'\n';if(e.tags?.length)out+='**Tags:** '+e.tags.join(', ')+'\n';if(e.shortDefinition)out+='\n> '+e.shortDefinition+'\n';if(e.meaning)out+='\n## Meaning\n\n'+e.meaning+'\n';(e.blocks||[]).forEach(b=>{if(b.content?.trim())out+='\n## '+b.label+'\n\n'+b.content+'\n'});if(e.sources)out+='\n## Sources\n\n'+e.sources+'\n';if(l)out+='\n---\n*'+l.c.name+' / '+l.g.name+'*\n';return out}
-function auditProject(){const entries=allEntries(),issues=[];entries.forEach(({c,g,e})=>{if(!e.title?.trim()||e.title==='Untitled entry')issues.push({level:'warning',name:e.title||'Untitled entry',detail:'Missing or placeholder title',id:e.id});if(!e.shortDefinition?.trim())issues.push({level:'warning',name:e.title,detail:'No concise definition',id:e.id});if(!e.meaning?.trim())issues.push({level:'info',name:e.title,detail:'Extended meaning is empty',id:e.id});if(!(e.blocks||[]).some(b=>b.content?.trim()))issues.push({level:'info',name:e.title,detail:'No section contains content',id:e.id});if(!e.tags?.length)issues.push({level:'info',name:e.title,detail:'No tags assigned',id:e.id})});state.chapters.forEach(c=>{if(!c.groups.length)issues.push({level:'warning',name:c.name,detail:'Chapter has no groups'});c.groups.forEach(g=>{if(!g.entries.length)issues.push({level:'info',name:g.name,detail:'Group has no entries'})})});return {entries,issues,words:entries.reduce((n,x)=>n+entryWords(x.e),0)}}
+function auditProject(){
+ const entries=allEntries(),issues=[],seenIds=new Map(),titleKeys=new Set();
+ const add=(level,name,detail,id=null,code='general')=>issues.push({level,name:String(name||'Untitled item'),detail, id, code});
+ const register=(node,type,parent='')=>{
+  if(!node?.id)return;
+  if(seenIds.has(node.id))add('warning',node.name||node.title||type,'Duplicate internal identifier; this item may open or save incorrectly.',node.id,'duplicate-id');
+  else seenIds.set(node.id,{type,parent});
+ };
+ state.chapters.forEach((c,ci)=>{
+  register(c,'chapter');
+  if(!c.name?.trim()||/^untitled chapter$/i.test(c.name))add('warning',c.name||'Chapter '+(ci+1),'Chapter title is missing or still a placeholder.',null,'chapter-title');
+  if(!c.groups.length)add('warning',c.name,'Chapter has no groups.',null,'empty-chapter');
+  const chapterNames=new Set();
+  c.groups.forEach(g=>{
+   register(g,'group',c.id);
+   const gn=(g.name||'').trim().toLocaleLowerCase();
+   if(gn&&chapterNames.has(gn))add('info',g.name,'Another group in this chapter has the same title.',null,'duplicate-group-title');
+   chapterNames.add(gn);
+   if(!g.name?.trim()||/^untitled group$/i.test(g.name))add('warning',g.name||'Untitled group','Group title is missing or still a placeholder.',null,'group-title');
+   if(!g.entries.length)add('info',g.name,'Group has no entries yet.',null,'empty-group');
+   const entryTitles=new Set();
+   g.entries.forEach(e=>{
+    register(e,'entry',g.id);
+    const title=(e.title||'').trim().toLocaleLowerCase();
+    if(!title||/^untitled entry$/i.test(title))add('warning',e.title||'Untitled entry','Entry title is missing or still a placeholder.',e.id,'entry-title');
+    if(title&&entryTitles.has(title))add('warning',e.title,'Duplicate entry title within the same group.',e.id,'duplicate-entry-title');
+    if(title)entryTitles.add(title);
+    if(!e.shortDefinition?.trim())add('warning',e.title,'No concise definition.',e.id,'missing-definition');
+    if(!e.meaning?.trim())add('info',e.title,'Extended meaning is empty.',e.id,'missing-meaning');
+    if(state.model==='compendium'&&!e.partOfSpeech?.trim())add('info',e.title,'No part of speech or lexical category is assigned.',e.id,'missing-category');
+    if(!(e.blocks||[]).some(x=>x.content?.trim())&&!e.meaning?.trim())add('info',e.title,'This page contains no substantive explanation or section content.',e.id,'empty-page');
+    if(!e.tags?.length)add('info',e.title,'No tags assigned; thematic retrieval will be less precise.',e.id,'missing-tags');
+    if(!e.sources?.trim()&&!(e.blocks||[]).some(x=>/source|reference|bibliograph/i.test(x.label)&&x.content.trim()))add('info',e.title,'No source or reference information is recorded.',e.id,'missing-sources');
+    (e.blocks||[]).forEach(block=>{
+     register(block,'block',e.id);
+     if(!block.label?.trim())add('warning',e.title,'A content section has no heading.',e.id,'empty-section-heading');
+     if(block.content?.length>50000)add('info',e.title,'A single section is unusually long; consider dividing it for readability.',e.id,'long-section');
+     if(!['left','center','right'].includes(block.align)||![1,2].includes(Number(block.columns))||!['serif','sans','mono'].includes(block.font)||!['small','medium','large'].includes(block.fontSize))add('warning',e.title,'A section contains unsupported display settings.',e.id,'invalid-section-style');
+    });
+   });
+  });
+ });
+ const warnings=issues.filter(x=>x.level==='warning').length,infos=issues.length-warnings;
+ return {entries,issues,warnings,infos,words:entries.reduce((n,x)=>n+entryWords(x.e),0),chapters:state.chapters.length,groups:state.chapters.reduce((n,c)=>n+c.groups.length,0),checkedAt:new Date().toISOString()};
+}
 function openStudioTools(){
  const a=auditProject(),warnings=a.issues.filter(x=>x.level==='warning').length;
  const fields='<div class="tool-tabs"><button type="button" class="btn small active" data-tool-tab="audit">Quality audit</button><button type="button" class="btn small" data-tool-tab="design">Typography</button><button type="button" class="btn small" data-tool-tab="export">Export tools</button></div><div id="toolPanel"></div>';
@@ -153,7 +197,7 @@ function openStudioTools(){
  const panel=document.getElementById('toolPanel');
  function show(tab){
   document.querySelectorAll('[data-tool-tab]').forEach(b=>b.classList.toggle('active',b.dataset.toolTab===tab));
-  if(tab==='audit'){const current=auditProject();panel.innerHTML='<div class="tool-summary"><strong>'+current.entries.length+'</strong> entries · <strong>'+current.words.toLocaleString()+'</strong> words · <strong>'+current.issues.length+'</strong> suggestions</div><p class="tool-muted">An editorial checklist, not a verdict. Empty fields may be intentional.</p>'+(current.issues.length?current.issues.map(x=>'<button class="audit-row" data-audit-id="'+(x.id||'')+'"><span class="audit-level '+x.level+'">'+(x.level==='warning'?'CHECK':'TIP')+'</span><span><b>'+esc(x.name)+'</b><small>'+esc(x.detail)+'</small></span><span>↗</span></button>').join(''):'<p>Nothing flagged. Your structure is looking tidy.</p>')+'<button class="btn small" id="auditCsv">Export audit as CSV</button>';panel.querySelectorAll('[data-audit-id]').forEach(b=>b.onclick=()=>{if(b.dataset.auditId){selected={type:'entry',id:b.dataset.auditId};closeModal();render()}});document.getElementById('auditCsv').onclick=()=>downloadText('knowledge-editorial-audit.csv',[['Level','Entry or section','Suggestion'].map(csvCell).join(','),...current.issues.map(x=>[x.level,x.name,x.detail].map(csvCell).join(','))].join('\n'),'text/csv')}
+  if(tab==='audit'){const current=auditProject();panel.innerHTML='<div class="tool-summary"><strong>'+current.entries.length+'</strong> entries · <strong>'+current.words.toLocaleString()+'</strong> words · <strong>'+current.warnings+'</strong> warnings · <strong>'+current.infos+'</strong> suggestions</div><p class="tool-muted">An editorial checklist, not a verdict. Empty fields may be intentional.</p>'+(current.issues.length?current.issues.map(x=>'<button class="audit-row" data-audit-id="'+(x.id||'')+'"><span class="audit-level '+x.level+'">'+(x.level==='warning'?'CHECK':'TIP')+'</span><span><b>'+esc(x.name)+'</b><small>'+esc(x.detail)+'</small></span><span>↗</span></button>').join(''):'<p>Nothing flagged. Your structure is looking tidy.</p>')+'<button class="btn small" id="auditCsv">Export audit as CSV</button>';panel.querySelectorAll('[data-audit-id]').forEach(b=>b.onclick=()=>{if(b.dataset.auditId){selected={type:'entry',id:b.dataset.auditId};closeModal();render()}});document.getElementById('auditCsv').onclick=()=>downloadText('knowledge-editorial-audit.csv',[['Level','Entry or section','Suggestion'].map(csvCell).join(','),...current.issues.map(x=>[x.level,x.name,x.detail].map(csvCell).join(','))].join('\n'),'text/csv')}
   if(tab==='design'){panel.innerHTML='<div class="field"><label>Reading typeface</label><select id="prefFont"><option value="serif">Editorial serif</option><option value="sans">Modern sans serif</option><option value="mono">Monospaced</option></select></div><div class="field"><label>Reading size · <span id="sizeValue">'+studioPrefs.size+'</span> px</label><input id="prefSize" type="range" min="14" max="24" value="'+studioPrefs.size+'"></div><div class="field"><label>Line spacing · <span id="lineValue">'+studioPrefs.line+'</span></label><input id="prefLine" type="range" min="1.4" max="2.2" step=".05" value="'+studioPrefs.line+'"></div><div class="field"><label>Workspace width</label><select id="prefWidth"><option value="900">Compact</option><option value="1100">Balanced</option><option value="1350">Wide</option><option value="1550">Extra wide</option></select></div><div class="field"><label>Canvas</label><select id="prefTheme"><option value="paper">Warm paper</option><option value="bright">Bright white</option><option value="sage">Sage tint</option></select></div><button class="btn primary" id="saveDesign">Apply design settings</button><p class="tool-muted">These settings affect the editor and reading preview. They do not alter your saved writing.</p>';document.getElementById('prefFont').value=studioPrefs.font;document.getElementById('prefWidth').value=studioPrefs.width;document.getElementById('prefTheme').value=studioPrefs.theme;document.getElementById('prefSize').oninput=e=>document.getElementById('sizeValue').textContent=e.target.value;document.getElementById('prefLine').oninput=e=>document.getElementById('lineValue').textContent=e.target.value;document.getElementById('saveDesign').onclick=()=>{studioPrefs={font:document.getElementById('prefFont').value,size:+document.getElementById('prefSize').value,line:+document.getElementById('prefLine').value,width:+document.getElementById('prefWidth').value,theme:document.getElementById('prefTheme').value};persistPrefs();document.querySelector('.main-inner').style.maxWidth=studioPrefs.width+'px';toast('Editorial settings applied')}}
   if(tab==='export'){panel.innerHTML='<p>Choose a portable format for your current project.</p><button class="btn" id="exportMarkdown">Export complete book as Markdown</button><button class="btn" id="exportCsv">Export entry index as CSV</button><button class="btn" id="exportJson">Export structured JSON</button><p class="tool-muted">Markdown is useful for further editing; CSV is an index, not a full-text archive. JSON remains the complete restoration backup.</p>';document.getElementById('exportMarkdown').onclick=()=>{let md='# '+state.title+'\n\n'+state.subtitle+'\n';state.chapters.forEach((c,ci)=>{md+='\n# '+roman(ci+1)+'. '+c.name+'\n\n'+(c.description||'')+'\n';c.groups.forEach(g=>{md+='\n## '+g.name+'\n\n'+(g.description||'')+'\n';g.entries.forEach(e=>{md+='\n'+entryMarkdown(e)+'\n'})})});downloadText('knowledge-compendium.md',md)};document.getElementById('exportCsv').onclick=()=>downloadText('knowledge-entry-index.csv',[['Chapter','Group','Title','Category','Words','Tags'].map(csvCell).join(','),...allEntries().map(x=>[x.c.name,x.g.name,x.e.title,x.e.partOfSpeech,entryWords(x.e),(x.e.tags||[]).join('; ')].map(csvCell).join(','))].join('\n'),'text/csv');document.getElementById('exportJson').onclick=()=>downloadText('knowledge-book-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({format:'knowledge-studio-backup',version:1,exportedAt:new Date().toISOString(),project:state},null,2),'application/json')}
  }
