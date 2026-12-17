@@ -18,7 +18,8 @@ let searchTerm='';
 let dirtyTimer=null;
 function seed(){const c=blankChapter('Cognitive Psychology');c.groups.push(blankGroup('Cognitive Biases'),blankGroup('Cognitive Processes'));return {title:'The Human Knowledge Compendium',subtitle:'A personal atlas of ideas, concepts and discoveries',chapters:[c],updatedAt:new Date().toISOString()}}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&Array.isArray(x.chapters))return x}catch(e){}return seed()}
-function scheduleSave(){if(!bookIsOpen||!activeBook())return;document.getElementById('saveStatus').textContent='SAVING…';clearTimeout(dirtyTimer);dirtyTimer=setTimeout(()=>{save();renderTree();},350)}
+function scheduleSave(){if(!bookIsOpen||!activeBook())return;const status=document.getElementById('saveStatus');if(status)status.textContent='SAVING…';clearTimeout(dirtyTimer);dirtyTimer=setTimeout(()=>{dirtyTimer=null;save();renderTree()},350)}
+function flushPendingSave(){if(!dirtyTimer)return;clearTimeout(dirtyTimer);dirtyTimer=null;if(bookIsOpen&&activeBook())save()}
 function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)}
 function allEntries(){const a=[];state.chapters.forEach((c,ci)=>c.groups.forEach((g,gi)=>g.entries.forEach((e,ei)=>a.push({c,g,e,ci,gi,ei}))));return a}
 function locate(id,type){for(let ci=0;ci<state.chapters.length;ci++){const c=state.chapters[ci];if(type==='chapter'&&c.id===id)return {c,ci};for(let gi=0;gi<c.groups.length;gi++){const g=c.groups[gi];if(type==='group'&&g.id===id)return {c,g,ci,gi};for(let ei=0;ei<g.entries.length;ei++){const e=g.entries[ei];if(type==='entry'&&e.id===id)return {c,g,e,ci,gi,ei}}}}return null}
@@ -340,6 +341,8 @@ function setupWorkspaceMenu(){
 }
 
 setupWorkspaceMenu();
+window.addEventListener('pagehide',flushPendingSave);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushPendingSave()});
 document.getElementById('backupFile').onchange=async ev=>{const file=ev.target.files&&ev.target.files[0];if(!file)return;try{await importLibraryFile(file)}catch(err){console.error('Knowledge backup import failed:',err);toast('Could not import backup. Check that the file is a valid Knowledge backup.')}finally{ev.target.value=''}};
 render();if(bookIsOpen)save();
 setTimeout(()=>{const host=document.getElementById('mainContent');if(host&&!host.textContent.trim()){try{selected={type:'home',id:null};render()}catch(err){console.error('Home recovery failed',err)}}},120);
