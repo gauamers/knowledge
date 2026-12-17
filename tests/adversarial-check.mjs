@@ -43,4 +43,12 @@ const oversized=api.normaliseProject({title:'T'.repeat(500000),subtitle:'S'.repe
 const textSize=JSON.stringify(oversized).length;
 assert.ok(textSize<=21*1024*1024,'normalised text must remain within the global safety budget plus JSON overhead');
 for(const invalid of [null,undefined,42,'text',[],true]){const p=api.normaliseProject(invalid);assert.ok(Array.isArray(p.chapters),'every malformed root value must produce a usable project');}
-console.log('Knowledge adversarial data checks passed: 250 generated collision/size cases plus malformed payload probes.');
+const csvStart = js.indexOf('function csvCell(v){');
+const csvEnd = js.indexOf('\nfunction downloadText', csvStart);
+assert.ok(csvStart >= 0 && csvEnd > csvStart, 'CSV escaping helper must remain isolated and testable');
+const csvCell = new Function(js.slice(csvStart,csvEnd) + ';return csvCell;')();
+for (const dangerous of ['=1+1','+SUM(A1:A2)','-2+3','@SUM(A1:A2)','   =HYPERLINK("https://example.invalid","click")']) {
+  assert.ok(csvCell(dangerous).startsWith('"\''), 'CSV formula prefixes must be neutralised');
+}
+assert.equal(csvCell('ordinary text'), '"ordinary text"');
+console.log('Knowledge adversarial data checks passed: 250 generated cases, malformed payload probes and CSV formula-injection tests.');
