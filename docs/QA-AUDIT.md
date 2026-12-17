@@ -73,3 +73,24 @@ No browser storage was cleared or migrated during this audit. Existing content i
 - The menu now marks book-dependent actions disabled when no publication is open. Its publication selector includes an explicit no-selection state.
 - Added a dedicated library landing screen with open, duplicate, delete and create actions. The editing sidebar is removed from that state.
 - Static checks cover the new state transitions and direct event bindings. Real-device browser interaction still requires manual verification.
+
+
+## Follow-up: adversarial import and storage hardening
+
+**Implementation batch:** 17 December 2026
+
+- Added a canonical identifier normaliser for imported chapters, groups, entries, blocks and books. IDs are restricted to an HTML-attribute-safe character set and duplicates are regenerated across the complete project hierarchy.
+- Normalisation now ignores malformed array/object records rather than assuming every imported row is valid.
+- Added explicit ceilings for chapter, group, entry and block counts; individual text fields; and a 20 MiB aggregate text budget per project. These limits reduce denial-of-service risk from pathological backups.
+- Format and template keys now use own-property checks, rejecting inherited object keys such as `__proto__` and `constructor`.
+- Library loading now filters malformed book records, caps the number of publications, repairs IDs and normalises each project before rendering.
+- Backup import now validates the file object, rejects files over 25 MiB, handles malformed JSON with a clear error, rejects malformed roots, caps imported library size, and checks whether the resulting library was persisted.
+- The canonical library write is no longer reported as failed solely because the legacy compatibility mirror could not be written. The canonical library key remains the source of truth.
+- Added a Node adversarial regression suite with malformed payload probes and 250 generated collision/size cases; wired it into GitHub Actions.
+- Updated cache-busting tokens so the hardened JavaScript is not hidden behind an older cached asset.
+
+### Verification boundary
+
+- JavaScript parser check passed before the commit.
+- The adversarial suite and static smoke suite are now part of CI; their current run must complete before this batch is marked CI-verified.
+- No claim is made about real-browser interaction, Android keyboard behaviour, or print output until those are exercised on actual browsers.
