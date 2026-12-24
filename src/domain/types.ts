@@ -99,7 +99,7 @@ export interface AppSettings {
   writingDirection?: WritingDirection;
   contentFont?: ContentFont;
   lineSpacing?: LineSpacing;
-  theme: InterfaceTheme;
+  theme?: InterfaceTheme;
   seeded: boolean;
   lastBackupAt?: string;
 }
