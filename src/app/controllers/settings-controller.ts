@@ -1,5 +1,6 @@
 import type { ContentFont, LanguageCode, LineSpacing, WritingDirection } from '../../domain/types';
 import { canonicalLanguageTag } from '../../domain/format';
+import { isInterfaceTheme } from '../../domain/theme-registry';
 import type { AppRuntime } from '../core/runtime-contract';
 
 export class SettingsController {
@@ -54,7 +55,7 @@ export class SettingsController {
       successMessage = 'Reading line spacing updated.';
     } else if (target.dataset.settingTheme !== undefined) {
       const theme = target.value;
-      if (theme !== 'dark' && theme !== 'light') {
+      if (!isInterfaceTheme(theme)) {
         this.runtime.notify('Choose either the dark or light theme.', 'error');
         return;
       }
