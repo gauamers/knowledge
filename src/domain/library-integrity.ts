@@ -1,4 +1,5 @@
 import type { Collection, Entry } from './types';
+import { normalise } from './format';
 
 export interface LibraryIntegrityIssue {
   severity: 'error' | 'warning';
@@ -89,7 +90,7 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
     }
   }
 
-  const termKeys = entries.map((entry) => entry.language + ':' + entry.term.trim().toLocaleLowerCase());
+  const termKeys = entries.map((entry) => entry.language + ':' + normalise(entry.term));
   for (const key of duplicateValues(termKeys)) {
     const [language, term] = key.split(':');
     issues.push({

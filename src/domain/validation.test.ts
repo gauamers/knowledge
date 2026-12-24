@@ -44,3 +44,17 @@ describe('validateDraft', () => {
     expect(result.value?.definitions[0].examples).toHaveLength(1);
   });
 });
+
+  it('accepts entries in Russian, Arabic, Hindi and Chinese language tags', () => {
+    for (const language of ['ru', 'ar', 'hi', 'zh-Hans', 'he', 'ja']) {
+      const result = validateDraft({ ...baseDraft, term: language === 'ar' ? 'مَرْحَبًا' : language === 'ru' ? 'ёлка' : language === 'hi' ? 'नमस्ते' : language === 'zh-Hans' ? '你好' : language === 'he' ? 'שלום' : 'こんにちは', language });
+      expect(result.valid, language).toBe(true);
+      expect(result.value?.language).toBe(language);
+    }
+  });
+
+  it('preserves complex graphemes and emoji during validation', () => {
+    const term = '👩🏽‍💻';
+    const result = validateDraft({ ...baseDraft, term });
+    expect(result.value?.term).toBe(term);
+  });

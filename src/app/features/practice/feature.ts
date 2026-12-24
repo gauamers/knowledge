@@ -7,6 +7,6 @@ export const practiceFeature: PageFeature = {
   navigation: { label: 'Praticar', icon: 'spark' },
   render: ({ state }) => {
     const entry = state.entries.find((item) => item.id === state.exerciseId) ?? state.entries[0];
-    return renderExercises(entry, state.exerciseRevealed);
+    return renderExercises(entry, state.exerciseRevealed, state.settings.writingDirection ?? 'auto');
   },
 };

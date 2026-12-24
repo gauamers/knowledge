@@ -76,3 +76,7 @@
   .integrity-metrics strong { font-size: 15px; }
   .settings-view .settings-actions .button { flex: 1 1 130px; }
 }
+
+.settings-category__icon--purple, .settings-detail-heading__icon--purple { background: rgba(197,163,255,.14); color: #d0b5ff; }
+.settings-category__icon--purple { background: rgba(197,163,255,.14); }
+.settings-category__icon--purple { color: #d0b5ff; }

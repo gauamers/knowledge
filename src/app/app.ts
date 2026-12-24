@@ -112,7 +112,10 @@ export class LexoraApp implements AppRuntime {
       this.state.toast ? renderToast(this.state.toast.message, this.state.toast.kind) : '',
     );
 
-    document.documentElement.style.setProperty('--reading-scale', String(this.state.settings.fontScale || 1));
+    const settings = this.state.settings;
+    document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
+    document.documentElement.dataset.contentFont = settings.contentFont ?? 'system';
+    document.documentElement.dataset.lineSpacing = settings.lineSpacing ?? 'normal';
     if (focusKey) {
       const next = this.root.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-focus="' + focusKey + '"]');
       next?.focus();

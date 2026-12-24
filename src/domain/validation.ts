@@ -1,11 +1,10 @@
 import type { Definition, Entry, EntryDraft, LanguageCode, PartOfSpeech } from './types';
-import { splitLines } from './format';
+import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from './format';
 
 const PARTS: PartOfSpeech[] = [
   'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition',
   'conjunction', 'interjection', 'phrase', 'other',
 ];
-const LANGUAGES: LanguageCode[] = ['en-CA', 'en-US', 'en-GB', 'es-MX', 'es-AR', 'pt-BR', 'other'];
 
 export function makeId(prefix = 'entry'): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -15,7 +14,7 @@ export function makeId(prefix = 'entry'): string {
 }
 
 function cleanText(value: unknown, max = 12000): string {
-  return typeof value === 'string' ? value.replace(/\u0000/g, '').trim().slice(0, max) : '';
+  return typeof value === 'string' ? limitGraphemes(value.replace(/\u0000/g, '').trim(), max) : '';
 }
 
 function cleanStringArray(value: unknown, maxItems = 80, maxLength = 240): string[] {
@@ -25,11 +24,13 @@ function cleanStringArray(value: unknown, maxItems = 80, maxLength = 240): strin
 
 export function validateDraft(input: EntryDraft): { valid: boolean; errors: string[]; value?: EntryDraft } {
   const errors: string[] = [];
-  const term = cleanText(input.term, 120);
+  const rawTerm = typeof input.term === 'string' ? input.term.trim() : '';
+  const term = cleanText(rawTerm, 120);
   if (!term) errors.push('A palavra ou expressão é obrigatória.');
-  if (term.length > 120) errors.push('O termo ultrapassa o limite permitido.');
+  if (graphemeCount(rawTerm) > 120) errors.push('O termo ultrapassa o limite de 120 caracteres visíveis.');
   if (!PARTS.includes(input.partOfSpeech)) errors.push('Seleccione uma classe gramatical válida.');
-  if (!LANGUAGES.includes(input.language)) errors.push('Seleccione um idioma válido.');
+  const language = canonicalLanguageTag(String(input.language ?? ''));
+  if (!language) errors.push('Indica um código de idioma BCP 47 válido, como ru, ar, hi ou zh-Hans.');
   if (!Array.isArray(input.definitions) || input.definitions.length === 0) {
     errors.push('Adicione pelo menos uma definição.');
   }
@@ -57,7 +58,7 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
   const value: EntryDraft = {
     term,
     pronunciation: cleanText(input.pronunciation, 160),
-    language: LANGUAGES.includes(input.language) ? input.language : 'en-CA',
+    language: language ?? 'en-CA',
     partOfSpeech: PARTS.includes(input.partOfSpeech) ? input.partOfSpeech : 'other',
     level: cleanText(input.level, 40),
     definitions,
@@ -79,7 +80,7 @@ export function validateEntry(value: unknown): value is Entry {
   return typeof entry.id === 'string'
     && typeof entry.term === 'string'
     && typeof entry.language === 'string'
-    && LANGUAGES.includes(entry.language)
+    && Boolean(canonicalLanguageTag(entry.language))
     && typeof entry.partOfSpeech === 'string'
     && PARTS.includes(entry.partOfSpeech)
     && Array.isArray(entry.definitions)

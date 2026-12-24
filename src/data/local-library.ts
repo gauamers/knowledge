@@ -40,7 +40,11 @@ export function readLocalLibrary(): LocalLibraryState {
     throw new Error('A estrutura da biblioteca local não corresponde ao formato actual da Lexora.');
   }
 
-  return parsed as LocalLibraryState;
+  const state = parsed as LocalLibraryState;
+  return {
+    ...state,
+    settings: { ...DEFAULT_APP_SETTINGS, ...state.settings },
+  };
 }
 
 export function writeLocalLibrary(state: LocalLibraryState): void {

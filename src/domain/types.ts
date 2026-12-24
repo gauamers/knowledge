@@ -10,7 +10,11 @@ export type PartOfSpeech =
   | 'phrase'
   | 'other';
 
-export type LanguageCode = 'en-CA' | 'en-US' | 'en-GB' | 'es-MX' | 'es-AR' | 'pt-BR' | 'other';
+/** BCP 47 language tag. Kept open so users can create lexicons in any language. */
+export type LanguageCode = string;
+export type WritingDirection = 'auto' | 'ltr' | 'rtl';
+export type ContentFont = 'system' | 'serif' | 'mono';
+export type LineSpacing = 'compact' | 'normal' | 'relaxed';
 
 export interface Example {
   text: string;
@@ -69,6 +73,9 @@ export interface AppSettings {
   interfaceLanguage: 'pt-BR';
   defaultLanguage: LanguageCode;
   fontScale: number;
+  writingDirection?: WritingDirection;
+  contentFont?: ContentFont;
+  lineSpacing?: LineSpacing;
   seeded: boolean;
   lastBackupAt?: string;
 }

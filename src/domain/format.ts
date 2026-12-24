@@ -13,12 +13,98 @@ export function escapeHtml(value: unknown): string {
   });
 }
 
-export function normalise(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLocaleLowerCase()
-    .trim();
+/**
+ * Canonical Unicode normalisation for search. Preserve combining marks in
+ * every writing system; NFC makes canonically equivalent spellings compare.
+ */
+export function normalise(value: string, locale?: string): string {
+  let lowered: string;
+  try {
+    lowered = locale ? value.toLocaleLowerCase(locale) : value.toLocaleLowerCase();
+  } catch {
+    // Some browsers ship incomplete locale data even when the tag itself is valid.
+    lowered = value.toLocaleLowerCase();
+  }
+  return lowered.normalize('NFC').trim();
+}
+
+interface GraphemeSegmenter {
+  segment(input: string): Iterable<{ segment: string }>;
+}
+type GraphemeSegmenterConstructor = new (
+  locales?: string | string[],
+  options?: { granularity: 'grapheme' },
+) => GraphemeSegmenter;
+
+function createGraphemeSegmenter(): GraphemeSegmenter | undefined {
+  const Segmenter = (Intl as unknown as { Segmenter?: GraphemeSegmenterConstructor }).Segmenter;
+  return Segmenter ? new Segmenter(undefined, { granularity: 'grapheme' }) : undefined;
+}
+
+/** Best-effort grapheme fallback for browsers without Intl.Segmenter. */
+function fallbackGraphemes(value: string): string[] {
+  const codePoints = Array.from(value);
+  const clusters: string[] = [];
+  const isMark = (character: string) => /\p{M}/u.test(character);
+  const isVariation = (character: string) => /[\uFE00-\uFE0F]|[\u{E0100}-\u{E01EF}]/u.test(character);
+  const isModifier = (character: string) => /[\u{1F3FB}-\u{1F3FF}]/u.test(character);
+  const isRegional = (character: string) => /[\u{1F1E6}-\u{1F1FF}]/u.test(character);
+  const isEmojiTag = (character: string) => /[\u{E0020}-\u{E007F}]/u.test(character);
+
+  for (const character of codePoints) {
+    const previous = clusters[clusters.length - 1] ?? '';
+    const previousPoints = Array.from(previous);
+    const previousLast = previousPoints[previousPoints.length - 1] ?? '';
+    const regionalCount = previousPoints.filter(isRegional).length;
+    const joinPrevious = previous.length > 0 && (
+      isMark(character) ||
+      isVariation(character) ||
+      isModifier(character) ||
+      isEmojiTag(character) ||
+      character === '\u200D' ||
+      previousLast === '\u200D' ||
+      (isRegional(character) && isRegional(previousLast) && regionalCount % 2 === 1)
+    );
+
+    if (joinPrevious) clusters[clusters.length - 1] += character;
+    else clusters.push(character);
+  }
+  return clusters;
+}
+
+/** Count user-perceived characters instead of UTF-16 code units. */
+export function graphemeCount(value: string): number {
+  const segmenter = createGraphemeSegmenter();
+  return segmenter
+    ? Array.from(segmenter.segment(value)).length
+    : fallbackGraphemes(value).length;
+}
+
+/** Truncate without splitting supported grapheme clusters or surrogate pairs. */
+export function limitGraphemes(value: string, maximum: number): string {
+  const segmenter = createGraphemeSegmenter();
+  const segments = segmenter
+    ? Array.from(segmenter.segment(value)).map((part) => part.segment)
+    : fallbackGraphemes(value);
+  return segments.slice(0, maximum).join('');
+}
+
+/** Return the first complete grapheme, including combining marks and emoji sequences. */
+export function firstGrapheme(value: string): string {
+  return limitGraphemes(value, 1);
+}
+
+/** Validate and canonicalise a BCP 47 language tag without a closed language list. */
+export function canonicalLanguageTag(value: string): string | undefined {
+  const tag = value.trim();
+  if (!tag || tag.length > 35) return undefined;
+  if (tag.toLowerCase() === 'other') return 'other';
+
+  try {
+    return Intl.getCanonicalLocales(tag)[0];
+  } catch {
+    return undefined;
+  }
 }
 
 export function splitLines(value: string): string[] {

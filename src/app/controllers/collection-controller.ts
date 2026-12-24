@@ -1,5 +1,6 @@
 import type { Collection } from '../../domain/types';
 import { makeId } from '../../domain/validation';
+import { graphemeCount } from '../../domain/format';
 import type { AppRuntime } from '../core/runtime-contract';
 
 export class CollectionController {
@@ -34,7 +35,7 @@ export class CollectionController {
       this.runtime.notify('Dá um nome ao dicionário antes de o guardar.', 'error');
       return;
     }
-    if (name.length > 80 || description.length > 240) {
+    if (graphemeCount(name) > 80 || graphemeCount(description) > 240) {
       this.runtime.notify('O nome ou a descrição ultrapassa o limite permitido.', 'error');
       return;
     }

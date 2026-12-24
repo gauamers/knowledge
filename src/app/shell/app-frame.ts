@@ -38,7 +38,7 @@ export function renderAppFrame(
   const controls = libraryHome ? '' :
     '<label class="search-field top-search">' + icon('search', 18) +
     '<input data-focus="global-search" data-global-search="true" type="search" value="' + escapeHtml(state.search) +
-    '" placeholder="Pesquisar no teu léxico…" autocomplete="off" aria-label="Pesquisar no dicionário"><kbd>⌘ K</kbd></label>' +
+    '" placeholder="Pesquisar no teu léxico…" autocomplete="off" dir="auto" aria-label="Pesquisar no dicionário"><kbd>⌘ K</kbd></label>' +
     '<button class="top-add" data-action="new-entry">' + icon('plus', 18) + '<span>Nova entrada</span></button>';
 
   // Brand identity belongs in the document title and loading screen, not in app chrome.

@@ -4,7 +4,7 @@ import type { SettingsSection } from '../core/app-state';
 import { escapeHtml } from '../../domain/format';
 import { icon } from '../components/icons';
 
-type CategoryColour = 'blue' | 'green' | 'amber';
+type CategoryColour = 'blue' | 'green' | 'amber' | 'purple';
 
 function sectionButton(id: Exclude<SettingsSection, 'home'>, glyph: string, title: string, description: string, colour: CategoryColour): string {
   return '<button class="settings-category" data-action="settings-section" data-section="' + id + '">' +
@@ -77,8 +77,9 @@ export function renderSettings(
       sectionButton('storage', 'database', 'Armazenamento e cópias', 'Consultar estado, exportar ou restaurar dados', 'blue') +
       sectionButton('integrity', 'scan-search', 'Diagnóstico da biblioteca', 'Verificar entradas e ligações entre dicionários', 'green') +
       '</div></section>' +
-      '<section class="settings-group"><h2 class="settings-group__heading">Personalização</h2><div class="settings-category-list">' +
-      sectionButton('reading', 'type', 'Leitura e idioma', 'Ajustar texto e idioma das novas entradas', 'amber') +
+      '<section class="settings-group"><h2 class="settings-group__heading">Experiência</h2><div class="settings-category-list">' +
+      sectionButton('reading', 'type', 'Leitura e acessibilidade', 'Fonte, tamanho e espaçamento', 'amber') +
+      sectionButton('writing', 'languages', 'Escrita e idiomas', 'Direcção do texto e códigos de idioma', 'purple') +
       '</div></section></div>';
   } else if (section === 'storage') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
@@ -90,20 +91,33 @@ export function renderSettings(
       '<p class="settings-footnote">A restauração substitui os dados actuais depois da validação e da tua confirmação.</p></section>';
   } else if (section === 'reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
-      detailHeading('type', 'amber', 'PREFERÊNCIAS DE LEITURA', 'Adapta a leitura', 'Estas preferências são guardadas neste dispositivo e aplicadas à interface.') +
-      '<label class="settings-field"><span>IDIOMA PADRÃO PARA NOVAS ENTRADAS</span><select data-setting-language>' +
-      option('en-CA', 'English · Canada', settings.defaultLanguage) +
-      option('en-US', 'English · United States', settings.defaultLanguage) +
-      option('en-GB', 'English · United Kingdom', settings.defaultLanguage) +
-      option('es-MX', 'Español · México', settings.defaultLanguage) +
-      option('es-AR', 'Español · Argentina', settings.defaultLanguage) +
-      option('pt-BR', 'Português · Brasil', settings.defaultLanguage) +
-      option('other', 'Outro idioma', settings.defaultLanguage) +
-      '</select><small>As entradas que já existem não serão alteradas.</small></label>' +
+      detailHeading('type', 'amber', 'LEITURA E ACESSIBILIDADE', 'Adapta a leitura', 'Escolhe uma apresentação confortável. As alterações não modificam o conteúdo guardado.') +
       '<label class="settings-field"><span>TAMANHO DO TEXTO</span><select data-setting-font>' +
       option('0.92', 'Compacto', scale) + option('1', 'Padrão', scale) + option('1.12', 'Ampliado', scale) + option('1.24', 'Muito ampliado', scale) +
-      '</select><small>A escala é aplicada à leitura e aos elementos tipográficos compatíveis.</small></label>' +
-      '<div class="type-preview"><span class="eyebrow">PRÉ-VISUALIZAÇÃO</span><p>Words are the building blocks of thought.</p><small>O exemplo acompanha a escala seleccionada.</small></div></section>';
+      '</select><small>Aplica-se aos termos, definições, exemplos e relações.</small></label>' +
+      '<label class="settings-field"><span>FAMÍLIA TIPOGRÁFICA DO CONTEÚDO</span><select data-setting-content-font>' +
+      option('system', 'Sistema do dispositivo (recomendado)', settings.contentFont ?? 'system') +
+      option('serif', 'Serifada', settings.contentFont ?? 'system') +
+      option('mono', 'Monoespaçada', settings.contentFont ?? 'system') +
+      '</select><small>As fontes disponíveis dependem do dispositivo. A opção de sistema usa alternativas para vários sistemas de escrita.</small></label>' +
+      '<label class="settings-field"><span>ESPAÇAMENTO ENTRE LINHAS</span><select data-setting-line-spacing>' +
+      option('compact', 'Compacto', settings.lineSpacing ?? 'normal') +
+      option('normal', 'Confortável', settings.lineSpacing ?? 'normal') +
+      option('relaxed', 'Amplo', settings.lineSpacing ?? 'normal') +
+      '</select></label>' +
+      '<div class="type-preview"><span class="eyebrow">PRÉ-VISUALIZAÇÃO MULTIESCRITA</span><p lang="en">Words are the building blocks of thought.</p><p lang="ru" dir="auto">Пример текста</p><p lang="ar" dir="auto">مثال على النص</p><p lang="hi" dir="auto">पाठ का उदाहरण</p><p lang="ja" dir="auto">テキストの例</p><p lang="zh-Hans" dir="auto">中文示例</p><p lang="he" dir="auto">דוגמת טקסט</p></div></section>';
+  } else if (section === 'writing') {
+    const language = escapeHtml(settings.defaultLanguage || 'en-CA');
+    content = backButton() + '<section class="settings-panel settings-panel--detail">' +
+      detailHeading('languages', 'purple', 'ESCRITA MULTILÍNGUE', 'Escreve em qualquer alfabeto', 'A interface continua em português. Esta preferência define o idioma padrão das novas entradas e não limita os caracteres que podes escrever.') +
+      '<label class="settings-field"><span>IDIOMA PADRÃO PARA NOVAS ENTRADAS · CÓDIGO BCP 47</span><input data-setting-language type="text" inputmode="text" maxlength="35" dir="ltr" list="lexora-languages" value="' + language + '" placeholder="Ex.: ru, ar, hi, zh-Hans"><datalist id="lexora-languages"><option value="en-CA">English · Canada</option><option value="pt-BR">Português · Brasil</option><option value="es-MX">Español · México</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="he">עברית</option><option value="hi">हिन्दी</option><option value="zh-Hans">中文 · 简体</option><option value="zh-Hant">中文 · 繁體</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="el">Ελληνικά</option><option value="uk">Українська</option><option value="bn">বাংলা</option><option value="th">ไทย</option></datalist><small>Podes escrever qualquer código de idioma BCP 47 válido. Exemplos: ru, ar-EG, zh-Hans, sr-Latn ou pa-Arab.</small></label>' +
+      '<label class="settings-field"><span>DIRECÇÃO PADRÃO DA ESCRITA</span><select data-setting-direction>' +
+      option('auto', 'Automática (recomendada)', settings.writingDirection ?? 'auto') +
+      option('ltr', 'Esquerda para direita', settings.writingDirection ?? 'auto') +
+      option('rtl', 'Direita para esquerda', settings.writingDirection ?? 'auto') +
+      '</select><small>Automática detecta a direcção de cada termo e campo de texto individualmente.</small></label>' +
+      '<div class="script-support"><div><strong>Alfabetos e sistemas de escrita</strong><small>Latino · Cirílico · Árabe · Hebraico · Grego · Devanágari · CJK · e outros suportados pelo dispositivo.</small></div><span>' + icon('check-circle', 20) + '</span></div>' +
+      '<p class="settings-footnote">A escrita é guardada em Unicode. A aparência exacta das letras depende das fontes instaladas no sistema operativo ou navegador.</p></section>';
   } else {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('scan-search', 'green', 'ANÁLISE LOCAL', 'Diagnóstico da biblioteca', 'Verifica a consistência dos teus dados sem os modificar. A análise é executada neste dispositivo.') +
@@ -112,9 +126,12 @@ export function renderSettings(
       '<p class="settings-footnote">A verificação procura identificadores repetidos, referências inexistentes e entradas sem definição. Termos repetidos são tratados como avisos, pois podem ser homónimos legítimos.</p></section>';
   }
 
-  const title = section === 'home' ? 'Ajustes' : section === 'storage' ? 'Armazenamento' : section === 'reading' ? 'Leitura e idioma' : 'Diagnóstico';
+  const titles: Record<SettingsSection, string> = {
+    home: 'Ajustes', storage: 'Armazenamento', reading: 'Leitura e acessibilidade',
+    writing: 'Escrita e idiomas', integrity: 'Diagnóstico',
+  };
   return '<section class="page-view settings-view settings-view--' + section + '">' +
-    '<div class="page-intro settings-intro"><div><span class="eyebrow">PREFERÊNCIAS</span><h1>' + title + '<span class="accent-dot">.</span></h1>' +
-    (section === 'home' ? '<p>Controlos reais para a tua biblioteca lexical.</p>' : '<p>Configurações aplicadas à tua biblioteca.</p>') +
+    '<div class="page-intro settings-intro"><div><span class="eyebrow">PREFERÊNCIAS</span><h1>' + titles[section] + '<span class="accent-dot">.</span></h1>' +
+    (section === 'home' ? '<p>Controlos da tua biblioteca, leitura e escrita.</p>' : '<p>Configurações aplicadas à tua biblioteca.</p>') +
     '</div></div>' + content + '</section>';
 }

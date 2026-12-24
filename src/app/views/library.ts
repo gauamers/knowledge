@@ -9,15 +9,15 @@ const colourClass: Record<string, string> = {
   blue: 'collection-card--blue',
 };
 
-export function renderLibrary(collections: Collection[], entries: Entry[]): string {
+export function renderLibrary(collections: Collection[], entries: Entry[], writingDirection: 'auto' | 'ltr' | 'rtl' = 'auto'): string {
   const cards = collections.map((collection, index) => {
     const count = collection.entryIds.filter((id) => entries.some((entry) => entry.id === id)).length;
     const colour = colourClass[collection.colour] ?? 'collection-card--rose';
     return '<article class="collection-card ' + colour + '">' +
       '<button class="collection-card__open" data-action="open-collection" data-id="' + escapeHtml(collection.id) + '">' +
         '<span class="collection-card__index">' + String(index + 1).padStart(2, '0') + ' / DICTIONARY</span>' +
-        '<strong>' + escapeHtml(collection.name) + '</strong>' +
-        (collection.description ? '<span class="collection-card__description">' + escapeHtml(collection.description) + '</span>' : '') +
+        '<strong><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(collection.name) + '</bdi></strong>' +
+        (collection.description ? '<span class="collection-card__description"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(collection.description) + '</bdi></span>' : '') +
         '<span class="collection-card__count">' + count + ' ' + (count === 1 ? 'entrada' : 'entradas') + '</span>' +
         '<span class="collection-card__arrow">' + icon('arrow', 18) + '</span>' +
       '</button>' +

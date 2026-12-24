@@ -18,4 +18,30 @@ describe('searchEntries', () => {
   it('can limit results to favourites', () => {
     expect(searchEntries(sampleEntries, { favouritesOnly: true }).every((entry) => entry.favourite)).toBe(true);
   });
+
+  it('searches Cyrillic text without removing meaningful script marks', () => {
+    const entries = [{ ...sampleEntries[0], term: 'ёлка', language: 'ru' }];
+    expect(searchEntries(entries, { query: 'ёлка' })).toHaveLength(1);
+    expect(searchEntries(entries, { query: 'елка' })).toHaveLength(0);
+  });
+
+  it('searches Arabic, Hebrew, Devanagari and CJK entries', () => {
+    const terms = ['مَرْحَبًا', 'שלום', 'नमस्ते', '東京'];
+    for (const term of terms) {
+      const entries = [{ ...sampleEntries[0], term, language: 'und' }];
+      expect(searchEntries(entries, { query: term })).toHaveLength(1);
+    }
+  });
+
+  it('matches case according to the language tag', () => {
+    const entries = [{ ...sampleEntries[0], term: 'ısı', language: 'tr' }];
+    expect(searchEntries(entries, { query: 'ISI' })).toHaveLength(1);
+  });
+
+  it('preserves meaningful diacritics and matches canonically equivalent Unicode', () => {
+    const entries = [{ ...sampleEntries[0], term: 'café', language: 'fr' }];
+    expect(searchEntries(entries, { query: 'café' })).toHaveLength(1);
+    expect(searchEntries(entries, { query: 'cafe' })).toHaveLength(0);
+    expect(searchEntries(entries, { query: 'cafe\u0301' })).toHaveLength(1);
+  });
 });

@@ -9,3 +9,5 @@
 @import './boot/boot-motion.css';
 @import './settings/settings.css';
 @import './foundation/material-palette.css';
+
+@import './foundation/internationalization.css';

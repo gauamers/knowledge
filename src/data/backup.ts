@@ -1,5 +1,6 @@
 import type { AppSettings, BackupEnvelope, Collection, Entry } from '../domain/types';
 import { validateEntry } from '../domain/validation';
+import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
 
 const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 
@@ -48,7 +49,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   const collections = payload.collections.filter((collection): collection is Collection =>
     Boolean(collection && typeof collection.id === 'string' && typeof collection.name === 'string' && Array.isArray(collection.entryIds)),
   );
-  const settings = payload.settings as AppSettings;
+  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings) };
   if (settings.key !== 'app' || !Number.isFinite(settings.fontScale)) {
     throw new Error('As preferências guardadas não são válidas.');
   }

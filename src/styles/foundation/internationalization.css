@@ -1,0 +1,66 @@
+/* Script-safe rendering, bidirectional isolation and platform font fallbacks. */
+:root {
+  --lexical-font: var(--unicode-sans);
+  --lexical-line-height: 1.65;
+}
+:root[data-content-font="system"] { --lexical-font: var(--unicode-sans); }
+:root[data-content-font="serif"] { --lexical-font: var(--unicode-serif); }
+:root[data-content-font="mono"] { --lexical-font: var(--unicode-mono); }
+:root[data-line-spacing="compact"] { --lexical-line-height: 1.35; }
+:root[data-line-spacing="normal"] { --lexical-line-height: 1.65; }
+:root[data-line-spacing="relaxed"] { --lexical-line-height: 1.9; }
+
+.lexical-text {
+  unicode-bidi: isolate;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: start;
+  font-family: var(--lexical-font);
+  line-height: var(--lexical-line-height);
+}
+.lexical-text, [dir="auto"] { unicode-bidi: plaintext; }
+.form-field input, .form-field textarea, .settings-field input, .settings-field textarea {
+  font-family: var(--lexical-font);
+  text-align: start;
+  unicode-bidi: plaintext;
+}
+.form-field textarea, .form-field input, .settings-field input {
+  overflow-wrap: anywhere;
+}
+.reader-page, .flashcard-body, .dictionary-main, .collection-card__open {
+  min-width: 0;
+}
+.reader-page .lexical-text, .flashcard-body .lexical-text {
+  max-width: 100%;
+}
+.meaning-context, .register-tag, .detail-section, .relations-grid {
+  margin-left: 0;
+}
+.meaning-context, .register-tag, .detail-section, .relations-grid {
+  margin-inline-start: 34px;
+}
+.examples-list blockquote {
+  padding-left: 0;
+  padding-inline-start: 14px;
+  border-left: 0;
+  border-inline-start: 1px solid #6d95c2;
+}
+.reader-notes {
+  border-left: 0;
+  border-inline-start: 2px solid var(--blue);
+}
+.reader-entry-head h1 {
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+.reader-letter .lexical-text {
+  line-height: 1;
+}
+.entry-preview, .collection-card__description, .meaning-heading h2, .relation-item,
+.flashcard-body h2, .flashcard-example {
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+.search-field input, .top-search input {
+  text-align: start;
+}

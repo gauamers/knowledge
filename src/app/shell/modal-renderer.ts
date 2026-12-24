@@ -13,6 +13,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
       existing,
       collections: state.collections,
       collectionIds: modal.collectionIds,
+      writingDirection: state.settings.writingDirection ?? 'auto',
     });
   }
 
@@ -22,8 +23,8 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '<span class="eyebrow">LEXORA · ORGANIZAÇÃO</span><h2 id="collection-title">' + (editing ? 'Editar dicionário' : 'Novo dicionário') + '</h2>' +
       '<p>Os grupos são espaços independentes para organizar os teus conjuntos de palavras.</p>' +
       '<form data-form="collection" class="collection-form">' +
-        '<label class="form-field"><span>NOME DO DICIONÁRIO <b>*</b></span><input name="name" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
-        '<label class="form-field"><span>DESCRIÇÃO</span><textarea name="description" rows="2" maxlength="240" placeholder="Uma breve descrição, opcional.">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
+        '<label class="form-field"><span>NOME DO DICIONÁRIO <b>*</b></span><input name="name" dir="auto" required maxlength="800" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
+        '<label class="form-field"><span>DESCRIÇÃO</span><textarea name="description" dir="auto" rows="2" maxlength="2400" placeholder="Uma breve descrição, opcional.">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
         '<label class="form-field"><span>IDENTIDADE VISUAL</span><select name="colour">' +
           ['rose','gold','sage','blue'].map((colour) => '<option value="' + colour + '"' + (modal.draft.colour === colour ? ' selected' : '') + '>' + ({rose:'Rosa',gold:'Dourado',sage:'Sálvia',blue:'Azul'} as Record<string,string>)[colour] + '</option>').join('') +
         '</select></label>' +

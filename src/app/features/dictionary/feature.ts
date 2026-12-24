@@ -22,6 +22,7 @@ export const dictionaryFeature: PageFeature = {
       partOfSpeech: state.partOfSpeech,
       favouritesOnly: state.favouritesOnly,
       collectionName: collection?.name,
+      writingDirection: state.settings.writingDirection ?? 'auto',
     });
   },
 };
