@@ -1,3 +1,5 @@
+import type { InterfaceTheme } from './theme-registry';
+
 export type PartOfSpeech =
   | 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun'
   | 'preposition' | 'conjunction' | 'interjection' | 'phrase' | 'other' | 'unspecified';
@@ -7,7 +9,6 @@ export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
-import type { InterfaceTheme } from './theme-registry';
 export type { InterfaceTheme } from './theme-registry';
 export type DictionaryFormat = 'compendium' | 'monograph';
 export type RelationGroupKey = 'synonyms' | 'antonyms' | 'phrasalVerbs' | 'expressions' | 'collocations' | 'wordFamily';
