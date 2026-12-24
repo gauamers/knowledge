@@ -113,6 +113,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
       existing,
       collections: state.collections,
       collectionIds: modal.collectionIds,
+      requiredCollectionId: modal.requiredCollectionId,
       writingDirection: state.settings.writingDirection ?? 'auto',
       format: modal.format,
       expandedRelationGroup: modal.expandedRelationGroup,
