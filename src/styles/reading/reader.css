@@ -101,3 +101,23 @@
 :root[data-line-spacing="compact"] { --lexical-line-height: 1.35; }
 :root[data-line-spacing="normal"] { --lexical-line-height: 1.65; }
 :root[data-line-spacing="relaxed"] { --lexical-line-height: 1.9; }
+
+
+/* Keep meaning layouts compact in Quick Reference and layered in Deep Study. */
+.reader-view--compendium .reader-page { max-width: 860px; }
+.reader-view--compendium .reader-letter { margin-bottom: 18px; }
+.reader-view--compendium .meaning-block { padding: 20px 0 24px; }
+.reader-view--compendium .detail-section { margin-top: 15px; margin-left: 27px; }
+.reader-view--compendium .relations-grid { margin-left: 27px; }
+.reader-view--monograph .reader-page { background: #111a24; border-color: var(--line-soft); }
+.reader-view--monograph .reader-entry-head h1 { text-transform: none; }
+.reader-view--monograph .meaning-block { border-bottom-color: var(--line); }
+.reader-view--monograph .meaning-heading h2 { font-family: var(--lexical-font); }
+.reader-view--monograph .meaning-context { margin-bottom: 18px; }
+@media (max-width: 560px) {
+  .reader-view--compendium .reader-page { padding-top: 17px; }
+  .reader-view--compendium .reader-letter { display: none; }
+  .reader-view--compendium .detail-section { margin-left: 0; }
+  .reader-view--compendium .relations-grid { margin-left: 0; }
+  .reader-view--monograph .reader-page { padding-top: 18px; }
+}

@@ -10,9 +10,18 @@ Uma entrada pode ter uma ou mais acepções. Cada acepção guarda definição, 
 
 A relação pertence à acepção, não apenas ao lema. Assim, sinónimos de um sentido não são apresentados como equivalentes universais do termo.
 
+## Formatos de dicionário
+
+Cada colecção guarda um formato editorial:
+
+- `compendium` (Quick Reference): entradas compactas com acepções concisas, exemplos, sinónimos e antónimos. É também o formato aplicado a colecções antigas sem um campo `format`.
+- `monograph` (Deep Study): cada acepção pode conter grupos de relações independentes: sinónimos, antónimos, phrasal verbs, expressões, colocações e família lexical. Cada relação pode guardar nuance, definição completa e exemplos próprios.
+
+No Deep Study, os grupos são apresentados como categorias navegáveis e os itens como páginas horizontais. A ficha de um item abre num painel próprio. Os campos avançados são opcionais e começam recolhidos no editor.
+
 ## Idioma e variante
 
-A variante é explícita: en-CA, en-US, en-GB, es-MX, es-AR, pt-BR ou outro. A interface inicial está em português do Brasil e o conteúdo lexical pode pertencer a qualquer uma dessas variantes.
+A variante é explícita: en-CA, en-US, en-GB, es-MX, es-AR, pt-BR ou outro. A interface da aplicação é fixada em inglês canadiano (`en-CA`); o conteúdo lexical continua aberto a qualquer idioma ou variante BCP 47.
 
 ## Persistência local
 
@@ -22,4 +31,4 @@ A instalação começa com arrays vazios. Não existe semeadura de dados demonst
 
 ## Evolução
 
-O esquema exportado e o envelope local são versionados. Alterações incompatíveis devem introduzir uma nova versão e uma migração testada antes de serem aplicadas.
+O esquema exportado e o envelope local são versionados. Alterações incompatíveis devem introduzir uma nova versão e uma migração testada antes de serem aplicadas. Campos opcionais novos, como o formato do dicionário e os grupos de relações detalhadas, devem continuar a aceitar bibliotecas e backups antigos sem apagar conteúdo existente.

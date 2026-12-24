@@ -5,5 +5,12 @@ export const libraryFeature: PageFeature = {
   id: 'library',
   title: 'Your dictionaries',
   navigation: { label: 'Dictionaries', icon: 'book' },
-  render: ({ state }) => renderLibrary(state.collections, state.entries, state.settings.writingDirection ?? 'auto'),
+  render: ({ state }) => renderLibrary(
+    state.collections,
+    state.entries,
+    state.settings.writingDirection ?? 'auto',
+    state.selectedCollectionId,
+    state.selectedId,
+    state.activeRelationGroup,
+  ),
 };

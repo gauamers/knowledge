@@ -53,6 +53,21 @@ describe('validateDraft', () => {
     }
   });
 
+  it('preserves detailed relation definitions and examples for Deep Study entries', () => {
+    const result = validateDraft({
+      ...baseDraft,
+      definitions: [{
+        ...baseDraft.definitions[0],
+        phrasalVerbs: [{ term: 'give up', nuance: 'stop trying', definition: 'To stop making an effort because success seems unlikely.', examples: [{ text: 'She refused to give up.' }] }],
+        expressions: [{ term: 'pass away', definition: 'A polite expression meaning to die.' }],
+      }],
+    });
+    expect(result.valid).toBe(true);
+    expect(result.value?.definitions[0].phrasalVerbs?.[0].definition).toContain('stop making an effort');
+    expect(result.value?.definitions[0].phrasalVerbs?.[0].examples?.[0].text).toBe('She refused to give up.');
+    expect(result.value?.definitions[0].expressions?.[0].term).toBe('pass away');
+  });
+
   it('preserves complex graphemes and emoji during validation', () => {
     const term = '👩🏽‍💻';
     const result = validateDraft({ ...baseDraft, term });

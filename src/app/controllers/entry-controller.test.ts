@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EntryController } from './entry-controller';
+import { createBlankDraft } from '../core/app-state';
 import type { AppRuntime } from '../core/runtime-contract';
 
 function createRuntime(): AppRuntime {
@@ -44,5 +45,25 @@ describe('EntryController', () => {
     expect(() => controller.addMeaning()).not.toThrow();
     expect(() => controller.removeMeaning(0)).not.toThrow();
     expect(() => controller.syncDraftFromForm()).not.toThrow();
+  });
+
+  it('adds detailed relationship items to the selected meaning', () => {
+    const runtime = createRuntime();
+    runtime.state.modal = {
+      type: 'editor',
+      draft: createBlankDraft(runtime.state.settings),
+      collectionIds: [],
+      format: 'monograph',
+      returnToLibrary: true,
+    };
+    const controller = new EntryController(runtime);
+
+    controller.addRelation('phrasalVerbs', 0);
+
+    expect(runtime.state.modal?.type).toBe('editor');
+    if (runtime.state.modal?.type === 'editor') {
+      expect(runtime.state.modal.draft.definitions[0].phrasalVerbs).toEqual([{ term: '' }]);
+      expect(runtime.state.modal.expandedRelationGroup).toBe('phrasalVerbs');
+    }
   });
 });

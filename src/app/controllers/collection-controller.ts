@@ -1,4 +1,4 @@
-import type { Collection } from '../../domain/types';
+import type { Collection, DictionaryFormat } from '../../domain/types';
 import { makeId } from '../../domain/validation';
 import { graphemeCount } from '../../domain/format';
 import type { AppRuntime } from '../core/runtime-contract';
@@ -13,7 +13,8 @@ export class CollectionController {
       draft: {
         name: collection?.name ?? '',
         description: collection?.description ?? '',
-        colour: collection?.colour ?? 'rose',
+        colour: collection?.colour ?? 'blue',
+        format: collection?.format === 'monograph' ? 'monograph' : 'compendium',
       },
     };
     this.runtime.render();
@@ -30,7 +31,8 @@ export class CollectionController {
     const formData = new FormData(form);
     const name = String(formData.get('name') ?? '').trim();
     const description = String(formData.get('description') ?? '').trim();
-    const colour = String(formData.get('colour') ?? 'rose');
+    const colour = String(formData.get('colour') ?? 'blue');
+    const format: DictionaryFormat = formData.get('format') === 'monograph' ? 'monograph' : 'compendium';
     if (!name) {
       this.runtime.notify('Enter a name for this dictionary before saving it.', 'error');
       return;
@@ -48,15 +50,23 @@ export class CollectionController {
         id: previous?.id ?? makeId('collection'),
         name,
         description,
-        colour: ['rose', 'gold', 'sage', 'blue'].includes(colour) ? colour : 'rose',
+        colour: ['rose', 'gold', 'sage', 'blue'].includes(colour) ? colour : 'blue',
+        format,
         entryIds: previous?.entryIds ?? [],
         createdAt: previous?.createdAt ?? new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       };
+      const remainInDictionary = this.runtime.state.view === 'library' && Boolean(this.runtime.state.selectedCollectionId);
       await this.runtime.store.saveCollection(collection);
       await this.runtime.refresh();
       this.runtime.state.modal = null;
-      this.runtime.navigate('library');
+      if (remainInDictionary) {
+        this.runtime.state.selectedCollectionId = collection.id;
+        this.runtime.state.selectedId = undefined;
+        this.runtime.render();
+      } else {
+        this.runtime.navigate('library');
+      }
       this.runtime.notify(previous ? 'Dictionary updated.' : 'Dictionary created.');
     } catch (error) {
       this.runtime.notify(error instanceof Error ? error.message : 'Could not save the dictionary.', 'error');

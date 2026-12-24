@@ -41,9 +41,9 @@ export function renderDictionary(options: DictionaryOptions): string {
     ).join('') + '</div>',
   ).join('');
   return '<section class="page-view dictionary-view">' +
-    '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Your dictionaries</button><span class="eyebrow">DICTIONARY INDEX</span><h1>' + escapeHtml(options.collectionName || 'All terms') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entries in this dictionary.' : 'A searchable view of everything you have saved.') + '</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' New entry</button></div>' +
+    '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Dictionary home</button><span class="eyebrow">WORD SEARCH</span><h1>' + escapeHtml(options.collectionName || 'All words') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entries in this dictionary.' : 'A searchable view of everything you have saved.') + '</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' New entry</button></div>' +
     '<div class="dictionary-toolbar">' +
-      '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, definitions, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
+      '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, meanings, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
       '<label class="select-field"><span>PART OF SPEECH</span><select data-filter-pos="true">' +
         select('all', 'All parts of speech', options.partOfSpeech) +
         select('noun', 'Nouns', options.partOfSpeech) +

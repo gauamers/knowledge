@@ -1,20 +1,14 @@
 export type PartOfSpeech =
-  | 'noun'
-  | 'verb'
-  | 'adjective'
-  | 'adverb'
-  | 'pronoun'
-  | 'preposition'
-  | 'conjunction'
-  | 'interjection'
-  | 'phrase'
-  | 'other';
+  | 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun'
+  | 'preposition' | 'conjunction' | 'interjection' | 'phrase' | 'other';
 
 /** BCP 47 language tag. Kept open so users can create lexicons in any language. */
 export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
+export type DictionaryFormat = 'compendium' | 'monograph';
+export type RelationGroupKey = 'synonyms' | 'antonyms' | 'phrasalVerbs' | 'expressions' | 'collocations' | 'wordFamily';
 
 export interface Example {
   text: string;
@@ -25,6 +19,13 @@ export interface Example {
 export interface LexicalRelation {
   term: string;
   nuance?: string;
+  definition?: string;
+  examples?: Example[];
+  pronunciation?: string;
+  language?: LanguageCode;
+  partOfSpeech?: PartOfSpeech;
+  register?: string;
+  notes?: string;
   entryId?: string;
 }
 
@@ -34,6 +35,10 @@ export interface Definition {
   examples: Example[];
   synonyms: LexicalRelation[];
   antonyms: LexicalRelation[];
+  phrasalVerbs?: LexicalRelation[];
+  expressions?: LexicalRelation[];
+  collocations?: LexicalRelation[];
+  wordFamily?: LexicalRelation[];
   context?: string;
   register?: string;
 }
@@ -63,6 +68,8 @@ export interface Collection {
   name: string;
   description: string;
   colour: string;
+  /** Missing on older local libraries; those remain Quick Reference dictionaries. */
+  format?: DictionaryFormat;
   entryIds: string[];
   createdAt: string;
   updatedAt: string;

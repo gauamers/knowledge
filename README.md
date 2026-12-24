@@ -18,16 +18,18 @@ Requer Node.js 20 ou superior.
 ## O que existe
 
 - Biblioteca inicial vazia, composta apenas pelos dicionários criados pelo utilizador.
-- Criação e edição de grupos de dicionários.
+- Criação e edição de dicionários com dois formatos: Quick Reference e Deep Study.
+- Abertura de cada dicionário dentro da área Dictionaries; Words é uma pesquisa global independente.
 - Associação de uma entrada a um ou mais dicionários.
-- Editor com múltiplas acepções, exemplos, sinónimos, antónimos, contexto e registo por acepção.
+- Editor compacto para Quick Reference e editor por grupos recolhíveis para Deep Study.
+- Relações detalhadas por acepção, com definição e exemplos próprios, navegáveis em páginas horizontais.
 - Pronúncia, classe gramatical, variante, nível, flexões, colocações e família lexical.
 - Pesquisa lexical e filtros.
 - Leitura editorial e revisão activa.
 - Cópias de segurança JSON com validação e compatibilidade com o formato anterior.
 - Uma única estrutura local versionada em localStorage.
 - Limpeza delimitada de chaves, banco IndexedDB e caches antigos da Lexora.
-- Interface responsiva.
+- Interface responsiva em inglês canadiano (`en-CA`), com conteúdo lexical multilíngue.
 
 ## Arquitectura
 

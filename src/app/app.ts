@@ -51,16 +51,12 @@ export class LexoraApp implements AppRuntime {
     assertStartupActive(signal);
     await this.store.init();
     assertStartupActive(signal);
-
     onProgress?.('library');
     await this.refresh();
     assertStartupActive(signal);
-
     this.state.exerciseId = this.state.entries[0]?.id;
     onProgress?.('interface');
     this.render();
-
-
   }
 
   async refresh(): Promise<void> {
@@ -70,7 +66,10 @@ export class LexoraApp implements AppRuntime {
       this.store.getSettings(),
     ]);
     this.state.entries = entries;
-    this.state.collections = collections;
+    this.state.collections = collections.map((collection) => ({
+      ...collection,
+      format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+    }));
     this.state.settings = settings;
   }
 
@@ -79,8 +78,14 @@ export class LexoraApp implements AppRuntime {
     this.state.view = next;
     if (next === 'settings') this.state.settingsSection = 'home';
     this.state.modal = null;
-    if (next === 'dictionary') this.state.selectedId = undefined;
-    if (next === 'library') this.state.selectedCollectionId = undefined;
+    if (next === 'dictionary') {
+      this.state.selectedId = undefined;
+      this.state.selectedCollectionId = undefined;
+    }
+    if (next === 'library') {
+      this.state.selectedId = undefined;
+      this.state.selectedCollectionId = undefined;
+    }
     this.render();
   }
 

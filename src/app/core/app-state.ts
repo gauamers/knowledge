@@ -1,4 +1,7 @@
-import type { AppSettings, AppView, BackupEnvelope, Collection, Definition, Entry, EntryDraft, PartOfSpeech } from '../../domain/types';
+import type {
+  AppSettings, AppView, BackupEnvelope, Collection, Definition, DictionaryFormat,
+  Entry, EntryDraft, PartOfSpeech, RelationGroupKey,
+} from '../../domain/types';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
 import type { LibraryIntegrityReport } from '../../domain/library-integrity';
 import { makeId } from '../../domain/validation';
@@ -8,8 +11,9 @@ export type ToastKind = 'success' | 'error' | 'info';
 export type SettingsSection = 'home' | 'storage' | 'reading' | 'writing' | 'integrity';
 
 export type AppModal =
-  | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[] }
-  | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> }
+  | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[]; format: DictionaryFormat; returnToLibrary: boolean; expandedRelationGroup?: RelationGroupKey }
+  | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> & { format: DictionaryFormat } }
+  | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string }
   | { type: 'delete'; entryId: string }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;
@@ -23,6 +27,7 @@ export interface AppState {
   integrityReport?: LibraryIntegrityReport;
   selectedId?: string;
   selectedCollectionId?: string;
+  activeRelationGroup?: RelationGroupKey;
   search: string;
   partOfSpeech: PartOfSpeech | 'all';
   favouritesOnly: boolean;
@@ -50,7 +55,17 @@ export function createInitialState(): AppState {
 }
 
 export function createBlankDefinition(): Definition {
-  return { id: makeId('meaning'), text: '', examples: [], synonyms: [], antonyms: [] };
+  return {
+    id: makeId('meaning'),
+    text: '',
+    examples: [],
+    synonyms: [],
+    antonyms: [],
+    phrasalVerbs: [],
+    expressions: [],
+    collocations: [],
+    wordFamily: [],
+  };
 }
 
 export function createBlankDraft(settings: AppSettings): EntryDraft {

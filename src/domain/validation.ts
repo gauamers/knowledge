@@ -1,4 +1,4 @@
-import type { Definition, Entry, EntryDraft, PartOfSpeech } from './types';
+import type { Definition, Entry, EntryDraft, LexicalRelation, PartOfSpeech } from './types';
 import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from './format';
 
 const PARTS: PartOfSpeech[] = [
@@ -22,6 +22,35 @@ function cleanStringArray(value: unknown, maxItems = 80, maxLength = 240): strin
   return value.slice(0, maxItems).map((item) => cleanText(item, maxLength)).filter(Boolean);
 }
 
+function cleanExamples(value: unknown): Definition['examples'] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 60).map((example) => ({
+    text: cleanText(example?.text, 1200),
+    translation: cleanText(example?.translation, 1200) || undefined,
+    context: cleanText(example?.context, 240) || undefined,
+  })).filter((example) => example.text);
+}
+
+function cleanRelations(value: unknown): LexicalRelation[] {
+  if (!Array.isArray(value)) return [];
+  return value.slice(0, 120).map((relation) => {
+    const language = relation?.language ? canonicalLanguageTag(String(relation.language)) : undefined;
+    const partOfSpeech = PARTS.includes(relation?.partOfSpeech) ? relation.partOfSpeech : undefined;
+    return {
+      term: cleanText(relation?.term, 160),
+      nuance: cleanText(relation?.nuance, 360) || undefined,
+      definition: cleanText(relation?.definition, 4000) || undefined,
+      examples: cleanExamples(relation?.examples),
+      pronunciation: cleanText(relation?.pronunciation, 160) || undefined,
+      language,
+      partOfSpeech,
+      register: cleanText(relation?.register, 120) || undefined,
+      notes: cleanText(relation?.notes, 2000) || undefined,
+      entryId: cleanText(relation?.entryId, 100) || undefined,
+    };
+  }).filter((relation) => relation.term);
+}
+
 export function validateDraft(input: EntryDraft): { valid: boolean; errors: string[]; value?: EntryDraft } {
   const errors: string[] = [];
   const rawTerm = typeof input.term === 'string' ? input.term.trim() : '';
@@ -31,25 +60,18 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
   if (!PARTS.includes(input.partOfSpeech)) errors.push('Choose a valid part of speech.');
   const language = canonicalLanguageTag(String(input.language ?? ''));
   if (!language) errors.push('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.');
-  if (!Array.isArray(input.definitions) || input.definitions.length === 0) {
-    errors.push('Add at least one definition.');
-  }
+  if (!Array.isArray(input.definitions) || input.definitions.length === 0) errors.push('Add at least one definition.');
+
   const definitions = (Array.isArray(input.definitions) ? input.definitions : []).slice(0, 30).map((item) => ({
     id: cleanText(item.id, 100) || makeId('meaning'),
     text: cleanText(item.text, 3000),
-    examples: Array.isArray(item.examples) ? item.examples.slice(0, 40).map((example) => ({
-      text: cleanText(example.text, 1200),
-      translation: cleanText(example.translation, 1200) || undefined,
-      context: cleanText(example.context, 240) || undefined,
-    })).filter((example) => example.text) : [],
-    synonyms: Array.isArray(item.synonyms) ? item.synonyms.slice(0, 60).map((relation) => ({
-      term: cleanText(relation.term, 120),
-      nuance: cleanText(relation.nuance, 240) || undefined,
-    })).filter((relation) => relation.term) : [],
-    antonyms: Array.isArray(item.antonyms) ? item.antonyms.slice(0, 60).map((relation) => ({
-      term: cleanText(relation.term, 120),
-      nuance: cleanText(relation.nuance, 240) || undefined,
-    })).filter((relation) => relation.term) : [],
+    examples: cleanExamples(item.examples),
+    synonyms: cleanRelations(item.synonyms),
+    antonyms: cleanRelations(item.antonyms),
+    phrasalVerbs: cleanRelations(item.phrasalVerbs),
+    expressions: cleanRelations(item.expressions),
+    collocations: cleanRelations(item.collocations),
+    wordFamily: cleanRelations(item.wordFamily),
     context: cleanText(item.context, 500) || undefined,
     register: cleanText(item.register, 120) || undefined,
   })).filter((item) => item.text);
@@ -89,7 +111,10 @@ export function validateEntry(value: unknown): value is Entry {
       typeof definition.text === 'string'
       && Array.isArray(definition.examples)
       && Array.isArray(definition.synonyms)
-      && Array.isArray(definition.antonyms),
+      && Array.isArray(definition.antonyms)
+      && ['phrasalVerbs', 'expressions', 'collocations', 'wordFamily'].every((key) =>
+        definition[key as keyof Definition] === undefined || Array.isArray(definition[key as keyof Definition]),
+      ),
     );
 }
 

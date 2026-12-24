@@ -16,6 +16,16 @@ export function registerCollectionActions(
     const id = element.dataset.id;
     if (!id || !runtime.state.collections.some((item) => item.id === id)) return;
     runtime.state.selectedCollectionId = id;
-    runtime.navigate('dictionary');
+    runtime.state.selectedId = undefined;
+    runtime.render();
+  });
+  actions.register('back-to-collections', () => {
+    runtime.state.selectedCollectionId = undefined;
+    runtime.state.selectedId = undefined;
+    runtime.render();
+  });
+  actions.register('library-entry-back', () => {
+    runtime.state.selectedId = undefined;
+    runtime.render();
   });
 }

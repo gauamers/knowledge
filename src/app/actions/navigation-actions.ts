@@ -26,6 +26,14 @@ export function registerNavigationActions(actions: ActionRegistry, runtime: AppR
     const id = element.dataset.id;
     if (!id) return;
     runtime.state.selectedId = id;
-    runtime.navigate('entry');
+    if (runtime.state.view === 'library' && runtime.state.selectedCollectionId) runtime.render();
+    else runtime.navigate('entry');
+  });
+  actions.register('select-relation-group', (element) => {
+    const kind = element.dataset.kind;
+    if (kind === 'synonyms' || kind === 'antonyms' || kind === 'phrasalVerbs' || kind === 'expressions' || kind === 'collocations' || kind === 'wordFamily') {
+      runtime.state.activeRelationGroup = kind;
+      runtime.render();
+    }
   });
 }

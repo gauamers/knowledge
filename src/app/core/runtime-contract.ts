@@ -1,5 +1,5 @@
 import type { AppState, ToastKind } from './app-state';
-import type { AppView, Entry } from '../../domain/types';
+import type { AppView, Entry, RelationGroupKey } from '../../domain/types';
 import type { LexoraStore } from '../../data/ports/lexora-store';
 import type { FeatureRegistry } from './feature-registry';
 
@@ -26,6 +26,8 @@ export interface EntryMutationPort {
   syncDraftFromForm(): void;
   addMeaning(): void;
   removeMeaning(index: number): void;
+  addRelation(kind: RelationGroupKey, meaningIndex: number): void;
+  removeRelation(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void;
   toggleFavourite(id: string): Promise<void>;
   deleteEntry(id: string): Promise<void>;
 }

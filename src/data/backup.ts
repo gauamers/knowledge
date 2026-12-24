@@ -10,7 +10,10 @@ export function createBackup(entries: Entry[], collections: Collection[], settin
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     entries,
-    collections,
+    collections: collections.map((collection) => ({
+      ...collection,
+      format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+    })),
     settings,
   };
 }
@@ -33,7 +36,6 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   const raw: unknown = JSON.parse(await file.text());
   if (!raw || typeof raw !== 'object') throw new Error('The file contents are invalid.');
   const payload = raw as Partial<BackupEnvelope>;
-  // Accept the old format so backups created before the rebrand remain restorable.
   if ((payload.format !== 'lexora-backup' && payload.format !== 'knowledge-backup') || payload.schemaVersion !== 1) {
     throw new Error('This file is not a compatible Lexora backup.');
   }
@@ -48,7 +50,10 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   }
   const collections = payload.collections.filter((collection): collection is Collection =>
     Boolean(collection && typeof collection.id === 'string' && typeof collection.name === 'string' && Array.isArray(collection.entryIds)),
-  );
+  ).map((collection) => ({
+    ...collection,
+    format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+  }));
   const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings), interfaceLanguage: 'en-CA' as const };
   if (settings.key !== 'app' || !Number.isFinite(settings.fontScale)) {
     throw new Error('The saved preferences are invalid.');

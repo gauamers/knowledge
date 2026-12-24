@@ -43,6 +43,10 @@ export function readLocalLibrary(): LocalLibraryState {
   const state = parsed as LocalLibraryState;
   return {
     ...state,
+    collections: state.collections.map((collection) => ({
+      ...collection,
+      format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+    })),
     settings: { ...DEFAULT_APP_SETTINGS, ...state.settings, interfaceLanguage: 'en-CA' },
   };
 }
