@@ -139,7 +139,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
     const formatControl = formatLocked
       ? '<input type="hidden" name="format" value="' + selectedFormat + '">' +
         '<div class="dictionary-format-locked"><span class="eyebrow">FORMAT LOCKED</span><strong>' + (selectedFormat === 'monograph' ? 'Deep Study' : 'Quick Reference') + '</strong>' +
-          '<p>This dictionary contains ' + populatedEntries.length + ' ' + (populatedEntries.length === 1 ? 'word' : 'words') + '. Its format cannot be changed while it contains entries. Remove every word to unlock this setting.</p></div>'
+          '<p>This dictionary contains ' + wordCount + ' ' + (wordCount === 1 ? 'word' : 'words') + '. Its format cannot be changed while it contains entries. Remove every word to unlock this setting.</p></div>'
       : '<fieldset class="dictionary-format-choices"><legend>DICTIONARY FORMAT</legend>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'compendium' ? 'is-selected' : '') + '"><input type="radio" name="format" value="compendium"' + (selectedFormat === 'compendium' ? ' checked' : '') + '>' +
             '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">Compact entries, concise meanings, examples, synonyms, and antonyms.</span></label>' +
