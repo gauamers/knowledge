@@ -147,20 +147,25 @@ function renderMonographMeaning(
 ): string {
   const examples = definition.examples.map((item) => item.text + (item.translation ? ' | ' + item.translation : '')).join('\n');
   return '<section class="meaning-editor-card meaning-editor-card--monograph" data-meaning-card data-meaning-id="' + escapeHtml(definition.id) + '">' +
-    '<div class="meaning-editor-heading"><span class="meaning-number">' + String(index + 1).padStart(2, '0') + '</span><strong>Meaning ' + (index + 1) + '</strong>' +
+    '<div class="meaning-editor-heading"><span class="meaning-number">' + String(index + 1).padStart(2, '0') + '</span><div class="meaning-editor-heading__copy"><strong>Meaning ' + (index + 1) + '</strong><small>A distinct sense of this word</small></div>' +
       (total > 1 ? '<button class="icon-button" type="button" data-action="remove-meaning" data-index="' + index + '" aria-label="Remove meaning">' + icon('trash', 16) + '</button>' : '') +
     '</div>' +
-    '<label class="form-field"><span>DEFINITION <b>*</b></span><textarea dir="' + direction + '" name="meaning-text" required rows="2" placeholder="Explain this sense clearly…">' + escapeHtml(definition.text) + '</textarea></label>' +
-    '<details class="meaning-optional-details"><summary>Examples & usage <span>' + definition.examples.length + '</span></summary>' +
-      '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="2" placeholder="A natural example in context.">' + escapeHtml(examples) + '</textarea></label>' +
-      '<label class="form-field"><span>USAGE CONTEXT</span><input dir="' + direction + '" name="meaning-context" value="' + escapeHtml(definition.context ?? '') + '" placeholder="Where or when this sense is used"></label>' +
-      '<label class="form-field"><span>REGISTER</span><input dir="' + direction + '" name="meaning-register" value="' + escapeHtml(definition.register ?? '') + '" placeholder="neutral, formal, colloquial…"></label>' +
-    '</details>' +
-    '<details class="editor-relation-library"' + (expanded ? ' open' : '') + '><summary><span>Relationships</span><small>Synonyms · antonyms · phrasal verbs · expressions and more</small><b>' +
+    '<label class="form-field"><span>DEFINITION <b>*</b></span><textarea dir="' + direction + '" name="meaning-text" required rows="3" placeholder="Explain this sense clearly…">' + escapeHtml(definition.text) + '</textarea><small class="field-guidance">Define the idea directly. A strong definition explains the word without simply repeating it.</small></label>' +
+    '<div class="meaning-usage-fields">' +
+      '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="3" placeholder="Write a complete, natural sentence that demonstrates this meaning.">' + escapeHtml(examples) + '</textarea><small class="field-guidance">Choose a sentence where the meaning is unmistakable. Add a translation after | when useful.</small></label>' +
+      '<div class="form-columns form-columns--relations">' +
+        '<label class="form-field"><span>USAGE CONTEXT</span><input dir="' + direction + '" name="meaning-context" value="' + escapeHtml(definition.context ?? '') + '" placeholder="Where or when is this sense used?"><small class="field-guidance">For example: everyday conversation, academic writing, or a specific situation.</small></label>' +
+        '<label class="form-field"><span>REGISTER</span><input dir="' + direction + '" name="meaning-register" value="' + escapeHtml(definition.register ?? '') + '" placeholder="neutral, formal, colloquial…"><small class="field-guidance">Describe the tone only when it changes how the word should be used.</small></label>' +
+      '</div>' +
+    '</div>' +
+    '<details class="editor-relation-library"' + (expanded ? ' open' : '') + '><summary><span>Explore relationships</span><small>Connect this meaning to other words and expressions</small><b>' +
       relationGroups.reduce((total, group) => total + (definition[group.key]?.length ?? 0), 0) + '</b></summary>' +
-      '<div class="relation-editor-groups">' + relationGroups.map((group) =>
-        renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key),
-      ).join('') + '</div>' +
+      '<div class="relation-editor-groups">' +
+        '<p class="relationship-intro">Relationships belong to this particular meaning. Add only words that genuinely fit this sense, then record their nuance or usage when it matters.</p>' +
+        relationGroups.map((group) =>
+          renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key),
+        ).join('') +
+      '</div>' +
     '</details>' +
   '</section>';
 }
@@ -179,39 +184,33 @@ export function renderEditor(optionsValue: EditorOptions): string {
     ? renderMonographMeaning(item, index, draft.definitions.length, optionsValue.writingDirection, optionsValue.expandedRelationGroup)
     : renderCompactMeaning(item, index, draft.definitions.length, optionsValue.writingDirection)).join('');
 
-  return '<div class="modal-scrim" data-action="close-modal">' +
+  const editorDescription = format === 'monograph'
+    ? 'Build a thoughtful record, one meaning at a time. Add examples and relationships only when they clarify the word.'
+    : 'Save the essential meaning and a natural example. You can add more detail later.';
+  return '<div class="modal-scrim editor-scrim" data-action="close-modal">' +
     '<section class="editor-dialog editor-dialog--' + format + '" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-stop-close>' +
-      '<header class="editor-header editor-header--app"><div><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2></div>' +
-        '<div class="editor-header-actions">' +
-          '<details class="editor-overflow-menu"><summary class="icon-button" aria-label="More editor actions">' + icon('more-vertical', 20) + '</summary>' +
-            '<div class="editor-overflow-menu__panel" role="menu">' +
-              '<button type="button" data-action="add-meaning" role="menuitem">' + icon('plus', 16) + ' Add another meaning</button>' +
-              '<button type="button" data-action="open-editor-organization" role="menuitem">' + icon('layers', 16) + ' Organize this entry</button>' +
-              '<button type="submit" form="lexora-entry-form" role="menuitem">' + icon('check', 16) + ' Save entry</button>' +
-              '<button type="button" data-action="close-modal" role="menuitem">' + icon('back', 16) + ' Return to dictionary</button>' +
-            '</div></details>' +
-          '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close editor">' + icon('close', 20) + '</button>' +
-        '</div></header>' +
+      '<header class="editor-header editor-header--app"><div class="editor-header-copy"><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2><p class="editor-intro-copy">' + editorDescription + '</p></div>' +
+        '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close editor">' + icon('close', 20) + '</button>' +
+      '</header>' +
       '<form id="lexora-entry-form" data-form="entry" class="entry-form" novalidate>' +
         '<section class="form-section editor-identity-section">' +
-          '<div class="editor-section-heading"><h3>Word</h3></div>' +
+          '<div class="editor-section-heading"><div><span class="eyebrow">THE HEADWORD</span><h3>Start with the word</h3><p class="section-guidance">Record the exact word or expression, then identify the variety of language and its grammatical role.</p></div></div>' +
           '<label class="form-field form-field--wide"><span>WORD OR EXPRESSION <b>*</b></span><input class="editor-headword-input" dir="' + optionsValue.writingDirection + '" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. to die"></label>' +
           '<div class="form-columns form-columns--identity">' +
             '<label class="form-field"><span>LANGUAGE</span><input name="language" type="text" dir="ltr" list="lexora-editor-languages" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA"><datalist id="lexora-editor-languages">' + options(languages, draft.language) + '</datalist></label>' +
             '<label class="form-field"><span>PART OF SPEECH</span><select name="partOfSpeech">' + options(parts, draft.partOfSpeech) + '</select></label>' +
           '</div>' +
-          '<details class="word-optional-details"><summary>Pronunciation <span>' + (draft.pronunciation ? 'Added' : 'Optional') + '</span></summary>' +
-            '<label class="form-field"><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"></label>' +
-          '</details>' +
+          '<label class="form-field pronunciation-field"><span>PRONUNCIATION <small>OPTIONAL</small></span><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"><small class="field-guidance">Use phonetic notation when you know it. Never guess a pronunciation.</small></label>' +
         '</section>' +
         '<section class="form-section editor-meanings-section">' +
-          '<div class="editor-section-heading"><h3>Meanings</h3><span>' + draft.definitions.length + '</span></div>' +
+          '<div class="editor-section-heading editor-section-heading--meanings"><div><span class="eyebrow">' + (format === 'monograph' ? 'BUILD THE RECORD' : 'THE ESSENTIALS') + '</span><h3>' + (format === 'monograph' ? 'Meanings & usage' : 'Meaning') + '</h3><p class="section-guidance">' + (format === 'monograph' ? 'Keep different senses separate. Each meaning gets its own examples and lexical relationships.' : 'Write one clear definition and a natural example. Add another meaning only when the word has a genuinely different sense.') + '</p></div><button class="button button--quiet editor-add-meaning" type="button" data-action="add-meaning">' + icon('plus', 15) + ' Add meaning</button></div>' +
           '<div class="meaning-editor-list">' + meanings + '</div>' +
         '</section>' +
-        '<details class="editor-organization-details" id="editor-organization"><summary>Dictionary placement <span>' + optionsValue.collectionIds.length + ' selected</span></summary>' +
+        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organise this word</strong><small>Choose which dictionaries should contain this entry.</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
           '<div class="collection-assignment">' + groupChoices + '</div>' +
         '</details>' +
         '<footer class="editor-footer editor-footer--app">' +
+          '<button class="button button--quiet" type="button" data-action="close-modal">Cancel</button>' +
           '<button class="button button--accent" type="submit">' + icon('check', 17) + ' Save entry</button>' +
         '</footer>' +
       '</form>' +
