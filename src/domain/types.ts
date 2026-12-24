@@ -7,7 +7,8 @@ export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
-export type InterfaceTheme = 'dark' | 'light';
+import type { InterfaceTheme } from './theme-registry';
+export type { InterfaceTheme } from './theme-registry';
 export type DictionaryFormat = 'compendium' | 'monograph';
 export type RelationGroupKey = 'synonyms' | 'antonyms' | 'phrasalVerbs' | 'expressions' | 'collocations' | 'wordFamily';
 
