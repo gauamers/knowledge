@@ -33,7 +33,10 @@ export function renderDictionary(options: DictionaryOptions): string {
       '<article class="dictionary-row">' +
         '<button class="dictionary-main" data-action="open-entry" data-id="' + escapeHtml(entry.id) + '">' +
           '<strong><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.term) + '</bdi></strong>' +
-          '<span class="entry-meta"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation || 'pronunciation not recorded') + '</bdi> <b>·</b> ' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi></span>' +
+          '<span class="entry-meta">' +
+            (entry.pronunciation ? '<bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation) + '</bdi> <b>·</b> ' : '') +
+            escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi>' +
+          '</span>' +
           '<span class="entry-preview"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.definitions[0]?.text ?? '') + '</bdi></span>' +
         '</button>' +
         '<button class="icon-button favourite-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="' + (entry.favourite ? 'Remove from favourites' : 'Add to favourites') + '">' + icon('heart', 18) + '</button>' +
@@ -56,10 +59,19 @@ export function renderDictionary(options: DictionaryOptions): string {
         select('interjection', 'Interjections', options.partOfSpeech) +
         select('phrase', 'Phrases', options.partOfSpeech) +
         select('other', 'Other', options.partOfSpeech) +
+        select('unspecified', 'Not specified', options.partOfSpeech) +
       '</select></label>' +
       '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favourites</button>' +
     '</div>' +
-    '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + '</span><span>GROUPED BY FIRST CHARACTER</span></div>' +
-    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' : '<div class="empty-panel"><span class="empty-symbol">∅</span><h2>No entries found</h2><p>This dictionary has no entries yet, or your search returned no matches.</p><button class="button button--quiet" data-action="clear-search">Clear search</button></div>') +
+    '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'word' : 'words') + '</span><span>ALPHABETICAL INDEX</span></div>' +
+    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' :
+      '<div class="empty-panel dictionary-empty-state">' +
+        '<span class="empty-symbol">' + icon('book', 25) + '</span>' +
+        '<h2>' + (options.query.trim() ? 'No matching words' : options.favouritesOnly ? 'No favourites yet' : options.partOfSpeech !== 'all' ? 'No words in this category' : 'Your word list is empty') + '</h2>' +
+        '<p>' + (options.query.trim() ? 'Try a different search or clear the current filters.' : options.favouritesOnly ? 'Mark a word as a favourite and it will appear here.' : options.partOfSpeech !== 'all' ? 'No saved word currently uses this grammatical category.' : 'Add your first word to begin building your personal reference.') + '</p>' +
+        (options.query.trim() || options.favouritesOnly || options.partOfSpeech !== 'all'
+          ? '<button class="button button--quiet" data-action="clear-search">Clear filters</button>'
+          : '<button class="button button--accent" data-action="new-entry">' + icon('plus', 16) + ' Add your first word</button>') +
+      '</div>') +
   '</section>';
 }
