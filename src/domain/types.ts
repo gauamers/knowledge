@@ -16,15 +16,30 @@ export interface Example {
   context?: string;
 }
 
+export interface RelationSense {
+  id: string;
+  text: string;
+  register?: string;
+  region?: string;
+  examples: Example[];
+  notes?: string;
+}
+
 export interface LexicalRelation {
   term: string;
   nuance?: string;
+  /** Primary sense in the context of the parent headword. */
   definition?: string;
   examples?: Example[];
+  /** Additional senses of this related item, each with its own examples. */
+  senses?: RelationSense[];
   pronunciation?: string;
   language?: LanguageCode;
   partOfSpeech?: PartOfSpeech;
   register?: string;
+  region?: string;
+  usageLabels?: string[];
+  grammaticalPattern?: string;
   notes?: string;
   entryId?: string;
 }

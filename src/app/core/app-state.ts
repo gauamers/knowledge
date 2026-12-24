@@ -10,10 +10,18 @@ import { splitLines } from '../../domain/format';
 export type ToastKind = 'success' | 'error' | 'info';
 export type SettingsSection = 'home' | 'storage' | 'reading' | 'writing' | 'integrity';
 
+export interface RelationBrowserContext {
+  entryId: string;
+  meaningIndex: number;
+  kind: RelationGroupKey;
+  page: number;
+}
+
 export type AppModal =
   | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[]; format: DictionaryFormat; returnToLibrary: boolean; expandedRelationGroup?: RelationGroupKey }
   | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> & { format: DictionaryFormat } }
-  | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string }
+  | { type: 'relation-browser' } & RelationBrowserContext
+  | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string; browser?: RelationBrowserContext }
   | { type: 'delete'; entryId: string }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;

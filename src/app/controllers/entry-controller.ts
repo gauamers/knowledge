@@ -1,5 +1,6 @@
 import type {
-  DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation, PartOfSpeech, RelationGroupKey,
+  DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation, PartOfSpeech,
+  RelationGroupKey, RelationSense,
 } from '../../domain/types';
 import { parseRelations } from '../../domain/format';
 import { makeId, toEntry, validateDraft } from '../../domain/validation';
@@ -12,12 +13,35 @@ const RELATION_GROUPS: RelationGroupKey[] = [
 
 function readRelationRows(card: HTMLElement, kind: RelationGroupKey): LexicalRelation[] {
   return Array.from(card.querySelectorAll<HTMLElement>('[data-relation-card][data-relation-kind="' + kind + '"]')).map((row) => {
-    const read = (field: string) => row.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-relation-field="' + field + '"]')?.value.trim() ?? '';
+    const read = (field: string) =>
+      row.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-relation-field="' + field + '"]')?.value.trim() ?? '';
+    const senses: RelationSense[] = Array.from(row.querySelectorAll<HTMLElement>('[data-relation-sense]')).map((sense) => {
+      const readSense = (field: string) =>
+        sense.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-relation-sense-field="' + field + '"]')?.value.trim() ?? '';
+      return {
+        id: sense.dataset.senseId || makeId('sense'),
+        text: readSense('text'),
+        register: readSense('register') || undefined,
+        region: readSense('region') || undefined,
+        examples: parseExamples(readSense('examples')),
+        notes: readSense('notes') || undefined,
+      };
+    }).filter((sense) => sense.text);
+
     return {
       term: read('term'),
       nuance: read('nuance') || undefined,
       definition: read('definition') || undefined,
       examples: parseExamples(read('examples')),
+      pronunciation: read('pronunciation') || undefined,
+      language: read('language') || undefined,
+      partOfSpeech: read('partOfSpeech') as LexicalRelation['partOfSpeech'] || undefined,
+      register: read('register') || undefined,
+      region: read('region') || undefined,
+      usageLabels: read('usageLabels').split(',').map((label) => label.trim()).filter(Boolean),
+      grammaticalPattern: read('grammaticalPattern') || undefined,
+      notes: read('notes') || undefined,
+      senses,
     };
   }).filter((relation) => relation.term);
 }
@@ -98,7 +122,7 @@ export class EntryController implements EntryMutationPort {
       const get = (name: string) =>
         card.querySelector<HTMLInputElement | HTMLTextAreaElement>('[name="' + name + '"]')?.value ?? '';
       const previous = modal.draft.definitions[index];
-      const definition: Definition = {
+      return {
         id: card.dataset.meaningId || previous?.id || makeId('meaning'),
         text: get('meaning-text').trim(),
         examples: parseExamples(get('meaning-examples')),
@@ -112,13 +136,13 @@ export class EntryController implements EntryMutationPort {
         expressions: modal.format === 'monograph' ? readRelationRows(card, 'expressions') : [...(previous?.expressions ?? [])],
         collocations: modal.format === 'monograph' ? readRelationRows(card, 'collocations') : [...(previous?.collocations ?? [])],
         wordFamily: modal.format === 'monograph' ? readRelationRows(card, 'wordFamily') : [...(previous?.wordFamily ?? [])],
-        context: previous?.context,
-        register: previous?.register,
+        context: modal.format === 'monograph' ? get('meaning-context').trim() || undefined : previous?.context,
+        register: modal.format === 'monograph' ? get('meaning-register').trim() || undefined : previous?.register,
       };
-      return definition;
     });
 
-    modal.collectionIds = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="collectionIds"]:checked')).map((input) => input.value);
+    modal.collectionIds = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="collectionIds"]:checked'))
+      .map((input) => input.value);
     modal.draft = {
       ...modal.draft,
       term: String(formData.get('term') ?? ''),
@@ -126,7 +150,6 @@ export class EntryController implements EntryMutationPort {
       language: String(formData.get('language') ?? modal.draft.language) as EntryDraft['language'],
       partOfSpeech: String(formData.get('partOfSpeech') ?? modal.draft.partOfSpeech) as PartOfSpeech,
       definitions,
-      // Fields intentionally omitted from the compact editors remain untouched.
       level: modal.draft.level,
       inflections: [...modal.draft.inflections],
       collocations: [...modal.draft.collocations],
@@ -163,8 +186,7 @@ export class EntryController implements EntryMutationPort {
     if (modal?.type !== 'editor') return;
     const meaning = modal.draft.definitions[meaningIndex];
     if (!meaning) return;
-    const list = [...(meaning[kind] ?? []), { term: '' }];
-    meaning[kind] = list;
+    meaning[kind] = [...(meaning[kind] ?? []), { term: '', examples: [], senses: [] }];
     modal.expandedRelationGroup = kind;
     this.runtime.render();
   }
@@ -177,6 +199,34 @@ export class EntryController implements EntryMutationPort {
     const meaning = modal.draft.definitions[meaningIndex];
     if (!meaning) return;
     meaning[kind] = (meaning[kind] ?? []).filter((_, index) => index !== relationIndex);
+    modal.expandedRelationGroup = kind;
+    this.runtime.render();
+  }
+
+  addRelationSense(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void {
+    if (!RELATION_GROUPS.includes(kind) || this.runtime.state.modal?.type !== 'editor') return;
+    this.syncDraftFromForm();
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
+    const relation = modal.draft.definitions[meaningIndex]?.[kind]?.[relationIndex];
+    if (!relation) return;
+    relation.senses = [...(relation.senses ?? []), {
+      id: makeId('sense'),
+      text: '',
+      examples: [],
+    }];
+    modal.expandedRelationGroup = kind;
+    this.runtime.render();
+  }
+
+  removeRelationSense(kind: RelationGroupKey, meaningIndex: number, relationIndex: number, senseIndex: number): void {
+    if (!RELATION_GROUPS.includes(kind) || this.runtime.state.modal?.type !== 'editor') return;
+    this.syncDraftFromForm();
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
+    const relation = modal.draft.definitions[meaningIndex]?.[kind]?.[relationIndex];
+    if (!relation) return;
+    relation.senses = (relation.senses ?? []).filter((_, index) => index !== senseIndex);
     modal.expandedRelationGroup = kind;
     this.runtime.render();
   }

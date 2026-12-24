@@ -2,6 +2,7 @@ import type {
   DictionaryFormat, Entry, LexicalRelation, RelationGroupKey, WritingDirection,
 } from '../../domain/types';
 import { escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
+import { sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
 
 interface EntryRenderOptions {
@@ -12,13 +13,13 @@ interface EntryRenderOptions {
   activeRelationGroup?: RelationGroupKey;
 }
 
-const GROUPS: Array<{ key: RelationGroupKey; label: string }> = [
-  { key: 'synonyms', label: 'Synonyms' },
-  { key: 'antonyms', label: 'Antonyms' },
-  { key: 'phrasalVerbs', label: 'Phrasal verbs' },
-  { key: 'expressions', label: 'Expressions' },
-  { key: 'collocations', label: 'Collocations' },
-  { key: 'wordFamily', label: 'Word family' },
+const GROUPS: Array<{ key: RelationGroupKey; label: string; description: string }> = [
+  { key: 'synonyms', label: 'Synonyms', description: 'Similar meanings' },
+  { key: 'antonyms', label: 'Antonyms', description: 'Opposite meanings' },
+  { key: 'phrasalVerbs', label: 'Phrasal verbs', description: 'Verb + particle combinations' },
+  { key: 'expressions', label: 'Expressions', description: 'Idioms and fixed expressions' },
+  { key: 'collocations', label: 'Collocations', description: 'Natural word combinations' },
+  { key: 'wordFamily', label: 'Word family', description: 'Related forms and derivatives' },
 ];
 
 function relationList(items: LexicalRelation[], direction: WritingDirection): string {
@@ -40,38 +41,37 @@ function renderExamples(examples: Entry['definitions'][number]['examples'], dire
   ).join('') + '</div></div>';
 }
 
-function renderRelationDeck(
-  entry: Entry,
-  meaningIndex: number,
-  activeRelationGroup: RelationGroupKey | undefined,
-  direction: WritingDirection,
-): string {
+function renderRelationDeck(entry: Entry, meaningIndex: number, direction: WritingDirection): string {
   const meaning = entry.definitions[meaningIndex];
-  const groups = GROUPS.map((group) => ({ ...group, items: meaning[group.key] ?? [] }))
-    .filter((group) => group.items.length > 0);
+  const groups = GROUPS.map((group) => ({
+    ...group,
+    items: sortRelations(meaning[group.key] ?? [], entry.language),
+  })).filter((group) => group.items.length > 0);
+
   if (!groups.length) {
-    return '<div class="relation-deck-empty"><span>Related terms</span><p>No related items have been added to this meaning yet.</p></div>';
+    return '<div class="relation-deck-empty"><span>Relationship index</span><p>No related items have been added to this meaning yet.</p></div>';
   }
-  const active = groups.find((group) => group.key === activeRelationGroup) ?? groups[0];
-  const tabs = groups.map((group) =>
-    '<button class="relation-tab ' + (group.key === active.key ? 'is-active' : '') + '" type="button" data-action="select-relation-group" data-kind="' + group.key + '">' +
-      group.label + '<span>' + group.items.length + '</span></button>',
-  ).join('');
-  const pages = active.items.map((item, index) =>
-    '<button class="relation-page" type="button" data-action="open-relation" data-entry-id="' + escapeHtml(entry.id) +
-      '" data-meaning-index="' + meaningIndex + '" data-kind="' + active.key + '" data-relation-index="' + index + '">' +
-      '<span class="relation-page__number">PAGE ' + String(index + 1).padStart(2, '0') + ' / ' + String(active.items.length).padStart(2, '0') + '</span>' +
-      '<strong><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(item.term) + '</bdi></strong>' +
-      (item.nuance ? '<span class="relation-page__nuance">' + escapeHtml(item.nuance) + '</span>' : '') +
-      (item.definition ? '<p>' + escapeHtml(item.definition) + '</p>' : '<p>Open this item to explore its definition and examples.</p>') +
-      '<span class="relation-page__open">Open details ' + icon('arrow-up-right', 15) + '</span>' +
-    '</button>',
-  ).join('');
+
+  const cards = groups.map((group) => {
+    const previews = group.items.slice(0, 3).map((item) =>
+      '<span class="relation-preview-term"><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(item.term) + '</bdi></span>',
+    ).join('');
+    const remaining = group.items.length - Math.min(3, group.items.length);
+    return '<article class="relation-group-card">' +
+      '<div class="relation-group-card__heading"><div><h3>' + group.label + '</h3><p>' + group.description + '</p></div>' +
+        '<span class="relation-group-card__count">' + group.items.length + '</span></div>' +
+      '<div class="relation-group-card__preview">' + previews + (remaining > 0 ? '<span class="relation-preview-more">+' + remaining + ' more</span>' : '') + '</div>' +
+      '<button class="relation-group-card__open" type="button" data-action="open-relation-browser" data-entry-id="' + escapeHtml(entry.id) +
+        '" data-meaning-index="' + meaningIndex + '" data-kind="' + group.key + '">' +
+        'Browse ' + group.items.length + ' ' + group.label.toLowerCase() + ' ' + icon('arrow', 15) +
+      '</button>' +
+    '</article>';
+  }).join('');
+
   return '<section class="relation-deck">' +
-    '<div class="relation-deck__heading"><div><span class="eyebrow">RELATIONSHIP INDEX</span><h3>Explore this meaning</h3></div><span class="relation-deck__count">' + active.items.length + ' pages</span></div>' +
-    '<nav class="relation-tabs" aria-label="Relationship categories">' + tabs + '</nav>' +
-    '<div class="relation-pages" aria-label="' + active.label + ', swipe horizontally to browse">' + pages + '</div>' +
-    (active.items.length > 1 ? '<p class="relation-swipe-hint">Swipe sideways to browse the pages <span aria-hidden="true">→</span></p>' : '') +
+    '<div class="relation-deck__heading"><div><span class="eyebrow">RELATIONSHIP INDEX</span><h3>Explore this meaning</h3>' +
+      '<p>Choose a category to browse its entries alphabetically.</p></div></div>' +
+    '<div class="relation-group-grid">' + cards + '</div>' +
     '</section>';
 }
 
@@ -80,7 +80,6 @@ function renderMeaning(
   definitionIndex: number,
   format: DictionaryFormat,
   direction: WritingDirection,
-  activeRelationGroup?: RelationGroupKey,
 ): string {
   const definition = entry.definitions[definitionIndex];
   if (format === 'monograph') {
@@ -88,7 +87,7 @@ function renderMeaning(
       '<div class="meaning-heading"><span class="meaning-number">' + String(definitionIndex + 1).padStart(2, '0') + '</span><h2><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.text) + '</bdi></h2></div>' +
       (definition.context ? '<p class="meaning-context"><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.context) + '</bdi></p>' : '') +
       renderExamples(definition.examples, direction) +
-      renderRelationDeck(entry, definitionIndex, activeRelationGroup, direction) +
+      renderRelationDeck(entry, definitionIndex, direction) +
     '</section>';
   }
 
@@ -118,7 +117,7 @@ export function renderEntry(
     } : definition),
   } : entry;
   const meanings = displayEntry.definitions.map((_, index) =>
-    renderMeaning(displayEntry, index, format, writingDirection, options.activeRelationGroup),
+    renderMeaning(displayEntry, index, format, writingDirection),
   ).join('');
   const backAction = options.backAction ?? 'nav';
   const backLabel = options.backLabel ?? 'Word search';

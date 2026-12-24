@@ -767,3 +767,463 @@
   .form-columns--relations { grid-template-columns: 1fr; gap: 0; }
   .relation-editor-item { padding: 9px; }
 }
+
+
+/* Deep Study: relationship groups become browsable lexical indexes. */
+.relation-deck {
+  min-width: 0;
+  margin: 25px 0 0 34px;
+  padding-top: 19px;
+  border-top: 1px solid var(--line-soft);
+}
+.relation-deck__heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.relation-deck__heading h3 {
+  margin: 4px 0 0;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: calc(22px * var(--reading-scale));
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.relation-deck__heading p {
+  margin: 5px 0 0;
+  color: var(--muted);
+  font-size: calc(10px * var(--reading-scale));
+  line-height: 1.5;
+}
+.relation-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 10px;
+}
+.relation-group-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+}
+.relation-group-card__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.relation-group-card__heading h3 {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--sans);
+  font-size: calc(12px * var(--reading-scale));
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.relation-group-card__heading p {
+  margin: 4px 0 0;
+  color: var(--quiet);
+  font-size: calc(9px * var(--reading-scale));
+  line-height: 1.4;
+}
+.relation-group-card__count {
+  display: grid;
+  min-width: 27px;
+  height: 27px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  color: var(--blue);
+  font-size: calc(10px * var(--reading-scale));
+  font-variant-numeric: tabular-nums;
+}
+.relation-group-card__preview {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 14px;
+}
+.relation-preview-term,
+.relation-preview-more {
+  max-width: 100%;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-family: var(--lexical-font);
+  font-size: calc(10px * var(--reading-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.relation-preview-more {
+  color: var(--blue);
+  font-family: var(--sans);
+}
+.relation-group-card__open {
+  display: flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: calc(10px * var(--reading-scale));
+  font-weight: 650;
+  text-align: left;
+}
+.relation-group-card__open:hover { color: var(--ink); }
+.relation-deck-empty {
+  margin: 20px 0 0 34px;
+  padding: 13px 15px;
+  border: 1px dashed var(--line);
+  border-radius: 9px;
+  color: var(--muted);
+}
+.relation-deck-empty span {
+  color: var(--ink-soft);
+  font-size: calc(11px * var(--reading-scale));
+}
+.relation-deck-empty p {
+  margin: 4px 0 0;
+  font-size: calc(10px * var(--reading-scale));
+}
+
+/* The relationship browser is a focused, paginated panel rather than an endless list. */
+.relation-browser-scrim {
+  align-items: center;
+  padding: 16px;
+}
+.relation-browser-dialog {
+  display: flex;
+  width: min(100%, 760px);
+  max-height: min(88svh, 900px);
+  flex-direction: column;
+  margin: auto;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--surface);
+  box-shadow: 0 28px 100px rgba(0,0,0,.55);
+}
+.relation-browser-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 20px 22px 15px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.relation-browser-header h2 {
+  margin: 5px 0 3px;
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: calc(27px * var(--reading-scale));
+  font-weight: 400;
+}
+.relation-browser-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: calc(10px * var(--reading-scale));
+}
+.relation-browser-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 11px 22px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--quiet);
+  font-size: calc(9px * var(--reading-scale));
+  letter-spacing: .05em;
+}
+.relation-browser-summary span:first-child {
+  color: var(--blue);
+  font-weight: 700;
+}
+.relation-browser-list {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px 14px;
+}
+.relation-browser-item {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 31px minmax(0,1fr) 20px;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+}
+.relation-browser-item:last-child { border-bottom: 0; }
+.relation-browser-item:hover { background: rgba(138,180,248,.055); }
+.relation-browser-item__index {
+  align-self: start;
+  padding-top: 2px;
+  color: var(--quiet);
+  font-size: calc(9px * var(--reading-scale));
+  font-variant-numeric: tabular-nums;
+}
+.relation-browser-item__main {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.relation-browser-item__main > strong {
+  color: var(--ink);
+  font-family: var(--lexical-font);
+  font-size: calc(15px * var(--reading-scale));
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.relation-browser-item__labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.relation-browser-item__labels small {
+  padding: 3px 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 5px;
+  color: var(--blue);
+  font-size: calc(8px * var(--reading-scale));
+}
+.relation-browser-item__preview {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: calc(10px * var(--reading-scale));
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.relation-browser-item__example {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--quiet);
+  font-family: var(--lexical-font);
+  font-size: calc(9px * var(--reading-scale));
+  font-style: italic;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.relation-browser-item__arrow {
+  color: var(--quiet);
+}
+.relation-browser-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 18px;
+  border-top: 1px solid var(--line-soft);
+  background: var(--surface-raised);
+}
+.relation-browser-pagination > span {
+  color: var(--muted);
+  font-size: calc(9px * var(--reading-scale));
+  white-space: nowrap;
+}
+.relation-browser-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.relation-browser-pagination .button {
+  min-height: 36px;
+  gap: 6px;
+  padding: 0 10px;
+  font-size: calc(10px * var(--reading-scale));
+}
+.relation-browser-page-number {
+  min-width: 75px;
+  color: var(--ink-soft);
+  font-size: calc(9px * var(--reading-scale));
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Full lexical records retain multiple senses, examples and usage labels. */
+.relation-detail-dialog--full {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+.relation-detail-dialog--full .relation-detail-header {
+  align-items: flex-start;
+}
+.relation-detail-pos {
+  display: inline-block;
+  margin-top: 7px;
+  color: var(--quiet);
+  font-size: calc(10px * var(--reading-scale));
+  text-transform: capitalize;
+}
+.relation-detail-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+.relation-detail-labels span {
+  padding: 5px 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(138,180,248,.055);
+  color: var(--blue);
+  font-size: calc(9px * var(--reading-scale));
+}
+.relation-detail-senses {
+  display: grid;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.relation-detail-senses__heading {
+  display: flex;
+  justify-content: space-between;
+  color: var(--blue);
+  font-size: calc(9px * var(--reading-scale));
+}
+.relation-sense-detail {
+  padding: 13px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: rgba(255,255,255,.02);
+}
+.relation-sense-detail__heading h3 {
+  margin: 5px 0 0;
+  color: var(--ink);
+  font-family: var(--lexical-font);
+  font-size: calc(14px * var(--reading-scale));
+  font-weight: 500;
+  line-height: var(--lexical-line-height);
+}
+.relation-sense-detail .relation-detail-labels { margin-top: 8px; }
+.relation-sense-detail .relation-detail-section {
+  margin-top: 10px;
+  padding-top: 10px;
+}
+.relation-sense-detail__notes {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: calc(10px * var(--reading-scale));
+  line-height: 1.55;
+}
+.relation-detail-section blockquote {
+  margin: 12px 0 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--blue);
+}
+.relation-detail-section blockquote p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--lexical-font);
+  font-size: calc(12px * var(--reading-scale));
+}
+.relation-detail-section blockquote small {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: calc(9px * var(--reading-scale));
+}
+.relation-senses-editor {
+  margin-top: 14px;
+  border-top: 1px solid var(--line-soft);
+}
+.relation-senses-editor > summary {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--blue);
+  font-size: calc(10px * var(--reading-scale));
+  cursor: pointer;
+  list-style: none;
+}
+.relation-senses-editor > summary::-webkit-details-marker { display: none; }
+.relation-senses-editor > summary span {
+  display: grid;
+  min-width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+.relation-senses-editor__body {
+  display: grid;
+  gap: 10px;
+  padding-top: 8px;
+}
+.relation-sense-editor {
+  padding: 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: rgba(255,255,255,.025);
+}
+.relation-sense-editor__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+  color: var(--ink-soft);
+  font-size: calc(10px * var(--reading-scale));
+}
+.relation-sense-editor .form-field { margin-bottom: 9px; }
+.relation-sense-editor .form-field:last-child { margin-bottom: 0; }
+
+@media (max-width: 820px) {
+  .relation-deck, .relation-deck-empty { margin-left: 27px; }
+}
+@media (max-width: 560px) {
+  .relation-deck, .relation-deck-empty { margin-left: 0; }
+  .relation-group-grid { grid-template-columns: 1fr; }
+  .relation-group-card { padding: 12px; }
+  .relation-browser-scrim { align-items: stretch; padding: 0; }
+  .relation-browser-dialog {
+    width: 100%;
+    max-height: 100svh;
+    height: 100svh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+  }
+  .relation-browser-header { padding: 17px 16px 13px; }
+  .relation-browser-header h2 { font-size: calc(25px * var(--reading-scale)); }
+  .relation-browser-summary { padding: 9px 16px; }
+  .relation-browser-list { padding: 3px 10px; }
+  .relation-browser-item { grid-template-columns: 24px minmax(0,1fr) 18px; gap: 7px; padding: 12px 4px; }
+  .relation-browser-pagination {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 8px;
+    padding: 11px 12px max(11px,env(safe-area-inset-bottom));
+  }
+  .relation-browser-pagination > div { justify-content: space-between; }
+  .relation-browser-pagination .button { flex: 1; justify-content: center; }
+  .relation-detail-dialog--full {
+    min-height: auto;
+    max-height: 88svh;
+    padding: 19px;
+    border-radius: 14px;
+  }
+}

@@ -1,26 +1,106 @@
 import type { AppModal, AppState } from '../core/app-state';
-import type { LexicalRelation } from '../../domain/types';
+import type { LexicalRelation, RelationGroupKey, RelationSense } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
+import { paginateRelations, RELATION_PAGE_SIZE, sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
 import { renderEditor } from '../components/editor';
 
+const GROUP_LABELS: Record<RelationGroupKey, string> = {
+  synonyms: 'Synonyms',
+  antonyms: 'Antonyms',
+  phrasalVerbs: 'Phrasal verbs',
+  expressions: 'Expressions',
+  collocations: 'Collocations',
+  wordFamily: 'Word family',
+};
+
+function renderExampleItems(examples: NonNullable<LexicalRelation['examples']>): string {
+  if (!examples.length) return '';
+  return '<section class="relation-detail-section"><span class="eyebrow">EXAMPLES</span>' + examples.map((example) =>
+    '<blockquote><p><bdi class="lexical-text" dir="auto">' + escapeHtml(example.text) + '</bdi></p>' +
+    (example.translation ? '<small><bdi class="lexical-text" dir="auto">' + escapeHtml(example.translation) + '</bdi></small>' : '') +
+    (example.context ? '<small>' + escapeHtml(example.context) + '</small>' : '') + '</blockquote>',
+  ).join('') + '</section>';
+}
+
+function renderRelationSenseDetail(sense: RelationSense, index: number): string {
+  return '<section class="relation-sense-detail"><div class="relation-sense-detail__heading"><span class="eyebrow">SENSE ' + String(index + 1).padStart(2, '0') + '</span>' +
+    '<h3><bdi class="lexical-text" dir="auto">' + escapeHtml(sense.text) + '</bdi></h3></div>' +
+    ((sense.register || sense.region) ? '<div class="relation-detail-labels">' +
+      (sense.register ? '<span>' + escapeHtml(sense.register) + '</span>' : '') +
+      (sense.region ? '<span>' + escapeHtml(sense.region) + '</span>' : '') +
+    '</div>' : '') +
+    (sense.examples.length ? renderExampleItems(sense.examples) : '') +
+    (sense.notes ? '<p class="relation-sense-detail__notes">' + escapeHtml(sense.notes) + '</p>' : '') +
+  '</section>';
+}
+
 function renderRelationModal(relation: LexicalRelation, sourceLanguage: string): string {
-  const examples = relation.examples?.length
-    ? '<section class="relation-detail-section"><span class="eyebrow">EXAMPLES</span>' + relation.examples.map((example) =>
-        '<blockquote><p><bdi class="lexical-text" dir="auto">' + escapeHtml(example.text) + '</bdi></p>' +
-        (example.translation ? '<small><bdi class="lexical-text" dir="auto">' + escapeHtml(example.translation) + '</bdi></small>' : '') +
-        (example.context ? '<small>' + escapeHtml(example.context) + '</small>' : '') + '</blockquote>',
-      ).join('') + '</section>'
-    : '';
-  return '<div class="modal-scrim relation-detail-scrim" data-action="close-modal"><section class="relation-detail-dialog" role="dialog" aria-modal="true" aria-labelledby="relation-detail-title" data-stop-close>' +
-    '<header class="relation-detail-header"><div><span class="eyebrow">RELATED TERM · ' + escapeHtml(relation.language ?? sourceLanguage) + '</span><h2 id="relation-detail-title"><bdi class="lexical-text" dir="auto">' + escapeHtml(relation.term) + '</bdi></h2>' +
-      (relation.pronunciation ? '<p>' + escapeHtml(relation.pronunciation) + '</p>' : '') + '</div><button class="icon-button" data-action="close-modal" aria-label="Close">' + icon('close', 20) + '</button></header>' +
+  const senses = relation.senses ?? [];
+  const labels = [
+    ...(relation.usageLabels ?? []),
+    ...(relation.register ? [relation.register] : []),
+    ...(relation.region ? [relation.region] : []),
+  ];
+  return '<div class="modal-scrim relation-detail-scrim" data-action="close-modal"><section class="relation-detail-dialog relation-detail-dialog--full" role="dialog" aria-modal="true" aria-labelledby="relation-detail-title" data-stop-close>' +
+    '<header class="relation-detail-header"><div><span class="eyebrow">RELATED TERM · ' + escapeHtml(relation.language ?? sourceLanguage) + '</span>' +
+      '<h2 id="relation-detail-title"><bdi class="lexical-text" dir="auto">' + escapeHtml(relation.term) + '</bdi></h2>' +
+      (relation.pronunciation ? '<p>' + escapeHtml(relation.pronunciation) + '</p>' : '') +
+      (relation.partOfSpeech ? '<span class="relation-detail-pos">' + escapeHtml(relation.partOfSpeech) + '</span>' : '') +
+    '</div><button class="icon-button" data-action="close-modal" aria-label="Back to relationship list">' + icon('back', 20) + '</button></header>' +
+    (labels.length ? '<div class="relation-detail-labels">' + labels.map((label) => '<span>' + escapeHtml(label) + '</span>').join('') + '</div>' : '') +
     (relation.nuance ? '<p class="relation-detail-nuance">' + escapeHtml(relation.nuance) + '</p>' : '') +
-    (relation.definition ? '<section class="relation-detail-section"><span class="eyebrow">DEFINITION</span><p class="relation-detail-definition"><bdi class="lexical-text" dir="auto">' + escapeHtml(relation.definition) + '</bdi></p></section>' : '') +
-    examples +
-    (relation.register ? '<p class="relation-detail-register">REGISTER · ' + escapeHtml(relation.register) + '</p>' : '') +
-    (relation.notes ? '<section class="relation-detail-section"><span class="eyebrow">NOTES</span><p>' + escapeHtml(relation.notes) + '</p></section>' : '') +
+    (relation.definition ? '<section class="relation-detail-section"><span class="eyebrow">DEFINITION IN THIS CONTEXT</span><p class="relation-detail-definition"><bdi class="lexical-text" dir="auto">' + escapeHtml(relation.definition) + '</bdi></p></section>' : '') +
+    (relation.grammaticalPattern ? '<section class="relation-detail-section"><span class="eyebrow">GRAMMATICAL PATTERN</span><p class="relation-detail-definition"><bdi class="lexical-text" dir="auto">' + escapeHtml(relation.grammaticalPattern) + '</bdi></p></section>' : '') +
+    renderExampleItems(relation.examples ?? []) +
+    (senses.length ? '<section class="relation-detail-senses"><div class="relation-detail-senses__heading"><span class="eyebrow">OTHER RECORDED SENSES</span><span>' + senses.length + '</span></div>' + senses.map(renderRelationSenseDetail).join('') + '</section>' : '') +
+    (relation.notes ? '<section class="relation-detail-section"><span class="eyebrow">EDITORIAL NOTES</span><p>' + escapeHtml(relation.notes) + '</p></section>' : '') +
     '</section></div>';
+}
+
+function renderRelationBrowser(modal: Extract<AppModal, { type: 'relation-browser' }>, state: AppState): string {
+  const entry = state.entries.find((item) => item.id === modal.entryId);
+  const meaning = entry?.definitions[modal.meaningIndex];
+  const sourceItems = meaning?.[modal.kind] ?? [];
+  if (!entry || !meaning) {
+    return '<div class="modal-scrim" data-action="close-modal"><section class="relation-browser-dialog" role="dialog" aria-modal="true" data-stop-close><h2>Relationship list unavailable</h2><p>The source meaning could not be found.</p><button class="button button--quiet" data-action="close-modal">Close</button></section></div>';
+  }
+
+  const sorted = sortRelations(sourceItems, entry.language);
+  const page = paginateRelations(sorted, modal.page, RELATION_PAGE_SIZE);
+  const cards = page.items.map((item, pageIndex) => {
+    const originalIndex = sourceItems.indexOf(item);
+    const labels = [
+      ...(item.usageLabels ?? []),
+      ...(item.register ? [item.register] : []),
+      ...(item.region ? [item.region] : []),
+    ];
+    const preview = item.definition ?? item.nuance ?? item.senses?.[0]?.text ?? '';
+    const example = item.examples?.[0]?.text ?? item.senses?.[0]?.examples?.[0]?.text;
+    return '<button class="relation-browser-item" type="button" data-action="open-relation" data-entry-id="' + escapeHtml(entry.id) +
+      '" data-meaning-index="' + modal.meaningIndex + '" data-kind="' + modal.kind + '" data-relation-index="' + originalIndex + '">' +
+      '<span class="relation-browser-item__index">' + String(page.start + pageIndex).padStart(2, '0') + '</span>' +
+      '<span class="relation-browser-item__main"><strong><bdi class="lexical-text" dir="auto">' + escapeHtml(item.term) + '</bdi></strong>' +
+        (labels.length ? '<span class="relation-browser-item__labels">' + labels.slice(0, 3).map((label) => '<small>' + escapeHtml(label) + '</small>').join('') + '</span>' : '') +
+        (preview ? '<span class="relation-browser-item__preview">' + escapeHtml(preview) + '</span>' : '') +
+        (example ? '<span class="relation-browser-item__example">“' + escapeHtml(example) + '”</span>' : '') +
+      '</span><span class="relation-browser-item__arrow">' + icon('chevron-right', 17) + '</span>' +
+    '</button>';
+  }).join('');
+
+  const pageStart = page.total ? page.start : 0;
+  return '<div class="modal-scrim relation-browser-scrim" data-action="close-modal"><section class="relation-browser-dialog" role="dialog" aria-modal="true" aria-labelledby="relation-browser-title" data-stop-close>' +
+    '<header class="relation-browser-header"><div><span class="eyebrow">DEEP STUDY · RELATIONSHIP BROWSER</span>' +
+      '<h2 id="relation-browser-title">' + GROUP_LABELS[modal.kind] + '</h2>' +
+      '<p><bdi class="lexical-text" dir="auto">' + escapeHtml(entry.term) + '</bdi> · Meaning ' + (modal.meaningIndex + 1) + '</p></div>' +
+      '<button class="icon-button" data-action="close-modal" aria-label="Close relationship browser">' + icon('close', 20) + '</button></header>' +
+    '<div class="relation-browser-summary"><span>' + page.total + ' items</span><span>Alphabetical order · ' + RELATION_PAGE_SIZE + ' per page</span></div>' +
+    '<div class="relation-browser-list">' + (cards || '<div class="empty-panel"><h3>No related items</h3><p>There are no items in this group yet.</p></div>') + '</div>' +
+    '<footer class="relation-browser-pagination"><span>Showing ' + pageStart + '–' + page.end + ' of ' + page.total + '</span>' +
+      '<div><button class="button button--quiet" type="button" data-action="relation-browser-page" data-direction="-1"' + (page.page <= 0 ? ' disabled' : '') + '>' + icon('arrow-left', 15) + ' Previous</button>' +
+      '<span class="relation-browser-page-number">Page ' + (page.page + 1) + ' of ' + page.pageCount + '</span>' +
+      '<button class="button button--quiet" type="button" data-action="relation-browser-page" data-direction="1"' + (page.page >= page.pageCount - 1 ? ' disabled' : '') + '>Next ' + icon('arrow', 15) + '</button></div>' +
+    '</footer></section></div>';
 }
 
 export function renderModal(modal: AppModal, state: AppState): string {
@@ -38,6 +118,8 @@ export function renderModal(modal: AppModal, state: AppState): string {
       expandedRelationGroup: modal.expandedRelationGroup,
     });
   }
+
+  if (modal.type === 'relation-browser') return renderRelationBrowser(modal, state);
 
   if (modal.type === 'relation') return renderRelationModal(modal.relation, modal.sourceLanguage);
 

@@ -73,3 +73,37 @@ describe('validateDraft', () => {
     const result = validateDraft({ ...baseDraft, term });
     expect(result.value?.term).toBe(term);
   });
+
+
+describe('Deep Study relation records', () => {
+  it('preserves regional labels, usage notes, multiple senses and long examples', () => {
+    const result = validateDraft({
+      ...baseDraft,
+      definitions: [{
+        ...baseDraft.definitions[0],
+        phrasalVerbs: [{
+          term: 'check out',
+          definition: 'To die in informal North American usage.',
+          register: 'Informal',
+          region: 'North American',
+          usageLabels: ['colloquial', 'euphemistic'],
+          grammaticalPattern: 'check out; check out peacefully',
+          examples: [{ text: 'His grandfather checked out peacefully.' }],
+          senses: [{
+            id: 'sense-hotel',
+            text: 'To leave a hotel after settling the bill.',
+            register: 'Neutral',
+            region: 'International English',
+            examples: [{ text: 'We checked out before noon.' }],
+          }],
+        }],
+      }],
+    });
+    expect(result.valid).toBe(true);
+    const relation = result.value?.definitions[0].phrasalVerbs?.[0];
+    expect(relation?.region).toBe('North American');
+    expect(relation?.usageLabels).toEqual(['colloquial', 'euphemistic']);
+    expect(relation?.senses?.[0].text).toContain('leave a hotel');
+    expect(relation?.senses?.[0].examples[0].text).toBe('We checked out before noon.');
+  });
+});

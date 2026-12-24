@@ -22,7 +22,7 @@ Requer Node.js 20 ou superior.
 - Abertura de cada dicionário dentro da área Dictionaries; Words é uma pesquisa global independente.
 - Associação de uma entrada a um ou mais dicionários.
 - Editor compacto para Quick Reference e editor por grupos recolhíveis para Deep Study.
-- Relações detalhadas por acepção, com definição e exemplos próprios, navegáveis em páginas horizontais.
+- Relações detalhadas por acepção, com prévias compactas, listas alfabéticas paginadas e fichas completas para cada item.
 - Pronúncia, classe gramatical, variante, nível, flexões, colocações e família lexical.
 - Pesquisa lexical e filtros.
 - Leitura editorial e revisão activa.

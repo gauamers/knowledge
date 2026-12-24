@@ -19,7 +19,11 @@ function makeEntry(): Entry {
         { term: 'perish', nuance: 'More formal.' },
       ],
       antonyms: [{ term: 'live', definition: 'To remain alive.' }],
-      phrasalVerbs: [{ term: 'die out', definition: 'To become extinct or disappear gradually.', examples: [{ text: 'The tradition slowly died out.' }] }],
+      phrasalVerbs: [
+        { term: 'die out', definition: 'To become extinct or disappear gradually.', examples: [{ text: 'The tradition slowly died out.' }] },
+        { term: 'bleed out', nuance: 'Death caused by severe blood loss.', definition: 'To die as a result of severe blood loss.', region: 'International English', register: 'Medical / literal', usageLabels: ['cause of death'], examples: [{ text: 'The wounded soldier bled out before medical help arrived.' }] },
+        { term: 'check out', definition: 'An informal North American expression meaning to die.', region: 'North American', register: 'Informal', senses: [{ id: 'sense-1', text: 'To leave a hotel after settling the bill.', examples: [{ text: 'We checked out before noon.' }] }] },
+      ],
       expressions: [],
       collocations: [],
       wordFamily: [],
@@ -42,17 +46,18 @@ describe('dictionary reading formats', () => {
     const html = renderEntry(makeEntry(), 'auto', { format: 'compendium' });
     expect(html).toContain('QUICK REFERENCE');
     expect(html).toContain('pass away');
-    expect(html).not.toContain('relation-page');
-    expect(html).not.toContain('Swipe sideways');
+    expect(html).not.toContain('relation-group-card');
+    expect(html).not.toContain('Browse 3 phrasal verbs');
   });
 
-  it('renders Deep Study relations as horizontal pages that open detailed panels', () => {
+  it('shows a compact preview and opens a dedicated browser for each Deep Study relation group', () => {
     const html = renderEntry(makeEntry(), 'auto', { format: 'monograph' });
     expect(html).toContain('DEEP STUDY');
     expect(html).toContain('RELATIONSHIP INDEX');
-    expect(html).toContain('data-action="open-relation"');
-    expect(html).toContain('data-kind="phrasalVerbs"');
-    expect(html).toContain('relation-page__number');
-    expect(html).toContain('Swipe sideways');
+    expect(html).toContain('Browse 3 phrasal verbs');
+    expect(html).toContain('data-action="open-relation-browser"');
+    expect(html).toContain('bleed out');
+    expect(html).toContain('check out');
+    expect(html).not.toContain('Swipe sideways');
   });
 });

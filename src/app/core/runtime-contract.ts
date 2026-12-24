@@ -28,6 +28,8 @@ export interface EntryMutationPort {
   removeMeaning(index: number): void;
   addRelation(kind: RelationGroupKey, meaningIndex: number): void;
   removeRelation(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void;
+  addRelationSense(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void;
+  removeRelationSense(kind: RelationGroupKey, meaningIndex: number, relationIndex: number, senseIndex: number): void;
   toggleFavourite(id: string): Promise<void>;
   deleteEntry(id: string): Promise<void>;
 }

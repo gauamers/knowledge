@@ -17,7 +17,9 @@ Cada colecção guarda um formato editorial:
 - `compendium` (Quick Reference): entradas compactas com acepções concisas, exemplos, sinónimos e antónimos. É também o formato aplicado a colecções antigas sem um campo `format`.
 - `monograph` (Deep Study): cada acepção pode conter grupos de relações independentes: sinónimos, antónimos, phrasal verbs, expressões, colocações e família lexical. Cada relação pode guardar nuance, definição completa e exemplos próprios.
 
-No Deep Study, os grupos são apresentados como categorias navegáveis e os itens como páginas horizontais. A ficha de um item abre num painel próprio. Os campos avançados são opcionais e começam recolhidos no editor.
+No Deep Study, os grupos são apresentados como categorias navegáveis. Cada grupo abre um navegador paginado com ordenação alfabética baseada no idioma da entrada, prévias de definição e exemplos, e oito itens por página. Seleccionar um item abre a ficha lexical completa sem perder a página de origem.
+
+Cada relação pode guardar definição contextual, exemplos, pronúncia, idioma, classe gramatical, registo, região/variedade, etiquetas de uso, padrão gramatical, notas editoriais e sentidos adicionais. Cada sentido adicional pode ter a sua própria definição, registo, região, exemplos e notas. As listas e os textos extensos são opcionais; o editor mantém os detalhes avançados recolhidos até serem solicitados.
 
 ## Idioma e variante
 

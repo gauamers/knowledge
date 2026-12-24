@@ -62,8 +62,11 @@ describe('EntryController', () => {
 
     expect(runtime.state.modal?.type).toBe('editor');
     if (runtime.state.modal?.type === 'editor') {
-      expect(runtime.state.modal.draft.definitions[0].phrasalVerbs).toEqual([{ term: '' }]);
+      expect(runtime.state.modal.draft.definitions[0].phrasalVerbs).toEqual([{ term: '', examples: [], senses: [] }]);
       expect(runtime.state.modal.expandedRelationGroup).toBe('phrasalVerbs');
+      controller.addRelationSense('phrasalVerbs', 0, 0);
+      expect(runtime.state.modal.draft.definitions[0].phrasalVerbs?.[0].senses).toHaveLength(1);
+      expect(runtime.state.modal.draft.definitions[0].phrasalVerbs?.[0].senses?.[0].text).toBe('');
     }
   });
 });
