@@ -1,6 +1,6 @@
 export type PartOfSpeech =
   | 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun'
-  | 'preposition' | 'conjunction' | 'interjection' | 'phrase' | 'other';
+  | 'preposition' | 'conjunction' | 'interjection' | 'phrase' | 'other' | 'unspecified';
 
 /** BCP 47 language tag. Kept open so users can create lexicons in any language. */
 export type LanguageCode = string;
