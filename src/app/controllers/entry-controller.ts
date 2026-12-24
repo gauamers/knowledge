@@ -14,7 +14,7 @@ const RELATION_GROUPS: RelationGroupKey[] = [
 function readRelationRows(card: HTMLElement, kind: RelationGroupKey): LexicalRelation[] {
   return Array.from(card.querySelectorAll<HTMLElement>('[data-relation-card][data-relation-kind="' + kind + '"]')).map((row) => {
     const read = (field: string) =>
-      row.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-relation-field="' + field + '"]')?.value.trim() ?? '';
+      row.querySelector<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-relation-field="' + field + '"]')?.value.trim() ?? '';
     const senses: RelationSense[] = Array.from(row.querySelectorAll<HTMLElement>('[data-relation-sense]')).map((sense) => {
       const readSense = (field: string) =>
         sense.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-relation-sense-field="' + field + '"]')?.value.trim() ?? '';
