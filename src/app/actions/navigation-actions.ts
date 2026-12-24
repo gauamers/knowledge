@@ -9,7 +9,7 @@ export function registerNavigationActions(actions: ActionRegistry, runtime: AppR
   });
   actions.register('settings-section', (element) => {
     const section = element.dataset.section;
-    if (section === 'storage' || section === 'reading' || section === 'writing' || section === 'integrity') {
+    if (section === 'appearance' || section === 'storage' || section === 'reading' || section === 'writing' || section === 'integrity') {
       runtime.state.settingsSection = section;
       runtime.render();
     }
