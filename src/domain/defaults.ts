@@ -8,5 +8,6 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   writingDirection: 'auto',
   contentFont: 'system',
   lineSpacing: 'normal',
+  theme: 'dark',
   seeded: false,
 };
