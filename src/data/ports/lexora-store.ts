@@ -1,7 +1,7 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 
-/** UI and controllers depend on this contract, never on a browser storage engine. */
-export interface KnowledgeStore {
+/** Application-facing contract; pages and controllers never depend on a storage engine. */
+export interface LexoraStore {
   init(): Promise<void>;
   listEntries(): Promise<Entry[]>;
   getEntry(id: string): Promise<Entry | undefined>;
@@ -12,5 +12,5 @@ export interface KnowledgeStore {
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
   replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void>;
-  getStorageMode(): 'indexeddb' | 'localstorage';
+  getStorageMode(): 'indexeddb' | 'localstorage' | 'memory';
 }

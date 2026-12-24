@@ -74,7 +74,7 @@ export interface AppSettings {
 }
 
 export interface BackupEnvelope {
-  format: 'knowledge-backup';
+  format: 'lexora-backup' | 'knowledge-backup';
   schemaVersion: 1;
   exportedAt: string;
   entries: Entry[];

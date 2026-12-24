@@ -1,27 +1,31 @@
-# Roteiro do KNOWLEDGE
+# Roteiro da Lexora
 
-## Entregue nesta fundação
+## Implementado
 
-- Biblioteca e índice de entradas.
-- Entradas com múltiplos significados.
-- Exemplos, sinónimos, antónimos, contexto e registo associados a cada significado.
+- Biblioteca inicial composta pelos dicionários existentes.
+- Criação e edição de grupos de dicionários.
+- Abertura de um grupo com filtro lexical próprio.
+- Associação de entradas a vários dicionários.
+- Entradas com múltiplas acepções e exemplos.
+- Sinónimos, antónimos, contexto e registo associados a cada acepção.
 - Pronúncia, variante linguística, classe gramatical e nível.
 - Flexões, colocações, expressões e família lexical.
-- Pesquisa no lema e no conteúdo da entrada.
-- Favoritos e filtros.
-- Revisão lexical simples.
-- Persistência local, exportação e importação JSON validadas.
-- PWA básica com shell offline.
-- Testes unitários de validação e pesquisa.
+- Pesquisa, favoritos e filtros.
+- Leitura editorial e revisão activa.
+- Persistência IndexedDB com alternativa localStorage e memória de sessão.
+- Cópias de segurança versionadas, com aceitação do formato anterior.
+- Recuperação visível de falhas de inicialização.
+- PWA com navegação network-first para documentos e cache de assets versionados.
 
 ## Próximas expansões
 
-1. Colecções editáveis com ordenação manual e pertença múltipla.
-2. Ligações internas entre entradas e navegação por relações.
-3. Modelos específicos para verbos, substantivos, adjectivos e expressões.
-4. Histórico de alterações e recuperação de versões.
-5. Importação assistida em CSV/TSV e exportação editorial em PDF.
-6. Auditoria de entradas incompletas, relações quebradas e campos contraditórios.
-7. Pesquisa avançada por registo, variante, nível, classe e etiqueta.
-8. Modo de leitura paginado e impressão.
-9. Sincronização opcional, somente depois de uma estratégia de encriptação e resolução de conflitos.
+1. Hierarquia de dicionário > capítulos > secções > entradas.
+2. Ordenação manual de grupos e colecções.
+3. Ligações internas entre entradas e navegação por relações.
+4. Modelos específicos para verbos, substantivos, adjectivos e expressões.
+5. Etimologia, fontes e referências bibliográficas.
+6. Histórico de alterações e recuperação de versões.
+7. Auditoria de entradas incompletas, relações quebradas e campos contraditórios.
+8. Exportação editorial em PDF, impressão e formatos de intercâmbio.
+9. Pesquisa avançada por registo, variante, nível, classe e etiquetas.
+10. Sincronização opcional, somente depois de uma estratégia de encriptação e resolução de conflitos.

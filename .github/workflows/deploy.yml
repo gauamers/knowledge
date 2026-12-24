@@ -1,4 +1,4 @@
-name: Build and deploy KNOWLEDGE
+name: Build and deploy LEXORA
 
 on:
   push:

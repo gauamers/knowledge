@@ -1,11 +1,12 @@
-import type { Entry } from '../../domain/types';
+import type { Collection, Entry, EntryDraft } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
-import type { EntryDraft } from '../../domain/types';
 import { icon } from './icons';
 
 interface EditorOptions {
   draft: EntryDraft;
   existing?: Entry;
+  collections: Collection[];
+  collectionIds: string[];
 }
 
 const parts = [
@@ -44,9 +45,16 @@ function meaningCard(definition: EntryDraft['definitions'][number], index: numbe
 export function renderEditor(optionsValue: EditorOptions): string {
   const draft = optionsValue.draft;
   const title = optionsValue.existing ? 'Editar entrada' : 'Nova entrada lexical';
+  const groupChoices = optionsValue.collections.length
+    ? optionsValue.collections.map((collection) =>
+        '<label class="collection-choice"><input type="checkbox" name="collectionIds" value="' + escapeHtml(collection.id) + '"' +
+        (optionsValue.collectionIds.includes(collection.id) ? ' checked' : '') + '><span>' + escapeHtml(collection.name) + '</span></label>',
+      ).join('')
+    : '<p class="collection-assignment__empty">Cria um dicionário na biblioteca para organizar esta entrada.</p>';
+
   return '<div class="modal-scrim" data-action="close-modal">' +
     '<section class="editor-dialog" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-stop-close>' +
-      '<header class="editor-header"><div><span class="eyebrow">EDITOR LEXICAL</span><h2 id="editor-title">' + title + '</h2><p>Uma entrada bem construída separa significados, contextos e relações.</p></div><button class="icon-button" data-action="close-modal" type="button" aria-label="Fechar">' + icon('close', 21) + '</button></header>' +
+      '<header class="editor-header"><div><span class="eyebrow">LEXORA · EDITOR LEXICAL</span><h2 id="editor-title">' + title + '</h2><p>Uma entrada bem construída separa significados, contextos e relações.</p></div><button class="icon-button" data-action="close-modal" type="button" aria-label="Fechar">' + icon('close', 21) + '</button></header>' +
       '<form data-form="entry" class="entry-form" novalidate>' +
         '<section class="form-section"><div class="form-section-heading"><span>01</span><div><h3>Identidade lexical</h3><p>O termo e a sua classificação.</p></div></div>' +
           '<div class="form-columns form-columns--identity">' +
@@ -63,8 +71,9 @@ export function renderEditor(optionsValue: EditorOptions): string {
           '<div class="meaning-editor-list">' + draft.definitions.map((item, index) => meaningCard(item, index, draft.definitions.length)).join('') + '</div>' +
           '<button class="button button--quiet add-meaning-button" type="button" data-action="add-meaning">' + icon('plus', 17) + ' Acrescentar outro significado</button>' +
         '</section>' +
-        '<section class="form-section"><div class="form-section-heading"><span>03</span><div><h3>Estrutura & relações</h3><p>Formas, colocações e unidades ligadas à entrada.</p></div></div>' +
-          '<div class="form-columns">' +
+        '<section class="form-section"><div class="form-section-heading"><span>03</span><div><h3>Organização & estrutura</h3><p>Escolhe os dicionários aos quais esta entrada pertence.</p></div></div>' +
+          '<div class="collection-assignment">' + groupChoices + '</div>' +
+          '<div class="form-columns form-columns--lexical">' +
             '<label class="form-field"><span>FLEXÕES / FORMAS <small>UMA POR LINHA</small></span><textarea name="inflections" rows="3" placeholder="base form&#10;past simple&#10;past participle">' + escapeHtml(draft.inflections.join('\n')) + '</textarea></label>' +
             '<label class="form-field"><span>COLOCAÇÕES <small>UMA POR LINHA</small></span><textarea name="collocations" rows="3" placeholder="strong evidence&#10;deeply concerned">' + escapeHtml(draft.collocations.join('\n')) + '</textarea></label>' +
             '<label class="form-field"><span>EXPRESSÕES RELACIONADAS <small>UMA POR LINHA</small></span><textarea name="phrases" rows="3" placeholder="phrasal verbs, idioms…">' + escapeHtml(draft.phrases.join('\n')) + '</textarea></label>' +

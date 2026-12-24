@@ -1,7 +1,11 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
-import type { KnowledgeStorageAdapter } from '../ports/storage-adapter';
+import type { LexoraStorageAdapter } from '../ports/storage-adapter';
 
+/**
+ * These legacy keys are retained intentionally. Renaming them would make existing
+ * browser-local dictionaries appear to vanish after the Lexora rebrand.
+ */
 const KEYS = {
   entries: 'knowledge.entries.v1',
   collections: 'knowledge.collections.v1',
@@ -14,7 +18,7 @@ function readValue<T>(key: string, initial: T): T {
   try {
     return JSON.parse(stored) as T;
   } catch {
-    throw new Error('Os dados locais de ' + key + ' estão corrompidos. Não foram substituídos automaticamente.');
+    throw new Error('Os dados locais estão corrompidos. Não foram substituídos automaticamente.');
   }
 }
 
@@ -26,17 +30,15 @@ function writeValue(key: string, value: unknown): void {
   }
 }
 
-export class LocalStorageAdapter implements KnowledgeStorageAdapter {
+export class LocalStorageAdapter implements LexoraStorageAdapter {
   readonly mode = 'localstorage' as const;
 
   async init(): Promise<void> {
     if (typeof localStorage === 'undefined') throw new Error('localStorage não está disponível neste navegador.');
-    localStorage.getItem('__knowledge_storage_probe__');
+    localStorage.getItem('__lexora_storage_probe__');
   }
 
-  listEntries(): Promise<Entry[]> {
-    return Promise.resolve(readValue<Entry[]>(KEYS.entries, []));
-  }
+  listEntries(): Promise<Entry[]> { return Promise.resolve(readValue<Entry[]>(KEYS.entries, [])); }
 
   async getEntry(id: string): Promise<Entry | undefined> {
     return (await this.listEntries()).find((entry) => entry.id === id);

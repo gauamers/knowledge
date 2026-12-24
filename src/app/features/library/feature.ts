@@ -3,7 +3,7 @@ import { renderLibrary } from '../../views/library';
 
 export const libraryFeature: PageFeature = {
   id: 'library',
-  title: 'Biblioteca',
-  navigation: { label: 'Biblioteca', icon: 'book' },
-  render: ({ state }) => renderLibrary(state.entries),
+  title: 'Os teus dicionários',
+  navigation: { label: 'Dicionários', icon: 'book' },
+  render: ({ state }) => renderLibrary(state.collections, state.entries),
 };

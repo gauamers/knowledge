@@ -1,0 +1,64 @@
+import type { Collection } from '../../domain/types';
+import { makeId } from '../../domain/validation';
+import type { AppRuntime } from '../core/runtime-contract';
+
+export class CollectionController {
+  constructor(private readonly runtime: AppRuntime) {}
+
+  openEditor(collection?: Collection): void {
+    this.runtime.state.modal = {
+      type: 'collection',
+      collectionId: collection?.id,
+      draft: {
+        name: collection?.name ?? '',
+        description: collection?.description ?? '',
+        colour: collection?.colour ?? 'rose',
+      },
+    };
+    this.runtime.render();
+    window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus(), 0);
+  }
+
+  async submit(event: Event): Promise<void> {
+    const form = event.target as HTMLFormElement;
+    if (form.dataset.form !== 'collection') return;
+    event.preventDefault();
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'collection') return;
+
+    const formData = new FormData(form);
+    const name = String(formData.get('name') ?? '').trim();
+    const description = String(formData.get('description') ?? '').trim();
+    const colour = String(formData.get('colour') ?? 'rose');
+    if (!name) {
+      this.runtime.notify('Dá um nome ao dicionário antes de o guardar.', 'error');
+      return;
+    }
+    if (name.length > 80 || description.length > 240) {
+      this.runtime.notify('O nome ou a descrição ultrapassa o limite permitido.', 'error');
+      return;
+    }
+
+    try {
+      const previous = modal.collectionId
+        ? this.runtime.state.collections.find((item) => item.id === modal.collectionId)
+        : undefined;
+      const collection: Collection = {
+        id: previous?.id ?? makeId('collection'),
+        name,
+        description,
+        colour: ['rose', 'gold', 'sage', 'blue'].includes(colour) ? colour : 'rose',
+        entryIds: previous?.entryIds ?? [],
+        createdAt: previous?.createdAt ?? new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      await this.runtime.store.saveCollection(collection);
+      await this.runtime.refresh();
+      this.runtime.state.modal = null;
+      this.runtime.navigate('library');
+      this.runtime.notify(previous ? 'Dicionário actualizado.' : 'Dicionário criado.');
+    } catch (error) {
+      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível guardar o dicionário.', 'error');
+    }
+  }
+}

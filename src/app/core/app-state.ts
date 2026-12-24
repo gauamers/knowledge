@@ -1,4 +1,4 @@
-import type { AppSettings, AppView, BackupEnvelope, Definition, Entry, EntryDraft, PartOfSpeech } from '../../domain/types';
+import type { AppSettings, AppView, BackupEnvelope, Collection, Definition, Entry, EntryDraft, PartOfSpeech } from '../../domain/types';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
 import { makeId } from '../../domain/validation';
 import { splitLines } from '../../domain/format';
@@ -6,7 +6,8 @@ import { splitLines } from '../../domain/format';
 export type ToastKind = 'success' | 'error' | 'info';
 
 export type AppModal =
-  | { type: 'editor'; draft: EntryDraft; entryId?: string }
+  | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[] }
+  | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> }
   | { type: 'delete'; entryId: string }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;
@@ -14,8 +15,10 @@ export type AppModal =
 export interface AppState {
   view: AppView;
   entries: Entry[];
+  collections: Collection[];
   settings: AppSettings;
   selectedId?: string;
+  selectedCollectionId?: string;
   search: string;
   partOfSpeech: PartOfSpeech | 'all';
   favouritesOnly: boolean;
@@ -31,6 +34,7 @@ export function createInitialState(): AppState {
   return {
     view: 'library',
     entries: [],
+    collections: [],
     settings: { ...DEFAULT_APP_SETTINGS },
     search: '',
     partOfSpeech: 'all',

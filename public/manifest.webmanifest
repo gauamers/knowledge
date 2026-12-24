@@ -1,7 +1,7 @@
 {
-  "name": "KNOWLEDGE — Personal Lexicon",
-  "short_name": "KNOWLEDGE",
-  "description": "Seu dicionário pessoal, organizado e privado.",
+  "name": "Lexora — Personal Lexical Library",
+  "short_name": "Lexora",
+  "description": "A personal library for vocabulary, language and lexical knowledge.",
   "lang": "pt-BR",
   "start_url": "/knowledge/",
   "scope": "/knowledge/",

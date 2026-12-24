@@ -1,3 +1,4 @@
+// Legacy namespace preserved so existing browser dictionaries remain available after the rebrand.
 const DATABASE_NAME = 'knowledge-personal-lexicon';
 const DATABASE_VERSION = 1;
 
@@ -18,7 +19,7 @@ export function openDatabase(): Promise<IDBDatabase> {
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('Could not open the local database.'));
-    request.onblocked = () => reject(new Error('A previous Knowledge tab is blocking the database upgrade.'));
+    request.onblocked = () => reject(new Error('Another Lexora tab is blocking a local database upgrade.'));
   });
 }
 

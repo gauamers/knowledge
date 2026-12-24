@@ -29,13 +29,18 @@ export class EntryController implements EntryMutationPort {
       tags: [...entry.tags],
     } : createBlankDraft(this.runtime.state.settings);
 
-    this.runtime.state.modal = { type: 'editor', draft, entryId: entry?.id };
+    const collectionIds = entry
+      ? this.runtime.state.collections.filter((collection) => collection.entryIds.includes(entry.id)).map((collection) => collection.id)
+      : this.runtime.state.selectedCollectionId ? [this.runtime.state.selectedCollectionId] : [];
+
+    this.runtime.state.modal = { type: 'editor', draft, entryId: entry?.id, collectionIds };
     this.runtime.render();
     window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="term"]')?.focus(), 0);
   }
 
   syncDraftFromForm(): void {
-    if (this.runtime.state.modal?.type !== 'editor') return;
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
     const form = this.runtime.root.querySelector<HTMLFormElement>('[data-form="entry"]');
     if (!form) return;
     const formData = new FormData(form);
@@ -54,7 +59,9 @@ export class EntryController implements EntryMutationPort {
       };
     });
 
-    this.runtime.state.modal.draft = {
+    modal.collectionIds = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="collectionIds"]:checked'))
+      .map((input) => input.value);
+    modal.draft = {
       term: String(formData.get('term') ?? ''),
       pronunciation: String(formData.get('pronunciation') ?? ''),
       language: String(formData.get('language') ?? 'en-CA') as EntryDraft['language'],
@@ -74,6 +81,7 @@ export class EntryController implements EntryMutationPort {
   addMeaning(): void {
     if (this.runtime.state.modal?.type !== 'editor') return;
     this.syncDraftFromForm();
+    if (this.runtime.state.modal?.type !== 'editor') return;
     this.runtime.state.modal.draft.definitions.push(createBlankDefinition());
     this.runtime.render();
   }
@@ -81,6 +89,7 @@ export class EntryController implements EntryMutationPort {
   removeMeaning(index: number): void {
     if (this.runtime.state.modal?.type !== 'editor') return;
     this.syncDraftFromForm();
+    if (this.runtime.state.modal?.type !== 'editor') return;
     if (this.runtime.state.modal.draft.definitions.length > 1) {
       this.runtime.state.modal.draft.definitions.splice(index, 1);
     }
@@ -92,12 +101,12 @@ export class EntryController implements EntryMutationPort {
     if (form.dataset.form !== 'entry') return;
     event.preventDefault();
     this.syncDraftFromForm();
-    if (this.runtime.state.modal?.type !== 'editor') return;
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
 
-    const draft = this.runtime.state.modal.draft;
-    const existingId = this.runtime.state.modal.entryId;
+    const existingId = modal.entryId;
     const existing = existingId ? this.runtime.state.entries.find((entry) => entry.id === existingId) : undefined;
-    const result = validateDraft(draft);
+    const result = validateDraft(modal.draft);
     if (!result.valid || !result.value) {
       this.runtime.notify(result.errors.join(' '), 'error');
       return;
@@ -106,6 +115,16 @@ export class EntryController implements EntryMutationPort {
     try {
       const entry = toEntry(result.value, existing);
       await this.runtime.store.saveEntry(entry);
+      const selected = new Set(modal.collectionIds);
+      for (const collection of this.runtime.state.collections) {
+        const hadEntry = collection.entryIds.includes(entry.id);
+        const shouldHaveEntry = selected.has(collection.id);
+        if (hadEntry === shouldHaveEntry) continue;
+        const entryIds = shouldHaveEntry
+          ? [...collection.entryIds, entry.id]
+          : collection.entryIds.filter((id) => id !== entry.id);
+        await this.runtime.store.saveCollection({ ...collection, entryIds, updatedAt: new Date().toISOString() });
+      }
       await this.runtime.refresh();
       this.runtime.state.modal = null;
       this.runtime.state.selectedId = entry.id;
@@ -120,11 +139,7 @@ export class EntryController implements EntryMutationPort {
     try {
       const entry = await this.runtime.store.getEntry(id);
       if (!entry) return;
-      await this.runtime.store.saveEntry({
-        ...entry,
-        favourite: !entry.favourite,
-        updatedAt: new Date().toISOString(),
-      });
+      await this.runtime.store.saveEntry({ ...entry, favourite: !entry.favourite, updatedAt: new Date().toISOString() });
       await this.runtime.refresh();
       this.runtime.render();
     } catch (error) {

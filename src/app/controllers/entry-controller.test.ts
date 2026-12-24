@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AppRuntime } from '../core/runtime-contract';
 import { EntryController } from './entry-controller';
+import type { AppRuntime } from '../core/runtime-contract';
 
 function createRuntime(): AppRuntime {
   return {
@@ -8,6 +8,7 @@ function createRuntime(): AppRuntime {
     state: {
       view: 'library',
       entries: [],
+      collections: [],
       settings: { key: 'app', interfaceLanguage: 'pt-BR', defaultLanguage: 'en-CA', fontScale: 1, seeded: true },
       search: '',
       partOfSpeech: 'all',

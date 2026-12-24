@@ -7,6 +7,7 @@ interface DictionaryOptions {
   query: string;
   partOfSpeech: PartOfSpeech | 'all';
   favouritesOnly: boolean;
+  collectionName?: string;
 }
 
 export function renderDictionary(options: DictionaryOptions): string {
@@ -33,7 +34,7 @@ export function renderDictionary(options: DictionaryOptions): string {
     ).join('') + '</div>',
   ).join('');
   return '<section class="page-view dictionary-view">' +
-    '<div class="page-intro"><div><span class="eyebrow">ÍNDICE LEXICAL</span><h1>Dictionary<span class="accent-dot">.</span></h1><p>Uma visão pesquisável de tudo o que guardaste.</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' Nova entrada</button></div>' +
+    '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Os teus dicionários</button><span class="eyebrow">ÍNDICE LEXICAL</span><h1>' + escapeHtml(options.collectionName || 'Todos os termos') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entradas pertencentes a este dicionário.' : 'Uma visão pesquisável de tudo o que guardaste.') + '</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' Nova entrada</button></div>' +
     '<div class="dictionary-toolbar">' +
       '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Pesquisar palavras, definições, exemplos…" value="' + escapeHtml(options.query) + '" autocomplete="off"><kbd>⌕</kbd></label>' +
       '<label class="select-field"><span>CLASSE</span><select data-filter-pos="true">' +
@@ -48,6 +49,6 @@ export function renderDictionary(options: DictionaryOptions): string {
       '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favoritas</button>' +
     '</div>' +
     '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entrada' : 'entradas') + '</span><span>ORDEM ALFABÉTICA <b>·</b> A–Z</span></div>' +
-    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' : '<div class="empty-panel"><span class="empty-symbol">∅</span><h2>Nenhuma entrada encontrada</h2><p>Experimenta outro termo ou altera os filtros. A pesquisa também procura dentro das definições, exemplos e relações.</p><button class="button button--quiet" data-action="clear-search">Limpar pesquisa</button></div>') +
+    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' : '<div class="empty-panel"><span class="empty-symbol">∅</span><h2>Nenhuma entrada encontrada</h2><p>Este dicionário ainda não tem palavras ou a pesquisa não encontrou correspondências.</p><button class="button button--quiet" data-action="clear-search">Limpar pesquisa</button></div>') +
   '</section>';
 }

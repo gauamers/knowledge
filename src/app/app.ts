@@ -1,10 +1,11 @@
 import type { AppView } from '../domain/types';
-import type { KnowledgeStore } from '../data/ports/knowledge-store';
+import type { LexoraStore } from '../data/ports/lexora-store';
 import { createFeatureRegistry } from './features/registry';
 import { createInitialState, type AppState, type ToastKind } from './core/app-state';
 import type { AppRuntime } from './core/runtime-contract';
 import { createActionRegistry } from './actions/register-actions';
 import { EntryController } from './controllers/entry-controller';
+import { CollectionController } from './controllers/collection-controller';
 import { BackupController } from './controllers/backup-controller';
 import { SearchController } from './controllers/search-controller';
 import { SettingsController } from './controllers/settings-controller';
@@ -12,30 +13,31 @@ import { renderAppFrame } from './shell/app-frame';
 import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
 
-export class KnowledgeApp implements AppRuntime {
+export class LexoraApp implements AppRuntime {
   readonly root: HTMLElement;
   readonly state: AppState = createInitialState();
-  readonly store: KnowledgeStore;
+  readonly store: LexoraStore;
   readonly features = createFeatureRegistry();
   private readonly entries: EntryController;
+  private readonly collections: CollectionController;
   private readonly backup: BackupController;
   private readonly search: SearchController;
   private readonly settings: SettingsController;
   private readonly actions: ReturnType<typeof createActionRegistry>;
   private toastTimer?: number;
 
-  constructor(root: HTMLElement, store: KnowledgeStore) {
+  constructor(root: HTMLElement, store: LexoraStore) {
     this.root = root;
     this.store = store;
-
     this.entries = new EntryController(this);
+    this.collections = new CollectionController(this);
     this.backup = new BackupController(this);
     this.search = new SearchController(this);
     this.settings = new SettingsController(this);
-    this.actions = createActionRegistry(this, this.entries, this.backup, this.search);
+    this.actions = createActionRegistry(this, this.entries, this.backup, this.search, this.collections);
 
     this.root.addEventListener('click', (event) => this.handleClick(event));
-    this.root.addEventListener('submit', (event) => void this.entries.submit(event));
+    this.root.addEventListener('submit', (event) => void this.handleSubmit(event));
     this.root.addEventListener('input', (event) => this.search.handleInput(event));
     this.root.addEventListener('change', (event) => void this.handleChange(event));
   }
@@ -45,14 +47,21 @@ export class KnowledgeApp implements AppRuntime {
     await this.refresh();
     this.state.exerciseId = this.state.entries[0]?.id;
     this.render();
+    if (this.store.getStorageMode() === 'memory') {
+      this.notify('A Lexora iniciou em modo temporário. O navegador não permitiu armazenamento persistente; exporta uma cópia antes de fechar esta sessão.', 'error');
+    } else if (this.store.getStorageMode() === 'localstorage') {
+      this.notify('A Lexora está a usar o armazenamento alternativo do navegador.', 'info');
+    }
   }
 
   async refresh(): Promise<void> {
-    const [entries, settings] = await Promise.all([
+    const [entries, collections, settings] = await Promise.all([
       this.store.listEntries(),
+      this.store.listCollections(),
       this.store.getSettings(),
     ]);
     this.state.entries = entries;
+    this.state.collections = collections;
     this.state.settings = settings;
   }
 
@@ -61,6 +70,7 @@ export class KnowledgeApp implements AppRuntime {
     this.state.view = next;
     this.state.modal = null;
     if (next === 'dictionary') this.state.selectedId = undefined;
+    if (next === 'library') this.state.selectedCollectionId = undefined;
     this.render();
   }
 
@@ -71,7 +81,7 @@ export class KnowledgeApp implements AppRuntime {
     this.toastTimer = window.setTimeout(() => {
       this.state.toast = undefined;
       this.render();
-    }, 3600);
+    }, 5200);
   }
 
   render(preserveFocus = false): void {
@@ -79,10 +89,7 @@ export class KnowledgeApp implements AppRuntime {
     const focusKey = active?.dataset.focus;
     const selectionStart = active?.selectionStart;
     const selectionEnd = active?.selectionEnd;
-    const renderContext = {
-      state: this.state,
-      storageMode: this.store.getStorageMode(),
-    };
+    const renderContext = { state: this.state, storageMode: this.store.getStorageMode() };
     const content = this.features.render(this.state.view, renderContext)
       ?? this.features.render('library', renderContext)
       ?? '';
@@ -103,6 +110,11 @@ export class KnowledgeApp implements AppRuntime {
         next.setSelectionRange(selectionStart, selectionEnd);
       }
     }
+  }
+
+  private async handleSubmit(event: Event): Promise<void> {
+    await this.entries.submit(event);
+    await this.collections.submit(event);
   }
 
   private handleClick(event: Event): void {

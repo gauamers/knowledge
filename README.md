@@ -1,6 +1,6 @@
-# KNOWLEDGE — Personal Lexicon
+# LEXORA — Personal Lexical Library
 
-Dicionário pessoal com estrutura editorial, relações lexicais explícitas e armazenamento local.
+A Lexora é uma biblioteca lexical pessoal. Cada dicionário pode reunir palavras, acepções, exemplos, relações semânticas, variantes linguísticas e notas editoriais.
 
 ## Começar
 
@@ -15,16 +15,31 @@ Requer Node.js 20 ou superior.
     npm test
     npm run build
 
-## Módulos e manutenção
+## O que existe
 
-A aplicação está dividida em domínio, contratos de dados, adaptadores, core, controllers, acções, features, shell, vistas e estilos. O núcleo não conhece a implementação concreta do armazenamento. As páginas e acções são registadas por módulos; áreas opcionais podem ser desligadas em src/app/features/feature-flags.ts.
+- Biblioteca inicial composta apenas pelos dicionários do utilizador.
+- Criação e edição de grupos de dicionários.
+- Associação de uma entrada a um ou mais dicionários.
+- Editor com múltiplas acepções, exemplos, sinónimos, antónimos, contexto e registo por acepção.
+- Pronúncia, classe gramatical, variante, nível, flexões, colocações e família lexical.
+- Pesquisa lexical e filtros.
+- Leitura editorial e revisão activa.
+- Cópias de segurança JSON com validação e compatibilidade com o formato anterior.
+- IndexedDB, localStorage alternativo e memória de sessão como último recurso.
+- Interface PWA responsiva.
 
-Leia docs/MODULE_BOUNDARIES.md antes de criar, remover ou reorganizar funcionalidades. Cada módulo deve possuir responsabilidade única e comunicar pelas interfaces documentadas.
+## Arquitectura
 
-## Dados e privacidade
+O código está dividido em domínio, contratos, adaptadores, controllers, acções, features, shell, vistas e estilos. Leia docs/MODULE_BOUNDARIES.md antes de acrescentar, remover ou reorganizar uma funcionalidade.
 
-O conteúdo é guardado no navegador e não é enviado para um servidor. Limpar os dados do navegador pode eliminar a biblioteca. Exporte cópias de segurança regularmente.
+## Armazenamento e privacidade
+
+O conteúdo é guardado no navegador e não é enviado para um servidor. Limpar os dados do site pode apagar a biblioteca local. Exporte cópias de segurança regularmente.
+
+Se o navegador bloquear IndexedDB e localStorage, a Lexora pode iniciar em modo temporário para evitar um ecrã vazio. Nesse modo os dados desaparecem ao terminar a sessão; a aplicação apresenta um aviso explícito.
+
+Os identificadores internos antigos do armazenamento são mantidos por compatibilidade com bibliotecas criadas antes da mudança de marca.
 
 ## Publicação
 
-O projecto usa GitHub Actions e GitHub Pages. O caminho público é configurado para gauamers/knowledge.
+A publicação utiliza GitHub Actions e GitHub Pages. O endereço actual mantém o caminho técnico do repositório gauamers/knowledge; a marca apresentada ao utilizador é Lexora.

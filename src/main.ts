@@ -1,21 +1,36 @@
 import './styles/index.css';
-import { KnowledgeApp } from './app/app';
-import { createKnowledgeStore } from './data/factory';
+import { LexoraApp } from './app/app';
+import { createLexoraStore } from './data/factory';
 
 const root = document.getElementById('app');
-if (!root) throw new Error('Knowledge root element was not found.');
+if (!root) throw new Error('Lexora root element was not found.');
 
-const app = new KnowledgeApp(root, createKnowledgeStore());
-void app.init().catch((error: unknown) => {
-  root.innerHTML = '<main class="fatal-error"><span class="eyebrow">KNOWLEDGE</span><h1>Não foi possível abrir a biblioteca.</h1><p>' +
-    (error instanceof Error ? error.message : 'Ocorreu um erro inesperado.') +
-    '</p><button onclick="window.location.reload()">Tentar novamente</button></main>';
+function showBootError(error: unknown): void {
+  if (root.querySelector('.app-shell')) return;
+  const message = error instanceof Error ? error.message : 'Ocorreu um erro inesperado durante a inicialização.';
+  root.innerHTML =
+    '<main class="fatal-error" role="alert">' +
+      '<span class="eyebrow">LEXORA · RECUPERAÇÃO</span>' +
+      '<h1>A biblioteca não conseguiu iniciar.</h1>' +
+      '<p>' + message.replace(/[&<>"']/g, '') + '</p>' +
+      '<p>Os dados guardados não foram apagados. Recarrega a aplicação para tentar novamente.</p>' +
+      '<button id="lexora-retry" type="button">Recarregar Lexora</button>' +
+    '</main>';
+}
+
+root.addEventListener('click', (event) => {
+  if ((event.target as HTMLElement).closest('#lexora-retry')) window.location.reload();
 });
+window.addEventListener('error', (event) => showBootError(event.error ?? event.message));
+window.addEventListener('unhandledrejection', (event) => showBootError(event.reason));
+
+const app = new LexoraApp(root, createLexoraStore());
+void app.init().catch(showBootError);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register('/knowledge/sw.js', { scope: '/knowledge/' }).catch(() => {
-      // Offline caching is optional; the dictionary remains usable without it.
+      // Offline support is optional; the online application does not depend on it.
     });
   });
 }

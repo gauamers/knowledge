@@ -44,7 +44,7 @@ export function renderEntry(entry: Entry): string {
         '<div class="extra-block"><h3>' + item[0] + '</h3><div>' + item[1].map((value) => '<span class="soft-chip">' + escapeHtml(value) + '</span>').join('') + '</div></div>',
       ).join('') + '</div></section>' : '') +
       (entry.notes ? '<section class="reader-notes"><span class="eyebrow">NOTAS DE USO</span><p>' + escapeHtml(entry.notes) + '</p></section>' : '') +
-      '<footer class="reader-footer"><span>KNOWLEDGE · PERSONAL LEXICON</span><span>ACTUALIZADO ' + escapeHtml(new Date(entry.updatedAt).toLocaleDateString('pt-BR')) + '</span></footer>' +
+      '<footer class="reader-footer"><span>LEXORA · PERSONAL LEXICAL LIBRARY</span><span>ACTUALIZADO ' + escapeHtml(new Date(entry.updatedAt).toLocaleDateString('pt-BR')) + '</span></footer>' +
     '</article>' +
   '</section>';
 }
