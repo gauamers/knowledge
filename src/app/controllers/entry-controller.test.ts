@@ -10,6 +10,7 @@ function createRuntime(): AppRuntime {
       entries: [],
       collections: [],
       settings: { key: 'app', interfaceLanguage: 'pt-BR', defaultLanguage: 'en-CA', fontScale: 1, seeded: true },
+      settingsSection: 'home',
       search: '',
       partOfSpeech: 'all',
       favouritesOnly: false,
