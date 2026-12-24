@@ -49,7 +49,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   const collections = payload.collections.filter((collection): collection is Collection =>
     Boolean(collection && typeof collection.id === 'string' && typeof collection.name === 'string' && Array.isArray(collection.entryIds)),
   );
-  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings), interfaceLanguage: 'en-CA' };
+  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings), interfaceLanguage: 'en-CA' as const };
   if (settings.key !== 'app' || !Number.isFinite(settings.fontScale)) {
     throw new Error('The saved preferences are invalid.');
   }
