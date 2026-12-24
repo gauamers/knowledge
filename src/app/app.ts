@@ -12,6 +12,7 @@ import { SettingsController } from './controllers/settings-controller';
 import { renderAppFrame } from './shell/app-frame';
 import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
+import { isInterfaceTheme } from '../domain/theme-registry';
 
 function assertStartupActive(signal?: AbortSignal): void {
   if (signal?.aborted) throw new Error('Startup was interrupted.');
@@ -119,7 +120,7 @@ export class LexoraApp implements AppRuntime {
 
     const settings = this.state.settings;
     document.documentElement.lang = 'en-CA';
-    document.documentElement.dataset.theme = settings.theme === 'light' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
     document.documentElement.dataset.contentFont = settings.contentFont ?? 'system';
