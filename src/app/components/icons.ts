@@ -14,6 +14,12 @@ const paths: Record<string, string> = {
   upload: '<path d="M12 16V4m-5 5 5-5 5 5"/><path d="M4 20h16"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   pencil: '<path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5z"/><path d="m13.8 6.7 3.5 3.5"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  type: '<path d="M4 7V4h16v3M12 4v16m-4 0h8"/>',
+  'shield-check': '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
+  'chevron-right': '<path d="m9 18 6-6-6-6"/>',
+  'arrow-left': '<path d="m15 18-6-6 6-6"/>',
+  'alert-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
 };
 
 export function icon(name: string, size = 20): string {

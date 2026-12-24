@@ -7,3 +7,5 @@
 @import './components/identity-and-collections.css';
 @import './boot/boot-screen.css';
 @import './boot/boot-motion.css';
+@import './settings/settings.css';
+@import './foundation/material-palette.css';

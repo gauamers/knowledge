@@ -1,0 +1,65 @@
+/* Shared Material-inspired colour treatment across the application. */
+html, body, .main-shell, .app-shell { background: var(--canvas); color: var(--ink); }
+.sidebar { background: #141f2a; border-color: var(--line-soft); }
+.mobile-nav { background: rgba(20,31,42,.97); border-color: var(--line); }
+.nav-item { color: #9eafbf; }
+.nav-item.is-active { color: var(--blue); background: var(--blue-wash); border-color: rgba(138,180,248,.20); }
+.topbar { background: rgba(16,25,35,.94); border-color: var(--line-soft); }
+.search-field, .top-search { background: #1b2936; border-color: var(--line); }
+.search-field input { color: var(--ink); }
+.search-field input::placeholder { color: #8093a5; }
+.top-add { background: var(--blue-wash); color: var(--blue); border-color: rgba(138,180,248,.42); }
+.button--accent { background: var(--blue); border-color: var(--blue); color: #102033; }
+.button--accent:hover { background: #a8c7fa; }
+.button--quiet { background: #223342; border-color: var(--line); color: var(--ink-soft); }
+.button--quiet:hover { background: #2a3c4c; border-color: #52769b; }
+.button--danger { background: var(--red-wash); border-color: rgba(242,139,130,.32); color: #f6a8a1; }
+.hero-panel { border-color: #30465a; background: radial-gradient(circle at 76% 35%,rgba(66,133,244,.16),transparent 31%),linear-gradient(115deg,#1a2a3a 0%,#192633 58%,#1a2a3b 100%); }
+.hero-copy h1 em, .hero-mark { color: var(--blue); }
+.hero-copy p { color: #aebdca; }
+.hero-mark { border-color: rgba(138,180,248,.30); }
+.hero-mark::before, .hero-mark::after { background: linear-gradient(transparent,rgba(138,180,248,.18),transparent); }
+.hero-mark i, .hero-foot { color: #8096ac; }
+.library-card--rose { color: var(--blue); }
+.library-card--gold { color: var(--amber); }
+.library-card--sage { color: var(--green); }
+.library-card--blue { color: var(--teal); }
+.library-card { background: var(--surface); border-color: var(--line); }
+.library-card:hover { border-color: #52769b; }
+.collection-card--rose { color: var(--blue); }
+.collection-card--gold { color: var(--amber); }
+.collection-card--sage { color: var(--green); }
+.collection-card--blue { color: var(--teal); }
+.collection-card__open:hover strong { color: var(--blue); }
+.collection-card__edit { background: rgba(16,25,35,.88); border-color: var(--line); }
+.collection-card__edit:hover { border-color: #58728d; }
+.collection-choice { background: var(--surface); border-color: var(--line); }
+.collection-choice input { accent-color: var(--blue-strong); }
+.text-link, .settings-back, .back-link:hover { color: var(--blue); }
+.filter-chip.is-active { border-color: rgba(138,180,248,.42); background: var(--blue-wash); color: var(--blue); }
+.results-line b, .entry-meta b, .letter-marker, .meaning-number, .practice-counter b { color: var(--blue); }
+.letter-marker i { background: linear-gradient(var(--blue),transparent); }
+.icon-button.is-active, .recent-row > .icon { color: var(--blue); }
+.empty-symbol { color: var(--blue); }
+.empty-panel { border-color: #3a5064; background: rgba(138,180,248,.025); }
+.flashcard { border-color: #2f465b; background: radial-gradient(circle at 50% 45%,rgba(66,133,244,.14),transparent 45%),#1b2a39; }
+.flashcard-label { color: var(--blue); }
+.reader-page { background: #121e29; border-color: #304252; }
+.reader-letter, .reader-kicker, .reader-pronunciation, .meaning-number { color: var(--blue); }
+.reader-letter span, .reader-pronunciation em, .examples-list blockquote .example-context { color: #a8c7fa; }
+.detail-section h3, .extra-block h3 { color: #a8c7fa; }
+.register-tag { color: var(--blue); border-color: #38536d; }
+.examples-list blockquote { border-color: #6d95c2; }
+.reader-notes { border-color: var(--blue); background: rgba(138,180,248,.07); }
+.modal-scrim { background: rgba(4,12,20,.82); }
+.editor-dialog, .confirm-dialog { background: #182431; border-color: #30465a; }
+.editor-footer { background: #182431; }
+.form-field input, .form-field textarea, .form-field select { background: #111d28; }
+.form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: #6d9bd5; box-shadow: 0 0 0 3px rgba(138,180,248,.12); }
+.meaning-editor-card { background: #1b2a39; border-color: #34495c; }
+.storage-warning, .feature-error { border-color: rgba(242,139,130,.28); background: rgba(242,139,130,.06); }
+.toast { background: #1f2e3c; border-color: var(--line); }
+.toast--success { border-color: rgba(129,201,149,.4); }
+.toast--error { border-color: rgba(242,139,130,.48); color: #f6a8a1; }
+.boot-spinner::after { border-top-color: var(--blue); border-right-color: var(--blue); }
+.boot-layer::before { background: var(--canvas); }
