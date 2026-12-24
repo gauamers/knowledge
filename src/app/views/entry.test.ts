@@ -14,6 +14,8 @@ function makeEntry(): Entry {
       id: 'meaning-1',
       text: 'To stop living.',
       examples: [{ text: 'The plant died in the heat.' }],
+      context: 'Used as a neutral description of the end of life.',
+      register: 'Neutral',
       synonyms: [
         { term: 'pass away', nuance: 'A gentler expression.', definition: 'To die, often used as a considerate euphemism.', examples: [{ text: 'Her grandfather passed away peacefully.' }] },
         { term: 'perish', nuance: 'More formal.' },
@@ -53,6 +55,10 @@ describe('dictionary reading formats', () => {
   it('shows a compact preview and opens a dedicated browser for each Deep Study relation group', () => {
     const html = renderEntry(makeEntry(), 'auto', { format: 'monograph' });
     expect(html).toContain('DEEP STUDY');
+    expect(html).toContain('DEFINITION · SENSE 1');
+    expect(html).toContain('USAGE CONTEXT');
+    expect(html).toContain('Neutral');
+    expect(html).not.toContain('Pronunciation not recorded');
     expect(html).toContain('RELATIONSHIP INDEX');
     expect(html).toContain('Browse 3 phrasal verbs');
     expect(html).toContain('data-action="open-relation-browser"');
