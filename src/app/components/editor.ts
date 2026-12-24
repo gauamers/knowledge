@@ -9,6 +9,7 @@ interface EditorOptions {
   existing?: Entry;
   collections: Collection[];
   collectionIds: string[];
+  requiredCollectionId?: string;
   writingDirection: WritingDirection;
   format: DictionaryFormat;
   expandedRelationGroup?: RelationGroupKey;
@@ -175,10 +176,12 @@ export function renderEditor(optionsValue: EditorOptions): string {
   const format = optionsValue.format;
   const title = optionsValue.existing ? 'Edit entry' : 'Add a word';
   const groupChoices = optionsValue.collections.length
-    ? optionsValue.collections.map((collection) =>
-        '<label class="collection-choice"><input type="checkbox" name="collectionIds" value="' + escapeHtml(collection.id) + '"' +
-        (optionsValue.collectionIds.includes(collection.id) ? ' checked' : '') + '><span>' + escapeHtml(collection.name) + '</span></label>',
-      ).join('')
+    ? optionsValue.collections.map((collection) => {
+        const required = collection.id === optionsValue.requiredCollectionId;
+        return '<label class="collection-choice"><input type="checkbox" name="collectionIds" value="' + escapeHtml(collection.id) + '"' +
+          (optionsValue.collectionIds.includes(collection.id) ? ' checked' : '') + (required ? ' disabled' : '') + '><span>' + escapeHtml(collection.name) +
+          (required ? '<small>Required · current dictionary</small>' : '') + '</span></label>';
+      }).join('')
     : '<p class="collection-assignment__empty">Create a dictionary first to organize this entry.</p>';
   const meanings = draft.definitions.map((item, index) => format === 'monograph'
     ? renderMonographMeaning(item, index, draft.definitions.length, optionsValue.writingDirection, optionsValue.expandedRelationGroup)
@@ -206,7 +209,7 @@ export function renderEditor(optionsValue: EditorOptions): string {
           '<div class="editor-section-heading editor-section-heading--meanings"><div><span class="eyebrow">' + (format === 'monograph' ? 'BUILD THE RECORD' : 'THE ESSENTIALS') + '</span><h3>' + (format === 'monograph' ? 'Meanings & usage' : 'Meaning') + '</h3><p class="section-guidance">' + (format === 'monograph' ? 'Keep different senses separate. Each meaning gets its own examples and lexical relationships.' : 'Write one clear definition and a natural example. Add another meaning only when the word has a genuinely different sense.') + '</p></div><button class="button button--quiet editor-add-meaning" type="button" data-action="add-meaning">' + icon('plus', 15) + ' Add meaning</button></div>' +
           '<div class="meaning-editor-list">' + meanings + '</div>' +
         '</section>' +
-        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organize this word</strong><small>Choose which dictionaries should contain this entry.</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
+        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organize this word</strong><small>' + (optionsValue.requiredCollectionId ? 'The current dictionary is required. You may also add this word to other dictionaries.' : 'Choose at least one dictionary for this word.') + '</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
           '<div class="collection-assignment">' + groupChoices + '</div>' +
         '</details>' +
         '<footer class="editor-footer editor-footer--app">' +
