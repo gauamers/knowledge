@@ -58,12 +58,22 @@ export class EntryController implements EntryMutationPort {
 
   openEditor(entry?: Entry): void {
     const state = this.runtime.state;
+    const requiredCollectionId = entry ? undefined
+      : state.view === 'library' ? state.selectedCollectionId : undefined;
+    const activeCollection = requiredCollectionId
+      ? state.collections.find((collection) => collection.id === requiredCollectionId)
+      : undefined;
+    if (!entry && !activeCollection) {
+      this.runtime.notify('Create or open a dictionary before adding a word. Words must belong to a dictionary.', 'error');
+      if (state.view !== 'library') this.runtime.navigate('library');
+      return;
+    }
     const memberships = entry
       ? state.collections.filter((collection) => collection.entryIds.includes(entry.id))
       : [];
     const collectionIds = entry
       ? memberships.map((collection) => collection.id)
-      : state.selectedCollectionId ? [state.selectedCollectionId] : [];
+      : activeCollection ? [activeCollection.id] : [];
     const activeCollection = state.collections.find((collection) => collection.id === state.selectedCollectionId)
       ?? memberships[0];
     const format: DictionaryFormat = activeCollection?.format === 'monograph' ? 'monograph' : 'compendium';
@@ -104,6 +114,7 @@ export class EntryController implements EntryMutationPort {
       draft,
       entryId: entry?.id,
       collectionIds,
+      requiredCollectionId: activeCollection?.id,
       format,
       returnToLibrary: state.view === 'library',
     };
@@ -241,6 +252,16 @@ export class EntryController implements EntryMutationPort {
 
     const existingId = modal.entryId;
     const existing = existingId ? this.runtime.state.entries.find((entry) => entry.id === existingId) : undefined;
+    const availableCollectionIds = new Set(this.runtime.state.collections.map((collection) => collection.id));
+    const selectedCollectionIds = new Set(modal.collectionIds.filter((id) => availableCollectionIds.has(id)));
+    if (!selectedCollectionIds.size) {
+      this.runtime.notify('Add this word to at least one dictionary before saving it.', 'error');
+      return;
+    }
+    if (modal.requiredCollectionId && !selectedCollectionIds.has(modal.requiredCollectionId)) {
+      this.runtime.notify('A new word must remain in the dictionary where it was created.', 'error');
+      return;
+    }
     const result = validateDraft(modal.draft);
     if (!result.valid || !result.value) {
       this.runtime.notify(result.errors.join(' '), 'error');
@@ -250,7 +271,7 @@ export class EntryController implements EntryMutationPort {
     try {
       const entry = toEntry(result.value, existing);
       await this.runtime.store.saveEntry(entry);
-      const selected = new Set(modal.collectionIds);
+      const selected = selectedCollectionIds;
       for (const collection of this.runtime.state.collections) {
         const hadEntry = collection.entryIds.includes(entry.id);
         const shouldHaveEntry = selected.has(collection.id);
