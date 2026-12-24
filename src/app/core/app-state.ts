@@ -8,7 +8,7 @@ import { makeId } from '../../domain/validation';
 import { splitLines } from '../../domain/format';
 
 export type ToastKind = 'success' | 'error' | 'info';
-export type SettingsSection = 'home' | 'storage' | 'reading' | 'writing' | 'integrity';
+export type SettingsSection = 'home' | 'appearance' | 'storage' | 'reading' | 'writing' | 'integrity';
 
 export interface RelationBrowserContext {
   entryId: string;
