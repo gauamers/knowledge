@@ -4,6 +4,7 @@ import { escapeHtml } from '../../domain/format';
 import { paginateRelations, RELATION_PAGE_SIZE, sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
 import { renderEditor } from '../components/editor';
+import { renderCustomSelect } from '../components/custom-select';
 
 const GROUP_LABELS: Record<RelationGroupKey, string> = {
   synonyms: 'Synonyms',
@@ -154,9 +155,10 @@ export function renderModal(modal: AppModal, state: AppState): string {
         formatControl +
         '<details class="collection-optional-fields"><summary>Description & appearance</summary>' +
           '<label class="form-field"><span>DESCRIPTION</span><textarea name="description" dir="auto" rows="2" maxlength="240" placeholder="A short description, optional.">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
-          '<label class="form-field"><span>COLOUR</span><select name="colour">' +
-            ['blue','rose','gold','sage'].map((colour) => '<option value="' + colour + '"' + (modal.draft.colour === colour ? ' selected' : '') + '>' + ({blue:'Blue',rose:'Rose',gold:'Gold',sage:'Sage'} as Record<string,string>)[colour] + '</option>').join('') +
-          '</select></label>' +
+          '<div class="form-field"><span>COLOUR</span>' +
+            renderCustomSelect({ id: 'collection-colour', name: 'colour', label: 'Dictionary accent', value: modal.draft.colour, options: [
+              { value: 'blue', label: 'Blue' }, { value: 'rose', label: 'Rose' }, { value: 'gold', label: 'Gold' }, { value: 'sage', label: 'Sage' },
+            ] }) + '</div>' +
         '</details>' +
         '<div class="collection-form__actions"><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="submit">' + icon('check', 17) + ' ' + (editing ? 'Save changes' : 'Create dictionary') + '</button></div>' +
       '</form></section></div>';
