@@ -25,13 +25,14 @@ export function renderEntry(entry: Entry): string {
     '</section>',
   ).join('');
 
-  const extras: Array<[string, string[]]> = [
+  const allExtras: Array<[string, string[]]> = [
     ['Flexões', entry.inflections],
     ['Colocações', entry.collocations],
     ['Expressões relacionadas', entry.phrases],
     ['Família lexical', entry.wordFamily],
     ['Etiquetas', entry.tags],
-  ].filter((item) => item[1].length > 0);
+  ];
+  const extras = allExtras.filter((item) => item[1].length > 0);
   return '<section class="page-view reader-view">' +
     '<div class="reader-toolbar"><button class="back-link" data-action="nav" data-view="dictionary">' + icon('back', 18) + ' Dicionário</button><div><button class="icon-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="Favoritar">' + icon('heart', 19) + '</button><button class="icon-button" data-action="edit-entry" data-id="' + escapeHtml(entry.id) + '" aria-label="Editar entrada">' + icon('pencil', 18) + '</button><button class="icon-button" data-action="delete-entry" data-id="' + escapeHtml(entry.id) + '" aria-label="Eliminar entrada">' + icon('trash', 18) + '</button></div></div>' +
     '<article class="reader-page">' +
