@@ -33,7 +33,7 @@
   .settings-category__copy small { color: var(--muted); font-size: 11px; line-height: 1.4; }
   .settings-category > .icon:last-child { color: var(--quiet); }
   .settings-back { display: inline-flex; width: fit-content; align-items: center; gap: 9px; padding: 8px 0; border: 0; background: transparent; color: var(--rose-bright); font-size: 13px; }
-  .settings-panel--detail { flex: 1; min-height: 0; overflow: auto; }
+  .settings-panel--detail { flex: 1; min-height: 0; overflow: hidden; }
   .exercises-view .page-intro { margin-bottom: 0; }
   .exercises-view .flashcard { flex: 1; min-height: 0; }
   .exercises-view .practice-note { flex: 0 0 auto; margin: 0; }
