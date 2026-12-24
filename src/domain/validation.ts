@@ -5,7 +5,7 @@ import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from 
 
 const PARTS: PartOfSpeech[] = [
   'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition',
-  'conjunction', 'interjection', 'phrase', 'other',
+  'conjunction', 'interjection', 'phrase', 'other', 'unspecified',
 ];
 
 export function makeId(prefix = 'entry'): string {
