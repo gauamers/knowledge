@@ -1,6 +1,7 @@
 import type { Collection, DictionaryFormat } from '../../domain/types';
 import { makeId } from '../../domain/validation';
 import { graphemeCount } from '../../domain/format';
+import { getDictionaryWordCount } from '../../domain/dictionary-format';
 import type { AppRuntime } from '../core/runtime-contract';
 
 export class CollectionController {
@@ -63,10 +64,8 @@ export class CollectionController {
     const previous = modal.collectionId
       ? this.runtime.state.collections.find((item) => item.id === modal.collectionId)
       : undefined;
-    const populatedEntries = previous
-      ? this.runtime.state.entries.filter((entry) => previous.entryIds.includes(entry.id))
-      : [];
-    const formatLocked = populatedEntries.length > 0;
+    const wordCount = previous ? getDictionaryWordCount(previous, this.runtime.state.entries) : 0;
+    const formatLocked = wordCount > 0;
     const requestedFormat = formData.get('format') === 'monograph' ? 'monograph' : 'compendium';
     if (formatLocked && requestedFormat !== (previous?.format === 'monograph' ? 'monograph' : 'compendium')) {
       this.runtime.notify('This dictionary already contains words. Remove every word before changing its format.', 'error');
