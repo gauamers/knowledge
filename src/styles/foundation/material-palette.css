@@ -1348,3 +1348,11 @@ input[type="radio"]:focus-visible {
   .custom-select__menu { max-height: min(310px, 42vh); }
   .custom-select__trigger { min-height: 45px; }
 }
+
+
+.dictionary-format-note {
+  margin: 8px 1px 0;
+  color: var(--muted);
+  font-size: calc(10px * var(--reading-scale));
+  line-height: 1.6;
+}
