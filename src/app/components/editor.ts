@@ -52,11 +52,11 @@ function renderCompactMeaning(
     '<div class="meaning-editor-heading"><span class="meaning-number">' + String(index + 1).padStart(2, '0') + '</span><strong>Meaning ' + (index + 1) + '</strong>' +
       (total > 1 ? '<button class="icon-button" type="button" data-action="remove-meaning" data-index="' + index + '" aria-label="Remove meaning">' + icon('trash', 16) + '</button>' : '') +
     '</div>' +
-    '<label class="form-field"><span>DEFINITION <b>*</b></span><textarea dir="' + direction + '" name="meaning-text" required rows="2" placeholder="Write a concise, precise definition…">' + escapeHtml(definition.text) + '</textarea></label>' +
-    '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="2" placeholder="A natural example in context.">' + escapeHtml(examples) + '</textarea></label>' +
+    '<label class="form-field"><span>DEFINITION <b>*</b></span><textarea dir="' + direction + '" name="meaning-text" required rows="2" placeholder="Write a concise, precise definition…">' + escapeHtml(definition.text) + '</textarea><small class="field-guidance">Explain the specific sense, not the word’s entire range of meanings.</small></label>' +
+    '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="2" placeholder="A natural example in context.">' + escapeHtml(examples) + '</textarea><small class="field-guidance">Use a complete, natural sentence. Add one example per line.</small></label>' +
     '<div class="form-columns form-columns--relations">' +
-      '<label class="form-field"><span>SYNONYMS <small>TERM | SHORT NUANCE</small></span><textarea dir="' + direction + '" name="meaning-synonyms" rows="2" placeholder="learn | acquire knowledge">' + escapeHtml(compactRelations(definition.synonyms)) + '</textarea></label>' +
-      '<label class="form-field"><span>ANTONYMS <small>TERM | SHORT NUANCE</small></span><textarea dir="' + direction + '" name="meaning-antonyms" rows="2" placeholder="forget | lose what was learned">' + escapeHtml(compactRelations(definition.antonyms)) + '</textarea></label>' +
+      '<label class="form-field"><span>SYNONYMS <small>TERM | SHORT NUANCE</small></span><textarea dir="' + direction + '" name="meaning-synonyms" rows="2" placeholder="learn | acquire knowledge">' + escapeHtml(compactRelations(definition.synonyms)) + '</textarea><small class="field-guidance">Include the sense that makes the word similar. Avoid treating synonyms as perfect substitutes.</small></label>' +
+      '<label class="form-field"><span>ANTONYMS <small>TERM | SHORT NUANCE</small></span><textarea dir="' + direction + '" name="meaning-antonyms" rows="2" placeholder="forget | lose what was learned">' + escapeHtml(compactRelations(definition.antonyms)) + '</textarea><small class="field-guidance">Record genuine opposites of this meaning, not simply unrelated words.</small></label>' +
     '</div>' +
   '</section>';
 }
