@@ -52,6 +52,14 @@ export class SettingsController {
       }
       nextSettings = { ...current, lineSpacing: spacing };
       successMessage = 'Reading line spacing updated.';
+    } else if (target.dataset.settingTheme !== undefined) {
+      const theme = target.value;
+      if (theme !== 'dark' && theme !== 'light') {
+        this.runtime.notify('Choose either the dark or light theme.', 'error');
+        return;
+      }
+      nextSettings = { ...current, theme };
+      successMessage = theme === 'dark' ? 'Dark theme applied.' : 'Light theme applied.';
     } else {
       return;
     }
