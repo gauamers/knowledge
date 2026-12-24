@@ -76,18 +76,18 @@ export function renderEditor(optionsValue: EditorOptions): string {
         '<section class="form-section"><div class="form-section-heading"><span>03</span><div><h3>Organização & estrutura</h3><p>Escolhe os dicionários aos quais esta entrada pertence.</p></div></div>' +
           '<div class="collection-assignment">' + groupChoices + '</div>' +
           '<div class="form-columns form-columns--lexical">' +
-            '<label class="form-field"><span>FLEXÕES / FORMAS <small>UMA POR LINHA</small></span><textarea dir="' + writingDirection + '" name="inflections" rows="3" placeholder="base form&#10;past simple&#10;past participle">' + escapeHtml(draft.inflections.join('\n')) + '</textarea></label>' +
-            '<label class="form-field"><span>COLOCAÇÕES <small>UMA POR LINHA</small></span><textarea dir="' + writingDirection + '" name="collocations" rows="3" placeholder="strong evidence&#10;deeply concerned">' + escapeHtml(draft.collocations.join('\n')) + '</textarea></label>' +
-            '<label class="form-field"><span>EXPRESSÕES RELACIONADAS <small>UMA POR LINHA</small></span><textarea dir="' + writingDirection + '" name="phrases" rows="3" placeholder="phrasal verbs, idioms…">' + escapeHtml(draft.phrases.join('\n')) + '</textarea></label>' +
-            '<label class="form-field"><span>FAMÍLIA LEXICAL <small>UMA POR LINHA</small></span><textarea dir="' + writingDirection + '" name="wordFamily" rows="3" placeholder="derive, derivation, derivative…">' + escapeHtml(draft.wordFamily.join('\n')) + '</textarea></label>' +
+            '<label class="form-field"><span>FLEXÕES / FORMAS <small>UMA POR LINHA</small></span><textarea dir="' + optionsValue.writingDirection + '" name="inflections" rows="3" placeholder="base form&#10;past simple&#10;past participle">' + escapeHtml(draft.inflections.join('\n')) + '</textarea></label>' +
+            '<label class="form-field"><span>COLOCAÇÕES <small>UMA POR LINHA</small></span><textarea dir="' + optionsValue.writingDirection + '" name="collocations" rows="3" placeholder="strong evidence&#10;deeply concerned">' + escapeHtml(draft.collocations.join('\n')) + '</textarea></label>' +
+            '<label class="form-field"><span>EXPRESSÕES RELACIONADAS <small>UMA POR LINHA</small></span><textarea dir="' + optionsValue.writingDirection + '" name="phrases" rows="3" placeholder="phrasal verbs, idioms…">' + escapeHtml(draft.phrases.join('\n')) + '</textarea></label>' +
+            '<label class="form-field"><span>FAMÍLIA LEXICAL <small>UMA POR LINHA</small></span><textarea dir="' + optionsValue.writingDirection + '" name="wordFamily" rows="3" placeholder="derive, derivation, derivative…">' + escapeHtml(draft.wordFamily.join('\n')) + '</textarea></label>' +
           '</div>' +
         '</section>' +
         '<section class="form-section"><div class="form-section-heading"><span>04</span><div><h3>Notas editoriais</h3><p>Nuances, restrições, falsos cognatos e observações próprias.</p></div></div>' +
           '<div class="form-columns">' +
             '<label class="form-field"><span>REGISTO GERAL</span><input dir="' + optionsValue.writingDirection + '" name="register" value="' + escapeHtml(draft.register) + '" placeholder="neutral, formal, colloquial…"></label>' +
-            '<label class="form-field"><span>ETIQUETAS <small>SEPARADAS POR LINHA</small></span><textarea dir="' + writingDirection + '" name="tags" rows="2" placeholder="academic&#10;phrasal verbs">' + escapeHtml(draft.tags.join('\n')) + '</textarea></label>' +
+            '<label class="form-field"><span>ETIQUETAS <small>SEPARADAS POR LINHA</small></span><textarea dir="' + optionsValue.writingDirection + '" name="tags" rows="2" placeholder="academic&#10;phrasal verbs">' + escapeHtml(draft.tags.join('\n')) + '</textarea></label>' +
           '</div>' +
-          '<label class="form-field"><span>NOTAS DE USO</span><textarea dir="' + writingDirection + '" name="notes" rows="4" placeholder="Diferenças subtis, limitações, erros frequentes e lembretes…">' + escapeHtml(draft.notes) + '</textarea></label>' +
+          '<label class="form-field"><span>NOTAS DE USO</span><textarea dir="' + optionsValue.writingDirection + '" name="notes" rows="4" placeholder="Diferenças subtis, limitações, erros frequentes e lembretes…">' + escapeHtml(draft.notes) + '</textarea></label>' +
         '</section>' +
         '<footer class="editor-footer"><span><b>*</b> Campos obrigatórios · Guardado apenas neste dispositivo</span><div><button class="button button--quiet" type="button" data-action="close-modal">Cancelar</button><button class="button button--accent" type="submit">' + icon('check', 17) + ' Guardar entrada</button></div></footer>' +
       '</form>' +

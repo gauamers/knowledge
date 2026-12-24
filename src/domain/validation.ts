@@ -1,4 +1,4 @@
-import type { Definition, Entry, EntryDraft, LanguageCode, PartOfSpeech } from './types';
+import type { Definition, Entry, EntryDraft, PartOfSpeech } from './types';
 import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from './format';
 
 const PARTS: PartOfSpeech[] = [

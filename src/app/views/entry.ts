@@ -2,7 +2,7 @@ import type { Entry } from '../../domain/types';
 import { escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
 import { icon } from '../components/icons';
 
-function renderRelationList(items: Entry['definitions'][number]['synonyms']): string {
+function renderRelationList(items: Entry['definitions'][number]['synonyms'], writingDirection: 'auto' | 'ltr' | 'rtl'): string {
   if (!items.length) return '<span class="muted-inline">Não registado</span>';
   return '<div class="relation-list">' + items.map((item) =>
     '<span class="relation-item"><strong><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(item.term) + '</bdi></strong>' + (item.nuance ? '<small><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(item.nuance) + '</bdi></small>' : '') + '</span>',
@@ -19,8 +19,8 @@ export function renderEntry(entry: Entry, writingDirection: 'auto' | 'ltr' | 'rt
         '<blockquote><p><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(example.text) + '</bdi></p>' + (example.translation ? '<small><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(example.translation) + '</bdi></small>' : '') + (example.context ? '<small class="example-context"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(example.context) + '</bdi></small>' : '') + '</blockquote>',
       ).join('') + '</div></div>' : '') +
       '<div class="relations-grid">' +
-        '<div class="detail-section"><h3>SINÓNIMOS</h3>' + renderRelationList(definition.synonyms) + '</div>' +
-        '<div class="detail-section"><h3>ANTÓNIMOS</h3>' + renderRelationList(definition.antonyms) + '</div>' +
+        '<div class="detail-section"><h3>SINÓNIMOS</h3>' + renderRelationList(definition.synonyms, writingDirection) + '</div>' +
+        '<div class="detail-section"><h3>ANTÓNIMOS</h3>' + renderRelationList(definition.antonyms, writingDirection) + '</div>' +
       '</div>' +
     '</section>',
   ).join('');
