@@ -84,8 +84,9 @@ function renderMeaning(
   const definition = entry.definitions[definitionIndex];
   if (format === 'monograph') {
     return '<section class="meaning-block meaning-block--monograph">' +
-      '<div class="meaning-heading"><span class="meaning-number">' + String(definitionIndex + 1).padStart(2, '0') + '</span><h2><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.text) + '</bdi></h2></div>' +
-      (definition.context ? '<p class="meaning-context"><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.context) + '</bdi></p>' : '') +
+      '<div class="meaning-heading"><span class="meaning-number">' + String(definitionIndex + 1).padStart(2, '0') + '</span><div class="meaning-heading__copy"><span class="eyebrow">DEFINITION · SENSE ' + (definitionIndex + 1) + '</span><h2><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.text) + '</bdi></h2></div></div>' +
+      (definition.register ? '<div class="meaning-register"><span class="eyebrow">REGISTER</span><span class="soft-chip">' + escapeHtml(definition.register) + '</span></div>' : '') +
+      (definition.context ? '<div class="meaning-context"><span class="eyebrow">USAGE CONTEXT</span><p><bdi class="lexical-text" dir="' + direction + '">' + escapeHtml(definition.context) + '</bdi></p></div>' : '') +
       renderExamples(definition.examples, direction) +
       renderRelationDeck(entry, definitionIndex, direction) +
     '</section>';
@@ -143,14 +144,18 @@ export function renderEntry(
       '<div class="reader-entry-kicker"><span>' + headerLabel + '</span><bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi></div>' +
       '<header class="reader-entry-head"><div class="reader-letter"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(firstGrapheme(entry.term)) + '</bdi></div>' +
       '<h1><bdi class="lexical-text" lang="' + escapeHtml(entry.language) + '" dir="' + writingDirection + '">' + escapeHtml(entry.term) + '</bdi></h1>' +
-      '<div class="reader-pronunciation"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.pronunciation || 'Pronunciation not recorded') + '</bdi><i>·</i><em>' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + '</em></div></header>' +
+      '<div class="reader-pronunciation">' +
+        (entry.pronunciation ? '<bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.pronunciation) + '</bdi><i>·</i>' : '') +
+        '<em>' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + '</em>' +
+        (entry.register ? '<i>·</i><em>' + escapeHtml(entry.register) + '</em>' : '') +
+      '</div></header>' +
       '<div class="reader-rule"></div><div class="reader-meanings">' + meanings + '</div>' +
       (extras.length ? '<section class="reader-extras"><span class="eyebrow">ADDITIONAL FORMS</span><div class="extras-grid">' + extras.map((item) =>
         '<div class="extra-block"><h3>' + item[0] + '</h3><div>' + item[1].map((value) =>
           '<span class="soft-chip"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(value) + '</bdi></span>',
         ).join('') + '</div></div>',
       ).join('') + '</div></section>' : '') +
-      (entry.notes && format === 'compendium' ? '<section class="reader-notes"><span class="eyebrow">NOTES</span><p><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.notes) + '</bdi></p></section>' : '') +
+      (entry.notes ? '<section class="reader-notes"><span class="eyebrow">EDITORIAL NOTES</span><p><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.notes) + '</bdi></p></section>' : '') +
       '<footer class="reader-footer"><span>LEXORA · PERSONAL LEXICAL LIBRARY</span><span>UPDATED ' + escapeHtml(new Date(entry.updatedAt).toLocaleDateString('en-CA')) + '</span></footer>' +
     '</article></section>';
 }
