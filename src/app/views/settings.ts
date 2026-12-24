@@ -84,14 +84,14 @@ export function renderSettings(
       sectionButton('integrity', 'scan-search', 'Library diagnostics', 'Check entries and dictionary links', 'green') +
       '</div></section>' +
       '<section class="settings-group"><h2 class="settings-group__heading">Experience</h2><div class="settings-category-list">' +
-      sectionButton('appearance', 'sun-moon', 'Appearance', 'Choose a dark or light interface', 'blue') +
+      sectionButton('appearance', 'settings', 'Appearance', 'Choose a dark or light interface', 'blue') +
       sectionButton('reading', 'type', 'Reading & accessibility', 'Adjust text size, typeface, and line spacing', 'amber') +
       sectionButton('writing', 'languages', 'Writing & languages', 'Text direction and language tags', 'purple') +
       '</div></section></div>';
   } else if (section === 'appearance') {
     const selectedTheme = settings.theme === 'light' ? 'light' : 'dark';
     content = backButton() + '<section class="settings-panel settings-panel--detail settings-appearance-panel">' +
-      detailHeading('sun-moon', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the entire app. Your choice is saved on this device and does not change your dictionary content.') +
+      detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the entire app. Your choice is saved on this device and does not change your dictionary content.') +
       '<fieldset class="theme-picker"><legend>INTERFACE THEME</legend>' +
         '<label class="theme-choice ' + (selectedTheme === 'dark' ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="dark"' + (selectedTheme === 'dark' ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--dark"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>Dark</strong><small>Pure black canvas with quiet graphite surfaces.</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>' +
         '<label class="theme-choice ' + (selectedTheme === 'light' ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="light"' + (selectedTheme === 'light' ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--light"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>Light</strong><small>Soft white surfaces with clear, dark typography.</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>' +
