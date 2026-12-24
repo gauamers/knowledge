@@ -1,7 +1,7 @@
 import { LexoraRepository } from './repository';
-import type { LexoraStore } from './ports/knowledge-store';
+import type { LexoraStore } from './ports/lexora-store';
 
-/** Swap this factory to replace local persistence without rewriting app features. */
+/** Composition root: replace this factory to swap persistence without changing features. */
 export function createLexoraStore(): LexoraStore {
   return new LexoraRepository();
 }

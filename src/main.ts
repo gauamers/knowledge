@@ -2,8 +2,9 @@ import './styles/index.css';
 import { LexoraApp } from './app/app';
 import { createLexoraStore } from './data/factory';
 
-const root = document.getElementById('app');
-if (!root) throw new Error('Lexora root element was not found.');
+const rootElement = document.getElementById('app');
+if (!rootElement) throw new Error('Lexora root element was not found.');
+const root: HTMLElement = rootElement;
 
 function showBootError(error: unknown): void {
   if (root.querySelector('.app-shell')) return;
