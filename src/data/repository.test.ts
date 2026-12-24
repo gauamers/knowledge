@@ -80,7 +80,7 @@ describe('Lexora single-store persistence', () => {
     storage.setItem(LOCAL_LIBRARY_KEY, '{broken');
     vi.stubGlobal('localStorage', storage);
     const store = new LexoraRepository(new LocalStorageAdapter());
-    await expect(store.init()).rejects.toThrow('está ilegível');
+    await expect(store.init()).rejects.toThrow('cannot be read');
     expect(storage.getItem(LOCAL_LIBRARY_KEY)).toBe('{broken');
   });
 });
