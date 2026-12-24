@@ -3,6 +3,8 @@ import type { AppView, Entry } from '../../domain/types';
 import type { LexoraStore } from '../../data/ports/lexora-store';
 import type { FeatureRegistry } from './feature-registry';
 
+export type AppStartupStage = 'storage' | 'library' | 'interface';
+
 export interface AppRuntime {
   readonly root: HTMLElement;
   readonly state: AppState;

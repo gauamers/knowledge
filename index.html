@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="is-booting">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -12,31 +12,109 @@
     <title>Lexora — Personal Lexical Library</title>
     <style>
       *,*::before,*::after{box-sizing:border-box}
-      html,body{width:100%;height:100%;min-height:100%;margin:0;overflow:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,sans-serif}
-      #app{width:100%;height:100%;min-height:100svh;overflow:hidden}
-      .boot-splash{width:100%;height:100svh;min-height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;text-align:center}
-      .boot-splash__content{display:flex;flex-direction:column;align-items:center;gap:17px;transform:translateY(-7vh);padding:24px}
-      .boot-splash__wordmark{font-family:Georgia,serif;font-size:clamp(25px,5vw,32px);font-weight:600;letter-spacing:.24em;padding-left:.24em}
-      .boot-splash__message{color:#a99b97;font-size:12px;letter-spacing:.045em}
-      .boot-spinner{position:relative;width:34px;height:34px;margin-bottom:3px}
+      html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,sans-serif}
+      html.is-booting,body.is-booting{height:100%;overflow:hidden}
+      #app{width:100%;min-height:100svh}
+      .boot-splash{width:100%;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:28px 20px;text-align:center}
+      .boot-splash__content{display:flex;flex-direction:column;align-items:center;gap:25px;transform:translateY(-5vh)}
+      .boot-splash__wordmark{font-family:Georgia,serif;font-size:clamp(29px,5vw,37px);font-weight:600;letter-spacing:.25em;padding-left:.25em}
+      .boot-status-line{display:flex;min-height:36px;align-items:center;justify-content:center;gap:13px}
+      .boot-spinner{position:relative;width:23px;height:23px;flex:0 0 auto;border-radius:50%}
       .boot-spinner::before,.boot-spinner::after{position:absolute;inset:0;border-radius:50%;content:""}
       .boot-spinner::before{border:1px solid rgba(240,233,229,.13)}
-      .boot-spinner::after{border:1px solid transparent;border-top-color:#cf88a5;border-right-color:#cf88a5;animation:lexora-spin .9s linear infinite}
+      .boot-spinner::after{border:1px solid transparent;border-top-color:#e3a3bd;border-right-color:#e3a3bd;animation:lexora-spin .85s linear infinite}
       @keyframes lexora-spin{to{transform:rotate(360deg)}}
-      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:lexora-pulse 1.5s ease-in-out infinite alternate}}
-      @keyframes lexora-pulse{from{opacity:.35}to{opacity:1}}
+      .boot-message{margin:0;color:#c5bcb7;font-size:13px;opacity:1}
+      .boot-clock{margin:-13px 0 0;color:#655c58;font-size:10px;letter-spacing:.08em}
+      .boot-checks{display:grid;width:min(100%,390px);gap:9px;margin:2px 0 0;padding:15px 17px;border:1px solid #2b2726;border-radius:12px;background:rgba(255,255,255,.018);list-style:none;text-align:left}
+      .boot-check{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:3px 9px;color:#8b817d;font-size:10px;line-height:1.35}
+      .boot-check code{color:#c5bcb7;font-family:ui-monospace,monospace;font-size:10px}
+      .boot-check__detail{grid-column:2;color:#655c58;font-size:9px}
+      .boot-check__indicator{grid-row:span 2;color:#655c58;font-size:15px;text-align:center}
+      .boot-failure{width:min(100% - 36px,650px);margin:11vh auto 0;padding:30px;border:1px solid rgba(217,132,125,.32);border-radius:15px;background:#191615;color:#f0e9e5}
+      .boot-failure h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,42px);font-weight:400}
+      .boot-failure p{color:#c5bcb7;font-size:12px;line-height:1.7}
+      .boot-failure button{min-height:43px;margin-top:8px;padding:0 17px;border:1px solid #393230;border-radius:9px;background:#252120;color:#f0e9e5}
+      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:none;opacity:.8}}
     </style>
   </head>
-  <body>
+  <body class="is-booting">
     <div id="app" aria-live="polite">
-      <main class="boot-splash" role="status" aria-label="A carregar a Lexora">
+      <main class="boot-splash" role="status" aria-label="A preparar a Lexora">
         <div class="boot-splash__content">
-          <span class="boot-spinner" aria-hidden="true"></span>
           <strong class="boot-splash__wordmark">LEXORA</strong>
-          <span class="boot-splash__message">A preparar a tua biblioteca lexical…</span>
+          <div class="boot-status-line">
+            <span class="boot-spinner" aria-hidden="true"></span>
+            <p class="boot-message" data-boot-message>A preparar a tua biblioteca lexical…</p>
+          </div>
+          <p class="boot-clock" data-boot-clock>Prazo máximo: 30 segundos</p>
+          <ul class="boot-checks" aria-label="Verificações de inicialização">
+            <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/app/app.ts</code><span class="boot-check__detail">Runtime e ponto de entrada</span>
+            </li>
+            <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/app/features/registry.ts</code><span class="boot-check__detail">Registro de recursos independentes</span>
+            </li>
+            <li class="boot-check" data-boot-check="storage" data-file="src/data/factory.ts" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/data/factory.ts</code><span class="boot-check__detail">Contrato de armazenamento</span>
+            </li>
+            <li class="boot-check" data-boot-check="domain" data-file="src/domain/format.ts" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/domain/format.ts</code><span class="boot-check__detail">Funções essenciais do domínio</span>
+            </li>
+            <li class="boot-check" data-boot-check="styles" data-file="src/styles/index.css" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/styles/index.css</code><span class="boot-check__detail">Carregamento das folhas de estilo</span>
+            </li>
+          </ul>
         </div>
       </main>
     </div>
-    <script type="module" src="%BASE_URL%src/main.ts"></script>
+    <script>
+      (() => {
+        const root = document.getElementById('app');
+        const startedAt = Date.now();
+        const messages = [
+          'Estimativa de conclusão: até 30 segundos',
+          'A verificar os módulos independentes…',
+          'A conferir a organização dos arquivos…',
+          'A testar a comunicação entre componentes…',
+          'A preparar o armazenamento local…',
+          'A finalizar a interface…'
+        ];
+        let messageIndex = 0;
+        const message = root?.querySelector('[data-boot-message]');
+        const clock = root?.querySelector('[data-boot-clock]');
+        const messageTimer = window.setInterval(() => {
+          if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_MANAGED) {
+            window.clearInterval(messageTimer);
+            return;
+          }
+          messageIndex = (messageIndex + 1) % messages.length;
+          if (message) message.textContent = messages[messageIndex];
+        }, 3000);
+        const watchdog = window.setInterval(() => {
+          if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+            window.clearInterval(watchdog);
+            window.clearInterval(messageTimer);
+            return;
+          }
+          const remaining = Math.max(0, 30000 - (Date.now() - startedAt));
+          if (clock) clock.textContent = 'Prazo máximo: ' + Math.ceil(remaining / 1000) + ' segundos';
+          if (remaining > 0) return;
+          window.clearInterval(watchdog);
+          window.clearInterval(messageTimer);
+          window.__LEXORA_BOOT_TIMED_OUT = true;
+          window.__LEXORA_BOOT_ABORT?.();
+          document.documentElement.classList.remove('is-booting');
+          document.body.classList.remove('is-booting');
+          if (!root) return;
+          const failure = document.createElement('main');
+          failure.className = 'boot-failure';
+          failure.setAttribute('role', 'alert');
+          failure.innerHTML = '<span style="color:#d9847d;font-size:10px;letter-spacing:.16em">LEXORA · TEMPO ESGOTADO</span><h1>A inicialização ultrapassou 30 segundos.</h1><p>O núcleo da aplicação não confirmou o arranque dentro do limite definido. A espera foi interrompida para não deixar esta tela presa indefinidamente.</p><p>O último estado apresentado permanece disponível para diagnóstico. Os dados locais não foram apagados.</p><button type="button" onclick="window.location.reload()">Recarregar Lexora</button>';
+          root.replaceChildren(failure);
+        }, 250);
+      })();
+    </script>
+    <script type="module" src="%BASE_URL%src/bootstrap/main.ts"></script>
   </body>
 </html>

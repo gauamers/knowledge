@@ -1,7 +1,9 @@
-@import './tokens.css';
-@import './base.css';
-@import './layout.css';
-@import './components.css';
-@import './reader.css';
-@import './responsive.css';
-@import './identity.css';
+@import './foundation/tokens.css';
+@import './foundation/base.css';
+@import './layout/application-shell.css';
+@import './components/visual-components.css';
+@import './reading/reader.css';
+@import './responsive/breakpoints.css';
+@import './components/identity-and-collections.css';
+@import './boot/boot-screen.css';
+@import './boot/boot-motion.css';

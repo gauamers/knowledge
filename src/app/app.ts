@@ -2,7 +2,7 @@ import type { AppView } from '../domain/types';
 import type { LexoraStore } from '../data/ports/lexora-store';
 import { createFeatureRegistry } from './features/registry';
 import { createInitialState, type AppState, type ToastKind } from './core/app-state';
-import type { AppRuntime } from './core/runtime-contract';
+import type { AppRuntime, AppStartupStage } from './core/runtime-contract';
 import { createActionRegistry } from './actions/register-actions';
 import { EntryController } from './controllers/entry-controller';
 import { CollectionController } from './controllers/collection-controller';
@@ -12,6 +12,10 @@ import { SettingsController } from './controllers/settings-controller';
 import { renderAppFrame } from './shell/app-frame';
 import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
+
+function assertStartupActive(signal?: AbortSignal): void {
+  if (signal?.aborted) throw new Error('A inicialização foi interrompida.');
+}
 
 export class LexoraApp implements AppRuntime {
   readonly root: HTMLElement;
@@ -42,11 +46,20 @@ export class LexoraApp implements AppRuntime {
     this.root.addEventListener('change', (event) => void this.handleChange(event));
   }
 
-  async init(): Promise<void> {
+  async init(onProgress?: (stage: AppStartupStage) => void, signal?: AbortSignal): Promise<void> {
+    onProgress?.('storage');
+    assertStartupActive(signal);
     await this.store.init();
+    assertStartupActive(signal);
+
+    onProgress?.('library');
     await this.refresh();
+    assertStartupActive(signal);
+
     this.state.exerciseId = this.state.entries[0]?.id;
+    onProgress?.('interface');
     this.render();
+
     if (this.store.getStorageMode() === 'memory') {
       this.notify('A Lexora iniciou em modo temporário. O navegador não permitiu armazenamento persistente; exporta uma cópia antes de fechar esta sessão.', 'error');
     } else if (this.store.getStorageMode() === 'localstorage') {

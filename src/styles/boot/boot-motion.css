@@ -1,0 +1,15 @@
+.boot-spinner { position: relative; width: 23px; height: 23px; flex: 0 0 auto; border-radius: 50%; }
+.boot-spinner::before, .boot-spinner::after { position: absolute; inset: 0; border-radius: 50%; content: ""; }
+.boot-spinner::before { border: 1px solid rgba(240,233,229,.13); }
+.boot-spinner::after {
+  border: 1px solid transparent;
+  border-top-color: var(--rose-bright);
+  border-right-color: var(--rose-bright);
+  animation: lexora-spin .85s linear infinite;
+}
+@keyframes lexora-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .boot-spinner::after { animation: lexora-pulse 1.5s ease-in-out infinite alternate; }
+  .boot-message { transition: none; }
+}
+@keyframes lexora-pulse { from { opacity: .35; } to { opacity: 1; } }
