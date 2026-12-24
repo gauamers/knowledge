@@ -130,6 +130,7 @@ export function labelForPartOfSpeech(value: PartOfSpeech): string {
     interjection: 'Interjection',
     phrase: 'Phrase',
     other: 'Other',
+    unspecified: 'Not specified',
   };
   return labels[value];
 }
