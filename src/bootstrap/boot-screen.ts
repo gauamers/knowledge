@@ -22,7 +22,7 @@ export class BootScreen {
     this.setPhase('modules');
   }
 
-  setPhase(phase: AppStartupStage): void {
+  setPhase(phase: BootPhase): void {
     this.phase = phase;
     this.messageIndex = 0;
     this.showCurrentMessage();
