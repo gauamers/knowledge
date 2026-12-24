@@ -47,7 +47,7 @@ describe('Deep Study editor layout', () => {
     expect(html).toContain('Explore relationships');
     expect(html).toContain('Synonyms');
     expect(html).toContain('Phrasal verbs');
-    expect(html).toContain('Organise this word');
+    expect(html).toContain('Organize this word');
     expect(html).not.toContain('editor-overflow-menu');
   });
 
