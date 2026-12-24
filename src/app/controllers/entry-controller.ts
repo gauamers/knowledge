@@ -271,15 +271,22 @@ export class EntryController implements EntryMutationPort {
 
     try {
       const entry = toEntry(result.value, existing);
-      await this.runtime.store.saveEntry(entry);
-      const selected = selectedCollectionIds;
-      for (const collection of this.runtime.state.collections) {
+      const state = this.runtime.state;
+      const nextEntries = existing
+        ? state.entries.map((item) => item.id === entry.id ? entry : item)
+        : [...state.entries, entry];
+      const updatedAt = new Date().toISOString();
+      const nextCollections = state.collections.map((collection) => {
         const hadEntry = collection.entryIds.includes(entry.id);
-        const shouldHaveEntry = selected.has(collection.id);
-        if (hadEntry === shouldHaveEntry) continue;
-        const entryIds = shouldHaveEntry ? [...collection.entryIds, entry.id] : collection.entryIds.filter((id) => id !== entry.id);
-        await this.runtime.store.saveCollection({ ...collection, entryIds, updatedAt: new Date().toISOString() });
-      }
+        const shouldHaveEntry = selectedCollectionIds.has(collection.id);
+        if (hadEntry === shouldHaveEntry) return collection;
+        const entryIds = shouldHaveEntry
+          ? [...collection.entryIds, entry.id]
+          : collection.entryIds.filter((id) => id !== entry.id);
+        return { ...collection, entryIds, updatedAt };
+      });
+      // Commit the word and its dictionary memberships together; never persist an orphaned entry.
+      await this.runtime.store.replaceAll(nextEntries, nextCollections, state.settings);
       await this.runtime.refresh();
       this.runtime.state.modal = null;
       if (modal.returnToLibrary) {
