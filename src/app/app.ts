@@ -141,6 +141,10 @@ export class LexoraApp implements AppRuntime {
 
   private handleClick(event: Event): void {
     const target = event.target as HTMLElement;
+    this.root.querySelectorAll<HTMLDetailsElement>('details.custom-select__details[open], details.language-tag-picker[open]')
+      .forEach((menu) => {
+        if (!menu.contains(target)) menu.open = false;
+      });
     const element = target.closest<HTMLElement>('[data-action]');
     if (!element) return;
     const action = element.dataset.action;
