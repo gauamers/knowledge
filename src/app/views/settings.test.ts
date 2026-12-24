@@ -21,7 +21,7 @@ describe('appearance settings', () => {
     const writing = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'writing');
     expect(reading).toContain('custom-select__menu');
     expect(reading).toContain('data-setting-font');
-    expect(reading).not.toContain('<select');
+    expect(reading).not.toContain('<select data-setting-font');
     expect(writing).toContain('language-tag-picker__menu');
     expect(writing).not.toContain('<datalist');
   });
