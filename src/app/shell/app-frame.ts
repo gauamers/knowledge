@@ -35,7 +35,7 @@ export function renderAppFrame(
 ): string {
   const current = features.get(state.view);
   const libraryHome = state.view === 'library';
-  const controls = libraryHome ? '' :
+  const controls = libraryHome || state.view === 'dictionary' || state.view === 'settings' ? '' :
     '<label class="search-field top-search">' + icon('search', 18) +
     '<input data-focus="global-search" data-global-search="true" type="search" value="' + escapeHtml(state.search) +
     '" placeholder="Search your lexicon…" autocomplete="off" dir="auto" aria-label="Search the dictionary"><kbd>⌘ K</kbd></label>' +
