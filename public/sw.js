@@ -1,4 +1,4 @@
-const CACHE = 'knowledge-shell-v1';
+const CACHE = 'knowledge-shell-v2';
 const SHELL = ['/knowledge/', '/knowledge/manifest.webmanifest', '/knowledge/favicon.svg', '/knowledge/icon.svg'];
 
 self.addEventListener('install', (event) => {

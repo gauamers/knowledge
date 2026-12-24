@@ -1,152 +1,100 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
+import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
 import { sampleCollections, sampleEntries } from './sample-data';
-import { openDatabase, readAll, readOne, removeOne, replaceStores, writeOne } from './database';
+import { IndexedDbAdapter } from './adapters/indexeddb-adapter';
+import { LocalStorageAdapter } from './adapters/local-storage-adapter';
+import type { KnowledgeStore } from './ports/knowledge-store';
+import type { KnowledgeStorageAdapter } from './ports/storage-adapter';
 
-const FALLBACK_KEYS = {
-  entries: 'knowledge.entries.v1',
-  collections: 'knowledge.collections.v1',
-  settings: 'knowledge.settings.v1',
-};
+/**
+ * Coordinates application-level data rules and selects a browser adapter.
+ * No UI code is allowed to depend on this class directly; use KnowledgeStore.
+ */
+export class KnowledgeRepository implements KnowledgeStore {
+  private activeAdapter: KnowledgeStorageAdapter | null = null;
 
-const DEFAULT_SETTINGS: AppSettings = {
-  key: 'app',
-  interfaceLanguage: 'pt-BR',
-  defaultLanguage: 'en-CA',
-  fontScale: 1,
-  seeded: false,
-};
-
-function readFallback<T>(key: string, initial: T): T {
-  try {
-    const stored = localStorage.getItem(key);
-    return stored ? JSON.parse(stored) as T : initial;
-  } catch {
-    return initial;
-  }
-}
-
-function writeFallback(key: string, value: unknown): void {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    throw new Error('O armazenamento local está cheio ou indisponível. Exporte uma cópia de segurança e liberte espaço.');
-  }
-}
-
-export class KnowledgeRepository {
-  private database: IDBDatabase | null = null;
-  private fallback = false;
+  constructor(
+    private readonly primary: KnowledgeStorageAdapter = new IndexedDbAdapter(),
+    private readonly fallback: KnowledgeStorageAdapter = new LocalStorageAdapter(),
+  ) {}
 
   async init(): Promise<void> {
     try {
-      this.database = await openDatabase();
+      await this.primary.init();
+      this.activeAdapter = this.primary;
       await this.seedIfNeeded();
+      return;
     } catch {
-      this.fallback = true;
-      this.seedFallbackIfNeeded();
+      this.activeAdapter = null;
     }
+
+    await this.fallback.init();
+    this.activeAdapter = this.fallback;
+    await this.seedIfNeeded();
+  }
+
+  private adapter(): KnowledgeStorageAdapter {
+    if (!this.activeAdapter) throw new Error('O armazenamento do KNOWLEDGE ainda não foi inicializado.');
+    return this.activeAdapter;
   }
 
   private async seedIfNeeded(): Promise<void> {
-    if (!this.database) return;
-    const settings = await readOne<AppSettings>(this.database, 'settings', 'app');
-    if (settings?.seeded) return;
-    const entries = await readAll<Entry>(this.database, 'entries');
-    if (entries.length === 0) {
-      for (const entry of sampleEntries) await writeOne(this.database, 'entries', entry);
-      for (const collection of sampleCollections) await writeOne(this.database, 'collections', collection);
-    }
-    await writeOne(this.database, 'settings', { ...DEFAULT_SETTINGS, ...settings, seeded: true });
-  }
-
-  private seedFallbackIfNeeded(): void {
-    const settings = readFallback<AppSettings>(FALLBACK_KEYS.settings, DEFAULT_SETTINGS);
+    const settings = await this.adapter().getSettings();
     if (settings.seeded) return;
-    if (readFallback<Entry[]>(FALLBACK_KEYS.entries, []).length === 0) {
-      writeFallback(FALLBACK_KEYS.entries, sampleEntries);
-      writeFallback(FALLBACK_KEYS.collections, sampleCollections);
+
+    const entries = await this.adapter().listEntries();
+    if (entries.length === 0) {
+      for (const entry of sampleEntries) await this.adapter().saveEntry(entry);
+      for (const collection of sampleCollections) await this.adapter().saveCollection(collection);
     }
-    writeFallback(FALLBACK_KEYS.settings, { ...DEFAULT_SETTINGS, ...settings, seeded: true });
+
+    await this.adapter().saveSettings({ ...DEFAULT_APP_SETTINGS, ...settings, seeded: true });
   }
 
-  async listEntries(): Promise<Entry[]> {
-    if (this.database && !this.fallback) return readAll<Entry>(this.database, 'entries');
-    return readFallback<Entry[]>(FALLBACK_KEYS.entries, []);
+  listEntries(): Promise<Entry[]> {
+    return this.adapter().listEntries();
   }
 
-  async getEntry(id: string): Promise<Entry | undefined> {
-    if (this.database && !this.fallback) return readOne<Entry>(this.database, 'entries', id);
-    return (await this.listEntries()).find((entry) => entry.id === id);
+  getEntry(id: string): Promise<Entry | undefined> {
+    return this.adapter().getEntry(id);
   }
 
-  async saveEntry(entry: Entry): Promise<void> {
-    if (this.database && !this.fallback) {
-      await writeOne(this.database, 'entries', entry);
-      return;
-    }
-    const entries = await this.listEntries();
-    const index = entries.findIndex((item) => item.id === entry.id);
-    if (index >= 0) entries[index] = entry;
-    else entries.push(entry);
-    writeFallback(FALLBACK_KEYS.entries, entries);
+  saveEntry(entry: Entry): Promise<void> {
+    return this.adapter().saveEntry(entry);
   }
 
   async deleteEntry(id: string): Promise<void> {
-    if (this.database && !this.fallback) {
-      await removeOne(this.database, 'entries', id);
-    } else {
-      writeFallback(FALLBACK_KEYS.entries, (await this.listEntries()).filter((item) => item.id !== id));
-    }
-    const collections = await this.listCollections();
+    await this.adapter().deleteEntry(id);
+    const collections = await this.adapter().listCollections();
     for (const collection of collections) {
-      collection.entryIds = collection.entryIds.filter((entryId) => entryId !== id);
-      await this.saveCollection(collection);
+      const nextIds = collection.entryIds.filter((entryId) => entryId !== id);
+      if (nextIds.length !== collection.entryIds.length) {
+        await this.adapter().saveCollection({ ...collection, entryIds: nextIds });
+      }
     }
   }
 
-  async listCollections(): Promise<Collection[]> {
-    if (this.database && !this.fallback) return readAll<Collection>(this.database, 'collections');
-    return readFallback<Collection[]>(FALLBACK_KEYS.collections, []);
+  listCollections(): Promise<Collection[]> {
+    return this.adapter().listCollections();
   }
 
-  async saveCollection(collection: Collection): Promise<void> {
-    if (this.database && !this.fallback) {
-      await writeOne(this.database, 'collections', collection);
-      return;
-    }
-    const collections = await this.listCollections();
-    const index = collections.findIndex((item) => item.id === collection.id);
-    if (index >= 0) collections[index] = collection;
-    else collections.push(collection);
-    writeFallback(FALLBACK_KEYS.collections, collections);
+  saveCollection(collection: Collection): Promise<void> {
+    return this.adapter().saveCollection(collection);
   }
 
-  async getSettings(): Promise<AppSettings> {
-    if (this.database && !this.fallback) {
-      return (await readOne<AppSettings>(this.database, 'settings', 'app')) ?? DEFAULT_SETTINGS;
-    }
-    return readFallback<AppSettings>(FALLBACK_KEYS.settings, DEFAULT_SETTINGS);
+  getSettings(): Promise<AppSettings> {
+    return this.adapter().getSettings();
   }
 
-  async saveSettings(settings: AppSettings): Promise<void> {
-    if (this.database && !this.fallback) {
-      await writeOne(this.database, 'settings', settings);
-      return;
-    }
-    writeFallback(FALLBACK_KEYS.settings, settings);
+  saveSettings(settings: AppSettings): Promise<void> {
+    return this.adapter().saveSettings(settings);
   }
 
-  async replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void> {
-    if (this.database && !this.fallback) {
-      await replaceStores(this.database, entries, collections, settings);
-      return;
-    }
-    writeFallback(FALLBACK_KEYS.entries, entries);
-    writeFallback(FALLBACK_KEYS.collections, collections);
-    writeFallback(FALLBACK_KEYS.settings, settings);
+  replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void> {
+    return this.adapter().replaceAll(entries, collections, settings);
   }
 
   getStorageMode(): 'indexeddb' | 'localstorage' {
-    return this.fallback ? 'localstorage' : 'indexeddb';
+    return this.activeAdapter?.mode ?? 'indexeddb';
   }
 }

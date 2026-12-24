@@ -21,7 +21,7 @@ export function renderLibrary(entries: Entry[]): string {
         '<p>Um dicionário construído à tua maneira: significados, exemplos, relações e nuances, organizados numa biblioteca que cresce contigo.</p>' +
         '<button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' Adicionar uma entrada</button>' +
       '</div>' +
-      '<div class="hero-mark" aria-hidden="true"><span>K</span><i>LEXICON · VOL. 01</i></div>' +
+      '<div class="hero-ornament" aria-hidden="true"><span class="ornament-title">The living lexicon</span><span>A PERSONAL ARCHIVE OF WORDS</span><span>FIELD NOTES · VOL. 01</span></div>' +
       '<div class="hero-foot"><span>PERSONAL LEXICON</span><span>EST. 2026</span></div>' +
     '</div>' +
     '<div class="stats-grid">' +

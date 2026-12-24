@@ -1,0 +1,70 @@
+import type { AppSettings, AppView, BackupEnvelope, Definition, Entry, EntryDraft, PartOfSpeech } from '../../domain/types';
+import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
+import { makeId } from '../../domain/validation';
+import { splitLines } from '../../domain/format';
+
+export type ToastKind = 'success' | 'error' | 'info';
+
+export type AppModal =
+  | { type: 'editor'; draft: EntryDraft; entryId?: string }
+  | { type: 'delete'; entryId: string }
+  | { type: 'import'; payload: BackupEnvelope; filename: string }
+  | null;
+
+export interface AppState {
+  view: AppView;
+  entries: Entry[];
+  settings: AppSettings;
+  selectedId?: string;
+  search: string;
+  partOfSpeech: PartOfSpeech | 'all';
+  favouritesOnly: boolean;
+  modal: AppModal;
+  toast?: { message: string; kind: ToastKind };
+  exerciseId?: string;
+  exerciseRevealed: boolean;
+}
+
+export { DEFAULT_APP_SETTINGS as DEFAULT_SETTINGS };
+
+export function createInitialState(): AppState {
+  return {
+    view: 'library',
+    entries: [],
+    settings: { ...DEFAULT_APP_SETTINGS },
+    search: '',
+    partOfSpeech: 'all',
+    favouritesOnly: false,
+    modal: null,
+    exerciseRevealed: false,
+  };
+}
+
+export function createBlankDefinition(): Definition {
+  return { id: makeId('meaning'), text: '', examples: [], synonyms: [], antonyms: [] };
+}
+
+export function createBlankDraft(settings: AppSettings): EntryDraft {
+  return {
+    term: '',
+    pronunciation: '',
+    language: settings.defaultLanguage,
+    partOfSpeech: 'verb',
+    level: '',
+    definitions: [createBlankDefinition()],
+    inflections: [],
+    collocations: [],
+    phrases: [],
+    wordFamily: [],
+    register: '',
+    notes: '',
+    tags: [],
+  };
+}
+
+export function parseExamples(value: string): Definition['examples'] {
+  return splitLines(value).map((line) => {
+    const [text, ...translation] = line.split('|');
+    return { text: text.trim(), translation: translation.join('|').trim() || undefined };
+  }).filter((example) => example.text);
+}

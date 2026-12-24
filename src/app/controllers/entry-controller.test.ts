@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import type { AppRuntime } from '../core/runtime-contract';
+import { EntryController } from './entry-controller';
+
+function createRuntime(): AppRuntime {
+  return {
+    root: { querySelector: () => null } as unknown as HTMLElement,
+    state: {
+      view: 'library',
+      entries: [],
+      settings: { key: 'app', interfaceLanguage: 'pt-BR', defaultLanguage: 'en-CA', fontScale: 1, seeded: true },
+      search: '',
+      partOfSpeech: 'all',
+      favouritesOnly: false,
+      modal: null,
+      exerciseRevealed: false,
+    },
+    store: {
+      init: async () => undefined,
+      listEntries: async () => [],
+      getEntry: async () => undefined,
+      saveEntry: async () => undefined,
+      deleteEntry: async () => undefined,
+      listCollections: async () => [],
+      saveCollection: async () => undefined,
+      getSettings: async () => ({ key: 'app', interfaceLanguage: 'pt-BR', defaultLanguage: 'en-CA', fontScale: 1, seeded: true }),
+      saveSettings: async () => undefined,
+      replaceAll: async () => undefined,
+      getStorageMode: () => 'indexeddb',
+    },
+    features: { has: () => true } as unknown as AppRuntime['features'],
+    render: () => undefined,
+    refresh: async () => undefined,
+    notify: () => undefined,
+    navigate: () => undefined,
+  };
+}
+
+describe('EntryController', () => {
+  it('does nothing when meaning controls are invoked outside an open editor', () => {
+    const controller = new EntryController(createRuntime());
+    expect(() => controller.addMeaning()).not.toThrow();
+    expect(() => controller.removeMeaning(0)).not.toThrow();
+    expect(() => controller.syncDraftFromForm()).not.toThrow();
+  });
+});

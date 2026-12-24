@@ -1,21 +1,31 @@
 # KNOWLEDGE — arquitectura
 
-## Princípio de produto
+KNOWLEDGE é um dicionário pessoal com uma composição editorial. O sistema separa conteúdo lexical, armazenamento, coordenação de interface, páginas e interacções.
 
-KNOWLEDGE é um sistema editorial pessoal para construir um léxico próprio. Não é um motor de tradução nem uma lista de palavras com definições superficiais. Cada entrada pode conter diversas acepções, e cada acepção possui os seus próprios exemplos, sinónimos, antónimos, contexto e registo.
+Consulte MODULE_BOUNDARIES.md para as regras de dependência, pontos de extensão, isolamento de falhas e procedimento para acrescentar ou remover áreas.
 
-## Camadas
+## Princípios
 
-- src/domain: tipos, validação, normalização e pesquisa sem dependência da interface.
-- src/data: IndexedDB, repositório, dados de demonstração e cópias de segurança.
-- src/app: composição da aplicação, eventos e vistas.
-- src/styles: identidade visual, componentes, leitura editorial e responsividade.
-- public: manifesto PWA, ícones e service worker.
+- O domínio lexical não importa código de interface.
+- A interface depende de contratos, não de implementações concretas.
+- Cada página é uma feature registada; páginas opcionais podem ser desligadas.
+- Cada acção de interface é registada por um módulo responsável.
+- O shell não contém lógica de negócio.
+- A persistência não é acoplada aos controllers.
 
-## Persistência
+## Estrutura
 
-IndexedDB é o armazenamento principal. localStorage funciona como alternativa quando IndexedDB não está disponível. Não há conta, API externa ou sincronização remota nesta primeira versão. O utilizador controla a exportação e a recuperação dos dados.
+- src/domain: modelos e regras lexicais puras.
+- src/data/ports: contratos de armazenamento.
+- src/data: adaptadores e cópias de segurança.
+- src/app/core: estado, contratos e registos.
+- src/app/controllers: operações e fluxos de utilizador.
+- src/app/actions: despacho de acções declarativas.
+- src/app/features: páginas e flags opcionais.
+- src/app/shell: composição visual exterior e modais.
+- src/app/views: apresentação das páginas.
+- src/styles: identidade, componentes e responsividade.
 
-## Integridade
+## Composição
 
-A validação ocorre antes de persistir uma entrada e antes de aceitar uma cópia JSON. Os dados importados não são executados como código. O formato exportado contém uma versão explícita de esquema para permitir futuras migrações.
+main.ts instancia a aplicação com createKnowledgeStore(). A aplicação recebe o contrato KnowledgeStore por injecção de dependência, em vez de instanciar a implementação de IndexedDB directamente.
