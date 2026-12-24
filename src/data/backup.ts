@@ -50,7 +50,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   }
   const collections = payload.collections.filter((collection): collection is Collection =>
     Boolean(collection && typeof collection.id === 'string' && typeof collection.name === 'string' && Array.isArray(collection.entryIds)),
-  ).map((collection) => ({
+  ).map((collection): Collection => ({
     ...collection,
     format: collection.format === 'monograph' ? 'monograph' : 'compendium',
   }));

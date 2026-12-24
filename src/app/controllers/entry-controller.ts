@@ -1,7 +1,7 @@
 import type {
   DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation, PartOfSpeech, RelationGroupKey,
 } from '../../domain/types';
-import { parseRelations, splitLines } from '../../domain/format';
+import { parseRelations } from '../../domain/format';
 import { makeId, toEntry, validateDraft } from '../../domain/validation';
 import { createBlankDefinition, createBlankDraft, parseExamples } from '../core/app-state';
 import type { AppRuntime, EntryMutationPort } from '../core/runtime-contract';

@@ -1,9 +1,10 @@
 import type { AppModal, AppState } from '../core/app-state';
+import type { LexicalRelation } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
 import { icon } from '../components/icons';
 import { renderEditor } from '../components/editor';
 
-function renderRelationModal(relation: NonNullable<Extract<AppModal, { type: 'relation' }>['relation']>, sourceLanguage: string): string {
+function renderRelationModal(relation: LexicalRelation, sourceLanguage: string): string {
   const examples = relation.examples?.length
     ? '<section class="relation-detail-section"><span class="eyebrow">EXAMPLES</span>' + relation.examples.map((example) =>
         '<blockquote><p><bdi class="lexical-text" dir="auto">' + escapeHtml(example.text) + '</bdi></p>' +

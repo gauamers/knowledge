@@ -1,6 +1,6 @@
 import type {
   AppSettings, AppView, BackupEnvelope, Collection, Definition, DictionaryFormat,
-  Entry, EntryDraft, PartOfSpeech, RelationGroupKey,
+  Entry, EntryDraft, LexicalRelation, PartOfSpeech, RelationGroupKey,
 } from '../../domain/types';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
 import type { LibraryIntegrityReport } from '../../domain/library-integrity';
