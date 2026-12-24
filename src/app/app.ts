@@ -14,7 +14,7 @@ import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
 
 function assertStartupActive(signal?: AbortSignal): void {
-  if (signal?.aborted) throw new Error('A inicialização foi interrompida.');
+  if (signal?.aborted) throw new Error('Startup was interrupted.');
 }
 
 export class LexoraApp implements AppRuntime {
@@ -113,7 +113,9 @@ export class LexoraApp implements AppRuntime {
     );
 
     const settings = this.state.settings;
+    document.documentElement.lang = 'en-CA';
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
+    document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
     document.documentElement.dataset.contentFont = settings.contentFont ?? 'system';
     document.documentElement.dataset.lineSpacing = settings.lineSpacing ?? 'normal';
     if (focusKey) {
@@ -137,7 +139,7 @@ export class LexoraApp implements AppRuntime {
     const action = element.dataset.action;
     if (!action) return;
     void this.actions.dispatch(action, element, event).catch((error: unknown) => {
-      this.notify(error instanceof Error ? error.message : 'Não foi possível executar esta acção.', 'error');
+      this.notify(error instanceof Error ? error.message : 'Could not complete this action.', 'error');
     });
   }
 

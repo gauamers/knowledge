@@ -2,15 +2,15 @@
   "name": "Lexora — Personal Lexical Library",
   "short_name": "Lexora",
   "description": "A personal library for vocabulary, language and lexical knowledge.",
-  "lang": "pt-BR",
-  "start_url": "/knowledge/",
-  "scope": "/knowledge/",
+  "lang": "en-CA",
+  "start_url": "/lexora/",
+  "scope": "/lexora/",
   "display": "standalone",
   "background_color": "#11100f",
   "theme_color": "#11100f",
   "icons": [
     {
-      "src": "/knowledge/icon.svg",
+      "src": "/lexora/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

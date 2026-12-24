@@ -4,26 +4,26 @@
   flex-direction: column; padding: 26px 19px 22px; border-right: 1px solid var(--line-soft);
   background: #151312;
 }
-.sidebar-label { margin: 0 0 15px 12px; color: var(--quiet); font-size: 9px; font-weight: 750; letter-spacing: .19em; }
+.sidebar-label { margin: 0 0 15px 12px; color: var(--quiet); font-size: calc(9px * var(--reading-scale)); font-weight: 750; letter-spacing: .19em; }
 .sidebar nav { display: grid; gap: 5px; }
 .nav-item { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 47px; padding: 0 13px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: #a9a09b; text-align: left; transition: background .18s ease, color .18s ease, border-color .18s ease; }
-.nav-item span { font-size: 13px; font-weight: 550; }
+.nav-item span { font-size: calc(13px * var(--reading-scale)); font-weight: 550; }
 .nav-item:hover { color: var(--ink); background: rgba(255,255,255,.035); }
 .nav-item.is-active { border-color: rgba(207,136,165,.16); background: var(--rose-wash); color: var(--rose-bright); }
 .sidebar-bottom { display: flex; align-items: center; gap: 11px; margin-top: auto; padding: 15px 10px 2px; border-top: 1px solid var(--line-soft); }
 .privacy-pip, .status-dot { width: 7px; height: 7px; flex: 0 0 auto; border-radius: 50%; background: #9eae96; box-shadow: 0 0 0 4px rgba(158,174,150,.1); }
 .sidebar-bottom strong, .sidebar-bottom small { display: block; }
-.sidebar-bottom strong { font-size: 11px; font-weight: 650; }
-.sidebar-bottom small { margin-top: 2px; color: var(--muted); font-size: 10px; }
+.sidebar-bottom strong { font-size: calc(11px * var(--reading-scale)); font-weight: 650; }
+.sidebar-bottom small { margin-top: 2px; color: var(--muted); font-size: calc(10px * var(--reading-scale)); }
 .main-shell { min-height: 100vh; margin-left: var(--sidebar-width); }
 .topbar { position: sticky; z-index: 15; top: 0; display: flex; height: var(--topbar-height); align-items: center; gap: 28px; padding: 0 clamp(28px, 5vw, 74px); border-bottom: 1px solid var(--line-soft); background: rgba(17,16,15,.92); backdrop-filter: blur(16px); }
-.breadcrumb { display: flex; min-width: 190px; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; letter-spacing: .12em; }
+.breadcrumb { display: flex; min-width: 190px; align-items: center; gap: 10px; color: var(--muted); font-size: calc(10px * var(--reading-scale)); letter-spacing: .12em; }
 .breadcrumb strong { color: var(--ink-soft); font-weight: 650; letter-spacing: .02em; }
 .search-field { display: flex; min-width: 0; align-items: center; gap: 11px; border: 1px solid var(--line); border-radius: 10px; background: #191716; color: var(--muted); }
 .top-search { width: min(390px, 40vw); margin-left: auto; padding: 0 13px; }
-.search-field input { width: 100%; min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 12px; }
+.search-field input { width: 100%; min-width: 0; height: 42px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: calc(12px * var(--reading-scale)); }
 .search-field input::placeholder { color: #776e69; }
-.search-field kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--quiet); font-family: var(--sans); font-size: 9px; white-space: nowrap; }
-.top-add { display: flex; height: 40px; align-items: center; gap: 8px; padding: 0 13px; border: 1px solid rgba(207,136,165,.35); border-radius: 9px; background: var(--rose-wash); color: var(--rose-bright); font-size: 11px; font-weight: 650; white-space: nowrap; }
+.search-field kbd { padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--quiet); font-family: var(--sans); font-size: calc(9px * var(--reading-scale)); white-space: nowrap; }
+.top-add { display: flex; height: 40px; align-items: center; gap: 8px; padding: 0 13px; border: 1px solid rgba(207,136,165,.35); border-radius: 9px; background: var(--rose-wash); color: var(--rose-bright); font-size: calc(11px * var(--reading-scale)); font-weight: 650; white-space: nowrap; }
 .page-view { width: min(100%, 1440px); margin: 0 auto; padding: 48px clamp(28px, 5vw, 74px) 90px; }
 .mobile-nav { display: none; }

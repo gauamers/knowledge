@@ -4,8 +4,8 @@ import { renderDictionary } from '../../views/dictionary';
 
 export const dictionaryFeature: PageFeature = {
   id: 'dictionary',
-  title: 'Dicionário',
-  navigation: { label: 'Palavras', icon: 'search' },
+  title: 'Dictionary',
+  navigation: { label: 'Words', icon: 'search' },
   render: ({ state }) => {
     const collection = state.collections.find((item) => item.id === state.selectedCollectionId);
     const scopedEntries = collection

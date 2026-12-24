@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 html { min-width: 320px; min-height: 100%; background: var(--canvas); scroll-behavior: smooth; }
-body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 15px; line-height: 1.55; }
+body { margin: 0; color: var(--ink); background: var(--canvas); font-size: calc(15px * var(--reading-scale)); line-height: 1.55; }
 button, input, select, textarea { font: inherit; }
 button { color: inherit; cursor: pointer; }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
@@ -12,11 +12,11 @@ h1, h2, h3, p { margin-top: 0; }
 h1, h2, h3 { line-height: 1.12; }
 h1, h2 { letter-spacing: -.035em; }
 .icon { display: inline-block; flex: 0 0 auto; vertical-align: middle; }
-.eyebrow { display: block; color: var(--blue); font-size: 10px; font-weight: 750; letter-spacing: .17em; line-height: 1.5; }
+.eyebrow { display: block; color: var(--blue); font-size: calc(10px * var(--reading-scale)); font-weight: 750; letter-spacing: .17em; line-height: 1.5; }
 .accent-dot { color: var(--blue); }
-.subtle-count, .muted-inline { color: var(--muted); font-size: 12px; }
+.subtle-count, .muted-inline { color: var(--muted); font-size: calc(12px * var(--reading-scale)); }
 .empty-state { padding: 22px; color: var(--muted); text-align: center; }
 .fatal-error { max-width: 620px; margin: 12vh auto; padding: 32px; }
-.fatal-error h1 { font-family: var(--serif); font-size: 42px; font-weight: 400; }
+.fatal-error h1 { font-family: var(--serif); font-size: calc(42px * var(--reading-scale)); font-weight: 400; }
 .fatal-error p { color: var(--ink-soft); }
 .fatal-error button { border: 1px solid var(--line); padding: 12px 18px; border-radius: 9px; background: var(--surface); }

@@ -25,9 +25,7 @@ function duplicateValues(values: string[]): string[] {
   return [...duplicates];
 }
 
-/**
- * Read-only consistency audit. It never edits, deletes or repairs user content.
- */
+/** Read-only consistency audit. It never edits, deletes, or repairs user content. */
 export function auditLibrary(entries: Entry[], collections: Collection[]): LibraryIntegrityReport {
   const issues: LibraryIntegrityIssue[] = [];
   const entryIds = new Set(entries.map((entry) => entry.id));
@@ -37,8 +35,8 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
     issues.push({
       severity: 'error',
       code: 'duplicate-entry-id',
-      title: 'Identificador de entrada repetido',
-      detail: 'Existe mais de uma entrada com o identificador ' + id + '.',
+      title: 'Duplicate entry identifier',
+      detail: 'More than one entry uses the identifier ' + id + '.',
     });
   }
 
@@ -46,8 +44,8 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
     issues.push({
       severity: 'error',
       code: 'duplicate-collection-id',
-      title: 'Identificador de dicionário repetido',
-      detail: 'Existe mais de um dicionário com o identificador ' + id + '.',
+      title: 'Duplicate dictionary identifier',
+      detail: 'More than one dictionary uses the identifier ' + id + '.',
     });
   }
 
@@ -56,16 +54,16 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
       issues.push({
         severity: 'error',
         code: 'empty-term',
-        title: 'Entrada sem palavra ou expressão',
-        detail: 'Uma entrada não possui um termo preenchido.',
+        title: 'Entry has no headword or expression',
+        detail: 'An entry does not have a headword.',
       });
     }
     if (!entry.definitions.length || !entry.definitions.some((definition) => definition.text.trim())) {
       issues.push({
         severity: 'warning',
         code: 'missing-definition',
-        title: 'Entrada sem definição preenchida',
-        detail: 'A entrada “' + (entry.term.trim() || 'sem título') + '” precisa de pelo menos uma definição.',
+        title: 'Entry has no completed definition',
+        detail: 'The entry "' + (entry.term.trim() || 'Untitled') + '" needs at least one definition.',
       });
     }
   }
@@ -75,8 +73,8 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
       issues.push({
         severity: 'warning',
         code: 'empty-collection-name',
-        title: 'Dicionário sem nome',
-        detail: 'Um dicionário está sem título.',
+        title: 'Dictionary has no name',
+        detail: 'A dictionary has no title.',
       });
     }
     const missing = collection.entryIds.filter((id) => !entryIds.has(id));
@@ -84,8 +82,8 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
       issues.push({
         severity: 'error',
         code: 'missing-entry-reference',
-        title: 'Referência de entrada inexistente',
-        detail: 'O dicionário “' + (collection.name || 'sem título') + '” referencia uma entrada que não existe (' + id + ').',
+        title: 'Entry reference does not exist',
+        detail: 'The dictionary "' + (collection.name || 'Untitled') + '" refers to an entry that does not exist (' + id + ').',
       });
     }
   }
@@ -96,8 +94,8 @@ export function auditLibrary(entries: Entry[], collections: Collection[]): Libra
     issues.push({
       severity: 'warning',
       code: 'duplicate-term',
-      title: 'Termo repetido no mesmo idioma',
-      detail: '“' + term + '” aparece mais de uma vez em ' + language + '. Pode ser intencional, por exemplo em casos de homónimos.',
+      title: 'Repeated term in the same language',
+      detail: '"' + term + '" appears more than once in ' + language + '. This may be intentional, for example, with homonyms.',
     });
   }
 

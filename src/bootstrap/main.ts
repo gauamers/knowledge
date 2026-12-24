@@ -7,8 +7,8 @@ import { runBootSequence } from './boot-sequence';
 const rootElement = document.getElementById('app');
 const bootLayer = document.getElementById('boot-layer');
 
-if (!rootElement) throw new Error('O elemento principal da Lexora não foi encontrado.');
-if (!bootLayer) throw new Error('A camada de inicialização da Lexora não foi encontrada.');
+if (!rootElement) throw new Error('The main Lexora element could not be found.');
+if (!bootLayer) throw new Error('The Lexora startup layer could not be found.');
 
 const root: HTMLElement = rootElement;
 

@@ -32,11 +32,11 @@ export class CollectionController {
     const description = String(formData.get('description') ?? '').trim();
     const colour = String(formData.get('colour') ?? 'rose');
     if (!name) {
-      this.runtime.notify('Dá um nome ao dicionário antes de o guardar.', 'error');
+      this.runtime.notify('Enter a name for this dictionary before saving it.', 'error');
       return;
     }
     if (graphemeCount(name) > 80 || graphemeCount(description) > 240) {
-      this.runtime.notify('O nome ou a descrição ultrapassa o limite permitido.', 'error');
+      this.runtime.notify('The name or description exceeds the allowed length.', 'error');
       return;
     }
 
@@ -57,9 +57,9 @@ export class CollectionController {
       await this.runtime.refresh();
       this.runtime.state.modal = null;
       this.runtime.navigate('library');
-      this.runtime.notify(previous ? 'Dicionário actualizado.' : 'Dicionário criado.');
+      this.runtime.notify(previous ? 'Dictionary updated.' : 'Dictionary created.');
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível guardar o dicionário.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not save the dictionary.', 'error');
     }
   }
 }

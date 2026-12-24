@@ -28,7 +28,7 @@ describe('validateDraft', () => {
   it('rejects a missing headword', () => {
     const result = validateDraft({ ...baseDraft, term: '   ' });
     expect(result.valid).toBe(false);
-    expect(result.errors.join(' ')).toContain('obrigatória');
+    expect(result.errors.join(' ')).toContain('required');
   });
 
   it('rejects an empty definition list', () => {

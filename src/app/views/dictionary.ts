@@ -33,29 +33,33 @@ export function renderDictionary(options: DictionaryOptions): string {
       '<article class="dictionary-row">' +
         '<button class="dictionary-main" data-action="open-entry" data-id="' + escapeHtml(entry.id) + '">' +
           '<strong><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.term) + '</bdi></strong>' +
-          '<span class="entry-meta"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation || 'pronúncia não definida') + '</bdi> <b>·</b> ' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi></span>' +
+          '<span class="entry-meta"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation || 'pronunciation not recorded') + '</bdi> <b>·</b> ' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi></span>' +
           '<span class="entry-preview"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.definitions[0]?.text ?? '') + '</bdi></span>' +
         '</button>' +
-        '<button class="icon-button favourite-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="' + (entry.favourite ? 'Remover dos favoritos' : 'Adicionar aos favoritos') + '">' + icon('heart', 18) + '</button>' +
+        '<button class="icon-button favourite-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="' + (entry.favourite ? 'Remove from favourites' : 'Add to favourites') + '">' + icon('heart', 18) + '</button>' +
       '</article>',
     ).join('') + '</div>',
   ).join('');
   return '<section class="page-view dictionary-view">' +
-    '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Os teus dicionários</button><span class="eyebrow">ÍNDICE LEXICAL</span><h1>' + escapeHtml(options.collectionName || 'Todos os termos') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entradas pertencentes a este dicionário.' : 'Uma visão pesquisável de tudo o que guardaste.') + '</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' Nova entrada</button></div>' +
+    '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Your dictionaries</button><span class="eyebrow">DICTIONARY INDEX</span><h1>' + escapeHtml(options.collectionName || 'All terms') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entries in this dictionary.' : 'A searchable view of everything you have saved.') + '</p></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 18) + ' New entry</button></div>' +
     '<div class="dictionary-toolbar">' +
-      '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Pesquisar palavras, definições, exemplos…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
-      '<label class="select-field"><span>CLASSE</span><select data-filter-pos="true">' +
-        select('all', 'Todas as classes', options.partOfSpeech) +
-        select('noun', 'Substantivos', options.partOfSpeech) +
-        select('verb', 'Verbos', options.partOfSpeech) +
-        select('adjective', 'Adjectivos', options.partOfSpeech) +
-        select('adverb', 'Advérbios', options.partOfSpeech) +
-        select('phrase', 'Expressões', options.partOfSpeech) +
-        select('other', 'Outras', options.partOfSpeech) +
+      '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, definitions, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
+      '<label class="select-field"><span>PART OF SPEECH</span><select data-filter-pos="true">' +
+        select('all', 'All parts of speech', options.partOfSpeech) +
+        select('noun', 'Nouns', options.partOfSpeech) +
+        select('verb', 'Verbs', options.partOfSpeech) +
+        select('adjective', 'Adjectives', options.partOfSpeech) +
+        select('adverb', 'Adverbs', options.partOfSpeech) +
+        select('pronoun', 'Pronouns', options.partOfSpeech) +
+        select('preposition', 'Prepositions', options.partOfSpeech) +
+        select('conjunction', 'Conjunctions', options.partOfSpeech) +
+        select('interjection', 'Interjections', options.partOfSpeech) +
+        select('phrase', 'Phrases', options.partOfSpeech) +
+        select('other', 'Other', options.partOfSpeech) +
       '</select></label>' +
-      '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favoritas</button>' +
+      '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favourites</button>' +
     '</div>' +
-    '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entrada' : 'entradas') + '</span><span>AGRUPADO POR CARACTERE INICIAL</span></div>' +
-    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' : '<div class="empty-panel"><span class="empty-symbol">∅</span><h2>Nenhuma entrada encontrada</h2><p>Este dicionário ainda não tem palavras ou a pesquisa não encontrou correspondências.</p><button class="button button--quiet" data-action="clear-search">Limpar pesquisa</button></div>') +
+    '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + '</span><span>GROUPED BY FIRST CHARACTER</span></div>' +
+    (entries.length ? '<div class="dictionary-index">' + rows + '</div>' : '<div class="empty-panel"><span class="empty-symbol">∅</span><h2>No entries found</h2><p>This dictionary has no entries yet, or your search returned no matches.</p><button class="button button--quiet" data-action="clear-search">Clear search</button></div>') +
   '</section>';
 }

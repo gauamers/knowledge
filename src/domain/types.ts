@@ -70,7 +70,7 @@ export interface Collection {
 
 export interface AppSettings {
   key: 'app';
-  interfaceLanguage: 'pt-BR';
+  interfaceLanguage: 'en-CA';
   defaultLanguage: LanguageCode;
   fontScale: number;
   writingDirection?: WritingDirection;

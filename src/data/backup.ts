@@ -28,30 +28,30 @@ export function downloadBackup(payload: BackupEnvelope): void {
 }
 
 export async function parseBackup(file: File): Promise<BackupEnvelope> {
-  if (file.size > MAX_BACKUP_BYTES) throw new Error('O ficheiro ultrapassa o limite de 10 MB.');
-  if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Seleccione um ficheiro JSON de cópia de segurança.');
+  if (file.size > MAX_BACKUP_BYTES) throw new Error('The file exceeds the 10 MB limit.');
+  if (!file.name.toLowerCase().endsWith('.json')) throw new Error('Choose a JSON backup file.');
   const raw: unknown = JSON.parse(await file.text());
-  if (!raw || typeof raw !== 'object') throw new Error('O conteúdo do ficheiro não é válido.');
+  if (!raw || typeof raw !== 'object') throw new Error('The file contents are invalid.');
   const payload = raw as Partial<BackupEnvelope>;
   // Accept the old format so backups created before the rebrand remain restorable.
   if ((payload.format !== 'lexora-backup' && payload.format !== 'knowledge-backup') || payload.schemaVersion !== 1) {
-    throw new Error('Este ficheiro não é uma cópia de segurança compatível da Lexora.');
+    throw new Error('This file is not a compatible Lexora backup.');
   }
   if (!Array.isArray(payload.entries) || !Array.isArray(payload.collections) || !payload.settings) {
-    throw new Error('A cópia de segurança está incompleta.');
+    throw new Error('The backup is incomplete.');
   }
-  if (!payload.entries.every(validateEntry)) throw new Error('Uma ou mais entradas têm uma estrutura inválida.');
+  if (!payload.entries.every(validateEntry)) throw new Error('One or more entries have an invalid structure.');
   const ids = new Set<string>();
   for (const entry of payload.entries) {
-    if (ids.has(entry.id)) throw new Error('A cópia contém identificadores de entrada duplicados.');
+    if (ids.has(entry.id)) throw new Error('The backup contains duplicate entry identifiers.');
     ids.add(entry.id);
   }
   const collections = payload.collections.filter((collection): collection is Collection =>
     Boolean(collection && typeof collection.id === 'string' && typeof collection.name === 'string' && Array.isArray(collection.entryIds)),
   );
-  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings) };
+  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings), interfaceLanguage: 'en-CA' };
   if (settings.key !== 'app' || !Number.isFinite(settings.fontScale)) {
-    throw new Error('As preferências guardadas não são válidas.');
+    throw new Error('The saved preferences are invalid.');
   }
   return {
     format: 'lexora-backup',

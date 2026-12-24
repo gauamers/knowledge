@@ -19,7 +19,7 @@ export class BackupController {
       this.runtime.state.modal = { type: 'import', payload, filename: file.name };
       this.runtime.render();
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível importar a cópia.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not import the backup.', 'error');
     } finally {
       target.value = '';
     }
@@ -34,9 +34,9 @@ export class BackupController {
       this.runtime.state.modal = null;
       this.runtime.state.view = 'library';
       this.runtime.state.exerciseId = this.runtime.state.entries[0]?.id;
-      this.runtime.notify('Cópia importada e validada com sucesso.');
+      this.runtime.notify('Backup imported and validated successfully.');
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível substituir a biblioteca.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not replace the library.', 'error');
     }
   }
 
@@ -50,9 +50,9 @@ export class BackupController {
       downloadBackup(createBackup(entries, collections, settings));
       await this.runtime.store.saveSettings({ ...settings, lastBackupAt: new Date().toISOString() });
       await this.runtime.refresh();
-      this.runtime.notify('Cópia de segurança preparada para guardar.');
+      this.runtime.notify('Backup is ready to save.');
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível exportar a cópia.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not export the backup.', 'error');
     }
   }
 }

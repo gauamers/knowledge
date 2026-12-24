@@ -129,9 +129,9 @@ export class EntryController implements EntryMutationPort {
       this.runtime.state.modal = null;
       this.runtime.state.selectedId = entry.id;
       this.runtime.navigate('entry');
-      this.runtime.notify(existing ? 'Entrada actualizada.' : 'Entrada adicionada à biblioteca.');
+      this.runtime.notify(existing ? 'Entry updated.' : 'Entry added to your library.');
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível guardar a entrada.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not save the entry.', 'error');
     }
   }
 
@@ -143,7 +143,7 @@ export class EntryController implements EntryMutationPort {
       await this.runtime.refresh();
       this.runtime.render();
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível actualizar o favorito.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not update the favourite.', 'error');
     }
   }
 
@@ -154,9 +154,9 @@ export class EntryController implements EntryMutationPort {
       this.runtime.state.modal = null;
       this.runtime.state.selectedId = undefined;
       this.runtime.navigate('dictionary');
-      this.runtime.notify('Entrada eliminada da biblioteca.');
+      this.runtime.notify('Entry deleted from your library.');
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível eliminar a entrada.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not delete the entry.', 'error');
     }
   }
 }

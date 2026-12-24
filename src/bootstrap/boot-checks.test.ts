@@ -39,7 +39,7 @@ describe('Boot diagnostics', () => {
     ];
 
     await expect(runBootChecks(checks, report, controller.signal))
-      .rejects.toThrow('A inicialização foi interrompida.');
+      .rejects.toThrow('Startup was interrupted.');
     expect(report).toHaveBeenCalledTimes(1);
   });
 });

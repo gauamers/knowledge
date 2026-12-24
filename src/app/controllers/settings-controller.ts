@@ -14,44 +14,44 @@ export class SettingsController {
     if (target.dataset.settingFont !== undefined) {
       const scale = Number(target.value);
       if (!Number.isFinite(scale) || scale < 0.8 || scale > 1.5) {
-        this.runtime.notify('A escala de leitura seleccionada não é válida.', 'error');
+        this.runtime.notify('The selected text scale is not valid.', 'error');
         return;
       }
       nextSettings = { ...current, fontScale: scale };
-      successMessage = 'Tamanho do texto actualizado.';
+      successMessage = 'Text size updated.';
     } else if (target.dataset.settingLanguage !== undefined) {
       const language = canonicalLanguageTag(target.value);
       if (!language) {
-        this.runtime.notify('Indica um código BCP 47 válido, como ru, ar, hi ou zh-Hans.', 'error');
+        this.runtime.notify('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.', 'error');
         target.focus();
         return;
       }
       nextSettings = { ...current, defaultLanguage: language as LanguageCode };
-      successMessage = 'Idioma padrão actualizado para novas entradas.';
+      successMessage = 'Default language for new entries updated.';
     } else if (target.dataset.settingDirection !== undefined) {
       const direction = target.value as WritingDirection;
       if (!['auto', 'ltr', 'rtl'].includes(direction)) {
-        this.runtime.notify('A direcção de escrita seleccionada não é válida.', 'error');
+        this.runtime.notify('The selected writing direction is not valid.', 'error');
         return;
       }
       nextSettings = { ...current, writingDirection: direction };
-      successMessage = 'Preferência de direcção de escrita actualizada.';
+      successMessage = 'Writing direction preference updated.';
     } else if (target.dataset.settingContentFont !== undefined) {
       const font = target.value as ContentFont;
       if (!['system', 'serif', 'mono'].includes(font)) {
-        this.runtime.notify('A família tipográfica seleccionada não é válida.', 'error');
+        this.runtime.notify('The selected typeface is not valid.', 'error');
         return;
       }
       nextSettings = { ...current, contentFont: font };
-      successMessage = 'Fonte de leitura actualizada.';
+      successMessage = 'Reading typeface updated.';
     } else if (target.dataset.settingLineSpacing !== undefined) {
       const spacing = target.value as LineSpacing;
       if (!['compact', 'normal', 'relaxed'].includes(spacing)) {
-        this.runtime.notify('O espaçamento seleccionado não é válido.', 'error');
+        this.runtime.notify('The selected line spacing is not valid.', 'error');
         return;
       }
       nextSettings = { ...current, lineSpacing: spacing };
-      successMessage = 'Espaçamento da leitura actualizado.';
+      successMessage = 'Reading line spacing updated.';
     } else {
       return;
     }
@@ -62,7 +62,7 @@ export class SettingsController {
       this.runtime.render();
       this.runtime.notify(successMessage);
     } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Não foi possível guardar esta preferência.', 'error');
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not save this preference.', 'error');
     }
   }
 }

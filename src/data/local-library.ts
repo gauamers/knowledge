@@ -27,7 +27,7 @@ export function readLocalLibrary(): LocalLibraryState {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('O arquivo local da Lexora está ilegível. A base foi preservada para diagnóstico.');
+    throw new Error('The local Lexora file cannot be read. The data has been preserved for diagnostics.');
   }
 
   if (
@@ -37,13 +37,13 @@ export function readLocalLibrary(): LocalLibraryState {
     !('collections' in parsed) || !Array.isArray(parsed.collections) ||
     !('settings' in parsed) || typeof parsed.settings !== 'object' || parsed.settings === null
   ) {
-    throw new Error('A estrutura da biblioteca local não corresponde ao formato actual da Lexora.');
+    throw new Error('The local library structure does not match the current Lexora format.');
   }
 
   const state = parsed as LocalLibraryState;
   return {
     ...state,
-    settings: { ...DEFAULT_APP_SETTINGS, ...state.settings },
+    settings: { ...DEFAULT_APP_SETTINGS, ...state.settings, interfaceLanguage: 'en-CA' },
   };
 }
 
@@ -51,6 +51,6 @@ export function writeLocalLibrary(state: LocalLibraryState): void {
   try {
     localStorage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify(state));
   } catch {
-    throw new Error('O navegador recusou gravar a biblioteca local. Verifica o espaço disponível e as permissões do site.');
+    throw new Error('Your browser could not save the local library. Check available storage and site permissions.');
   }
 }

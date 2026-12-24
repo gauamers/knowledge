@@ -26,13 +26,13 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
   const errors: string[] = [];
   const rawTerm = typeof input.term === 'string' ? input.term.trim() : '';
   const term = cleanText(rawTerm, 120);
-  if (!term) errors.push('A palavra ou expressão é obrigatória.');
-  if (graphemeCount(rawTerm) > 120) errors.push('O termo ultrapassa o limite de 120 caracteres visíveis.');
-  if (!PARTS.includes(input.partOfSpeech)) errors.push('Seleccione uma classe gramatical válida.');
+  if (!term) errors.push('A headword or expression is required.');
+  if (graphemeCount(rawTerm) > 120) errors.push('The term exceeds the 120-character limit.');
+  if (!PARTS.includes(input.partOfSpeech)) errors.push('Choose a valid part of speech.');
   const language = canonicalLanguageTag(String(input.language ?? ''));
-  if (!language) errors.push('Indica um código de idioma BCP 47 válido, como ru, ar, hi ou zh-Hans.');
+  if (!language) errors.push('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.');
   if (!Array.isArray(input.definitions) || input.definitions.length === 0) {
-    errors.push('Adicione pelo menos uma definição.');
+    errors.push('Add at least one definition.');
   }
   const definitions = (Array.isArray(input.definitions) ? input.definitions : []).slice(0, 30).map((item) => ({
     id: cleanText(item.id, 100) || makeId('meaning'),
@@ -54,7 +54,7 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
     register: cleanText(item.register, 120) || undefined,
   })).filter((item) => item.text);
 
-  if (definitions.length === 0) errors.push('Cada entrada precisa de uma definição preenchida.');
+  if (definitions.length === 0) errors.push('Each entry needs at least one completed definition.');
   const value: EntryDraft = {
     term,
     pronunciation: cleanText(input.pronunciation, 160),

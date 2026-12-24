@@ -120,16 +120,16 @@ export function parseRelations(value: string) {
 
 export function labelForPartOfSpeech(value: PartOfSpeech): string {
   const labels: Record<PartOfSpeech, string> = {
-    noun: 'Substantivo',
-    verb: 'Verbo',
-    adjective: 'Adjectivo',
-    adverb: 'Advérbio',
-    pronoun: 'Pronome',
-    preposition: 'Preposição',
-    conjunction: 'Conjunção',
-    interjection: 'Interjeição',
-    phrase: 'Expressão',
-    other: 'Outro',
+    noun: 'Noun',
+    verb: 'Verb',
+    adjective: 'Adjective',
+    adverb: 'Adverb',
+    pronoun: 'Pronoun',
+    preposition: 'Preposition',
+    conjunction: 'Conjunction',
+    interjection: 'Interjection',
+    phrase: 'Phrase',
+    other: 'Other',
   };
   return labels[value];
 }
@@ -137,7 +137,7 @@ export function labelForPartOfSpeech(value: PartOfSpeech): string {
 export function shortDate(value: string): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: 'short' }).format(date);
+  return new Intl.DateTimeFormat('en-CA', { day: '2-digit', month: 'short' }).format(date);
 }
 
 export function pluralise(count: number, singular: string, plural = singular + 's'): string {

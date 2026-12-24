@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en-CA">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#11100f" />
-    <meta name="description" content="Lexora — uma biblioteca lexical pessoal, elegante e organizada." />
+    <meta name="description" content="Lexora — a personal multilingual lexical library." />
     <meta name="application-name" content="Lexora" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
@@ -75,29 +75,29 @@
   <body>
     <div id="app"></div>
     <div id="boot-layer" class="boot-layer" aria-hidden="true">
-      <main class="boot-splash" role="status" aria-label="A preparar a Lexora">
+      <main class="boot-splash" role="status" aria-label="Preparing Lexora">
         <div class="boot-splash__content">
           <div class="boot-primary-line">
             <strong class="boot-splash__wordmark">LEXORA</strong>
             <span class="boot-spinner" aria-hidden="true"></span>
-            <p class="boot-message" data-boot-message>A preparar a tua biblioteca lexical…</p>
+            <p class="boot-message" data-boot-message>Preparing your lexical library…</p>
           </div>
           <div class="boot-progress" aria-hidden="true"><span class="boot-progress__fill" data-boot-progress></span></div>
-          <ul class="boot-details" data-boot-details aria-label="Etapas de preparação">
-            <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-label="Aplicação" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Aplicação</span><span class="boot-check__detail">Ponto de entrada e estrutura principal</span>
+          <ul class="boot-details" data-boot-details aria-label="Startup steps">
+            <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-label="Application" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Application</span><span class="boot-check__detail">Main entry point and application structure</span>
             </li>
-            <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-label="Funcionalidades" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Funcionalidades</span><span class="boot-check__detail">Módulos independentes e comunicação</span>
+            <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-label="Core features" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Core features</span><span class="boot-check__detail">Independent modules and communication</span>
             </li>
-            <li class="boot-check" data-boot-check="storage" data-file="src/data/factory.ts" data-label="Biblioteca local" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Biblioteca local</span><span class="boot-check__detail">Acesso e leitura dos dados</span>
+            <li class="boot-check" data-boot-check="storage" data-file="src/data/factory.ts" data-label="Local library" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Local library</span><span class="boot-check__detail">Data access and loading</span>
             </li>
-            <li class="boot-check" data-boot-check="domain" data-file="src/domain/format.ts" data-label="Conteúdo lexical" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Conteúdo lexical</span><span class="boot-check__detail">Validação e regras de organização</span>
+            <li class="boot-check" data-boot-check="domain" data-file="src/domain/format.ts" data-label="Lexical content" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Lexical content</span><span class="boot-check__detail">Validation and organization rules</span>
             </li>
             <li class="boot-check" data-boot-check="styles" data-file="src/styles/index.css" data-label="Interface" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Interface</span><span class="boot-check__detail">Estilos e experiência de leitura</span>
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Interface</span><span class="boot-check__detail">Styles and reading experience</span>
             </li>
           </ul>
           <p class="boot-clock" data-boot-clock></p>
@@ -110,10 +110,10 @@
         const startedAt = Date.now();
         const revealDelay = 850;
         const messages = [
-          'A preparar a tua biblioteca lexical…',
-          'A verificar os componentes essenciais…',
-          'A confirmar a comunicação entre módulos…',
-          'A preparar o espaço de trabalho…'
+          'Preparing your lexical library…',
+          'Checking essential components…',
+          'Checking communication between modules…',
+          'Preparing your workspace…'
         ];
         const message = bootLayer?.querySelector('[data-boot-message]');
         const clock = bootLayer?.querySelector('[data-boot-clock]');
@@ -152,7 +152,7 @@
           if (elapsed >= 2800) bootLayer?.querySelector('.boot-splash')?.classList.add('boot-is-slow');
           if (elapsed >= 6500 && bootLayer) {
             bootLayer.classList.add('boot-has-elapsed');
-            if (clock) clock.textContent = 'A preparar há ' + Math.floor(elapsed / 1000) + ' segundos';
+            if (clock) clock.textContent = 'Starting for ' + Math.floor(elapsed / 1000) + ' seconds';
           }
           if (elapsed < 30000) return;
 
@@ -172,12 +172,12 @@
           const lastPassed = passedChecks.length ? passedChecks[passedChecks.length - 1] : null;
           const pending = bootLayer.querySelector('[data-boot-check][data-status="pending"]');
           const current = checking || pending;
-          const stageMessage = message?.textContent || 'O pacote principal não respondeu.';
+          const stageMessage = message?.textContent || 'The main application bundle did not respond.';
           const currentFile = managed ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts') : '/lexora/assets/*.js';
           const currentDetail = managed
             ? (current?.querySelector('.boot-check__label')?.textContent || stageMessage)
-            : 'O pacote principal não iniciou';
-          const lastFile = lastPassed?.getAttribute('data-file') || (managed ? 'Nenhum módulo foi confirmado' : 'Apenas o HTML inicial');
+            : 'The main application bundle did not start';
+          const lastFile = lastPassed?.getAttribute('data-file') || (managed ? 'No module was confirmed' : 'Only the initial HTML loaded');
 
           const failure = document.createElement('main');
           failure.className = 'boot-failure';
@@ -186,27 +186,27 @@
           content.className = 'boot-failure__content';
           const eyebrow = document.createElement('span');
           eyebrow.className = 'boot-failure__eyebrow';
-          eyebrow.textContent = 'INICIALIZAÇÃO INTERROMPIDA';
+          eyebrow.textContent = 'STARTUP INTERRUPTED';
           const title = document.createElement('h1');
-          title.textContent = 'Não foi possível abrir a biblioteca.';
+          title.textContent = 'The library could not be opened.';
           const detail = document.createElement('p');
           detail.className = 'boot-failure__description';
           detail.textContent = managed
-            ? 'A preparação ultrapassou o limite de 30 segundos. A espera foi interrompida.'
-            : 'A página abriu, mas o pacote principal não respondeu. A falha ocorreu antes do armazenamento local.';
+            ? 'Startup exceeded the 30-second limit. The wait was interrupted.'
+            : 'The page opened, but the main application bundle did not respond. The failure occurred before local storage was reached.';
           const technicalDetails = document.createElement('details');
           technicalDetails.className = 'boot-failure__diagnostic';
           const summary = document.createElement('summary');
-          summary.textContent = 'Ver diagnóstico';
+          summary.textContent = 'View diagnostics';
           const technical = document.createElement('code');
-          technical.textContent = 'Etapa: ' + currentDetail + ' (' + currentFile + '). Último módulo confirmado: ' + lastFile + '. Última mensagem: ' + stageMessage;
+          technical.textContent = 'Stage: ' + currentDetail + ' (' + currentFile + '). Last confirmed module: ' + lastFile + '. Last message: ' + stageMessage;
           technicalDetails.append(summary, technical);
           const actions = document.createElement('div');
           actions.className = 'boot-failure__actions';
           const retry = document.createElement('button');
           retry.className = 'boot-retry';
           retry.type = 'button';
-          retry.textContent = 'Tentar novamente';
+          retry.textContent = 'Try again';
           retry.addEventListener('click', () => window.location.reload());
           actions.append(retry);
           content.append(eyebrow, title, detail, technicalDetails, actions);

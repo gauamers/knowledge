@@ -3,10 +3,10 @@ import type { BootCheckStatus } from './boot-checks';
 
 type BootPhase = 'modules' | AppStartupStage;
 const PHASE_MESSAGES: Record<BootPhase, string[]> = {
-  modules: ['A preparar a tua biblioteca lexical…', 'A verificar os componentes essenciais…', 'A confirmar a comunicação entre módulos…'],
-  storage: ['A abrir a biblioteca local…', 'A consultar as preferências…', 'A preparar o espaço de trabalho…'],
-  library: ['A organizar os teus dicionários…', 'A preparar as entradas…', 'A conferir a estrutura lexical…'],
-  interface: ['A finalizar a interface…', 'A ajustar a experiência de leitura…', 'Quase tudo pronto…'],
+  modules: ['Preparing your lexical library…', 'Checking essential components…', 'Checking communication between modules…'],
+  storage: ['Opening your local library…', 'Loading your preferences…', 'Preparing your workspace…'],
+  library: ['Organizing your dictionaries…', 'Preparing entries…', 'Checking the lexical structure…'],
+  interface: ['Finishing the interface…', 'Adjusting the reading experience…', 'Almost ready…'],
 };
 
 const CHECK_COUNT = 5;
@@ -20,7 +20,7 @@ export class BootScreen {
   private exitTimer?: number;
   private phase: BootPhase = 'modules';
   private messageIndex = 0;
-  private lastCompletedFile = 'Nenhum módulo foi confirmado ainda.';
+  private lastCompletedFile = 'No module has been confirmed yet.';
 
   constructor(private readonly root: HTMLElement) {}
 
@@ -60,9 +60,9 @@ export class BootScreen {
 
     if (status === 'passed') {
       this.lastCompletedFile = item.dataset.file ?? id;
-      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': verificado');
+      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': verified');
     } else if (status === 'failed') {
-      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': falhou. ' + (error ?? ''));
+      item.setAttribute('aria-label', (item.dataset.label ?? id) + ': failed. ' + (error ?? ''));
     }
 
     this.updateProgress();
@@ -98,7 +98,7 @@ export class BootScreen {
     window.__LEXORA_BOOT_MANAGED = false;
     window.__LEXORA_BOOT_ABORT = undefined;
 
-    const message = error instanceof Error ? error.message : 'Ocorreu uma falha inesperada durante a inicialização.';
+    const message = error instanceof Error ? error.message : 'An unexpected error occurred during startup.';
     const panel = document.createElement('main');
     panel.className = 'boot-failure';
     panel.setAttribute('role', 'alert');
@@ -108,23 +108,23 @@ export class BootScreen {
 
     const eyebrow = document.createElement('span');
     eyebrow.className = 'boot-failure__eyebrow';
-    eyebrow.textContent = 'INICIALIZAÇÃO INTERROMPIDA';
+    eyebrow.textContent = 'STARTUP INTERRUPTED';
 
     const title = document.createElement('h1');
-    title.textContent = 'Não foi possível abrir a biblioteca.';
+    title.textContent = 'Could not open the library.';
 
     const detail = document.createElement('p');
     detail.className = 'boot-failure__description';
-    detail.textContent = 'A aplicação encontrou um problema durante a preparação.';
+    detail.textContent = 'The application encountered a problem while starting up.';
 
     const last = document.createElement('p');
     last.className = 'boot-failure__last';
-    last.textContent = 'Último módulo confirmado: ' + this.lastCompletedFile;
+    last.textContent = 'Last confirmed module: ' + this.lastCompletedFile;
 
     const disclosure = document.createElement('details');
     disclosure.className = 'boot-failure__diagnostic';
     const summary = document.createElement('summary');
-    summary.textContent = 'Ver diagnóstico';
+    summary.textContent = 'View diagnostics';
     const technical = document.createElement('code');
     technical.textContent = message;
     disclosure.append(summary, technical);
@@ -134,7 +134,7 @@ export class BootScreen {
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'boot-retry';
-    retry.textContent = 'Tentar novamente';
+    retry.textContent = 'Try again';
     retry.addEventListener('click', () => window.location.reload());
     actions.append(retry);
 

@@ -13,17 +13,17 @@ function renderNavigation(features: FeatureRegistry, state: AppState, mobile = f
   const items = features.navigation().map((feature) => {
     const descriptor = feature.navigation;
     if (!descriptor) return '';
-    const label = mobile && feature.id === 'library' ? 'Início'
-      : mobile && feature.id === 'dictionary' ? 'Palavras'
-      : mobile && feature.id === 'exercises' ? 'Prática'
-      : mobile && feature.id === 'settings' ? 'Ajustes'
+    const label = mobile && feature.id === 'library' ? 'Home'
+      : mobile && feature.id === 'dictionary' ? 'Words'
+      : mobile && feature.id === 'exercises' ? 'Practice'
+      : mobile && feature.id === 'settings' ? 'Settings'
       : descriptor.label;
     return navigationItem(feature.id, label, descriptor.icon, state, mobile);
   }).join('');
 
   return mobile
-    ? '<nav class="mobile-nav" aria-label="Navegação principal">' + items + '</nav>'
-    : '<aside class="sidebar"><div class="sidebar-label">LIBRARY</div><nav aria-label="Navegação principal">' + items + '</nav><div class="sidebar-bottom"><span class="privacy-pip"></span><div><strong>Local first</strong><small>Os teus dados são teus.</small></div></div></aside>';
+    ? '<nav class="mobile-nav" aria-label="Main navigation">' + items + '</nav>'
+    : '<aside class="sidebar"><div class="sidebar-label">LIBRARY</div><nav aria-label="Main navigation">' + items + '</nav><div class="sidebar-bottom"><span class="privacy-pip"></span><div><strong>Local first</strong><small>Your data belongs to you.</small></div></div></aside>';
 }
 
 export function renderAppFrame(
@@ -38,13 +38,13 @@ export function renderAppFrame(
   const controls = libraryHome ? '' :
     '<label class="search-field top-search">' + icon('search', 18) +
     '<input data-focus="global-search" data-global-search="true" type="search" value="' + escapeHtml(state.search) +
-    '" placeholder="Pesquisar no teu léxico…" autocomplete="off" dir="auto" aria-label="Pesquisar no dicionário"><kbd>⌘ K</kbd></label>' +
-    '<button class="top-add" data-action="new-entry">' + icon('plus', 18) + '<span>Nova entrada</span></button>';
+    '" placeholder="Search your lexicon…" autocomplete="off" dir="auto" aria-label="Search the dictionary"><kbd>⌘ K</kbd></label>' +
+    '<button class="top-add" data-action="new-entry">' + icon('plus', 18) + '<span>New entry</span></button>';
 
   // Brand identity belongs in the document title and loading screen, not in app chrome.
   const header = controls
     ? '<header class="topbar"><div class="breadcrumb"><strong>' +
-      escapeHtml(current?.title ?? 'Os teus dicionários') + '</strong></div>' + controls + '</header>'
+      escapeHtml(current?.title ?? 'Your dictionaries') + '</strong></div>' + controls + '</header>'
     : '';
 
   return '<div class="app-shell">' + renderNavigation(features, state) +
