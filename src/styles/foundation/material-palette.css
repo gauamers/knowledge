@@ -1399,3 +1399,32 @@ input[type="radio"]:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
+
+
+/* Free-form language tag fields keep the same label and input treatment as other fields. */
+.form-field > label,
+.settings-field > label {
+  display: block;
+  margin: 0 0 7px;
+  color: var(--muted);
+  font-size: calc(9px * var(--reading-scale));
+  font-weight: 750;
+  letter-spacing: .12em;
+}
+.settings-field input[type="text"] {
+  width: 100%;
+  min-height: 47px;
+  padding: 0 13px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--canvas);
+  color: var(--ink);
+  font-size: calc(12px * var(--reading-scale));
+}
+.settings-field input[type="text"]:focus,
+.form-field input:focus-visible {
+  border-color: var(--muted);
+  outline: 0;
+  box-shadow: 0 0 0 3px var(--blue-wash);
+}
+.settings-field input[type="text"]::placeholder { color: var(--quiet); }
