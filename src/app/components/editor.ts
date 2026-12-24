@@ -17,7 +17,7 @@ interface EditorOptions {
 const parts = [
   ['noun', 'Noun'], ['verb', 'Verb'], ['adjective', 'Adjective'], ['adverb', 'Adverb'],
   ['pronoun', 'Pronoun'], ['preposition', 'Preposition'], ['conjunction', 'Conjunction'],
-  ['interjection', 'Interjection'], ['phrase', 'Phrase'], ['other', 'Other'],
+  ['interjection', 'Interjection'], ['phrase', 'Phrase'], ['other', 'Other'], ['unspecified', 'Not specified yet'],
 ];
 const languages = [
   ['en-CA', 'English · Canada'], ['pt-BR', 'Portuguese · Brazil'], ['es-MX', 'Spanish · Mexico'],
@@ -186,7 +186,7 @@ export function renderEditor(optionsValue: EditorOptions): string {
 
   const editorDescription = format === 'monograph'
     ? 'Build a thoughtful record, one meaning at a time. Add examples and relationships only when they clarify the word.'
-    : 'Save the essential meaning and a natural example. You can add more detail later.';
+    : 'Record what you need to recognise and use the word correctly, without building a long monograph.';
   return '<div class="modal-scrim editor-scrim" data-action="close-modal">' +
     '<section class="editor-dialog editor-dialog--' + format + '" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-stop-close>' +
       '<header class="editor-header editor-header--app"><div class="editor-header-copy"><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2><p class="editor-intro-copy">' + editorDescription + '</p></div>' +
@@ -206,7 +206,7 @@ export function renderEditor(optionsValue: EditorOptions): string {
           '<div class="editor-section-heading editor-section-heading--meanings"><div><span class="eyebrow">' + (format === 'monograph' ? 'BUILD THE RECORD' : 'THE ESSENTIALS') + '</span><h3>' + (format === 'monograph' ? 'Meanings & usage' : 'Meaning') + '</h3><p class="section-guidance">' + (format === 'monograph' ? 'Keep different senses separate. Each meaning gets its own examples and lexical relationships.' : 'Write one clear definition and a natural example. Add another meaning only when the word has a genuinely different sense.') + '</p></div><button class="button button--quiet editor-add-meaning" type="button" data-action="add-meaning">' + icon('plus', 15) + ' Add meaning</button></div>' +
           '<div class="meaning-editor-list">' + meanings + '</div>' +
         '</section>' +
-        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organise this word</strong><small>Choose which dictionaries should contain this entry.</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
+        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organize this word</strong><small>Choose which dictionaries should contain this entry.</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
           '<div class="collection-assignment">' + groupChoices + '</div>' +
         '</details>' +
         '<footer class="editor-footer editor-footer--app">' +
