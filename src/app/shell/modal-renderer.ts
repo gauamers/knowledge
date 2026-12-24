@@ -126,17 +126,32 @@ export function renderModal(modal: AppModal, state: AppState): string {
 
   if (modal.type === 'collection') {
     const editing = Boolean(modal.collectionId);
+    const editingCollection = modal.collectionId
+      ? state.collections.find((collection) => collection.id === modal.collectionId)
+      : undefined;
+    const populatedEntries = editingCollection
+      ? state.entries.filter((entry) => editingCollection.entryIds.includes(entry.id))
+      : [];
+    const formatLocked = populatedEntries.length > 0;
+    const selectedFormat = formatLocked
+      ? editingCollection?.format === 'monograph' ? 'monograph' : 'compendium'
+      : modal.draft.format;
+    const formatControl = formatLocked
+      ? '<input type="hidden" name="format" value="' + selectedFormat + '">' +
+        '<div class="dictionary-format-locked"><span class="eyebrow">FORMAT LOCKED</span><strong>' + (selectedFormat === 'monograph' ? 'Deep Study' : 'Quick Reference') + '</strong>' +
+          '<p>This dictionary contains ' + populatedEntries.length + ' ' + (populatedEntries.length === 1 ? 'word' : 'words') + '. Its format cannot be changed while it contains entries. Remove every word to unlock this setting.</p></div>'
+      : '<fieldset class="dictionary-format-choices"><legend>DICTIONARY FORMAT</legend>' +
+          '<label class="dictionary-format-choice ' + (selectedFormat === 'compendium' ? 'is-selected' : '') + '"><input type="radio" name="format" value="compendium"' + (selectedFormat === 'compendium' ? ' checked' : '') + '>' +
+            '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">Compact entries, concise meanings, examples, synonyms, and antonyms.</span></label>' +
+          '<label class="dictionary-format-choice ' + (selectedFormat === 'monograph' ? 'is-selected' : '') + '"><input type="radio" name="format" value="monograph"' + (selectedFormat === 'monograph' ? ' checked' : '') + '>' +
+            '<span class="dictionary-format-choice__title">Deep Study</span><span class="dictionary-format-choice__description">Detailed meanings with browsable pages for synonyms, antonyms, phrasal verbs, and expressions.</span></label>' +
+        '</fieldset>';
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
       '<span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'New dictionary') + '</h2>' +
       '<p>Choose a name and the way you want to work with its words.</p>' +
       '<form data-form="collection" class="collection-form">' +
         '<label class="form-field"><span>DICTIONARY NAME <b>*</b></span><input name="name" dir="auto" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
-        '<fieldset class="dictionary-format-choices"><legend>DICTIONARY FORMAT</legend>' +
-          '<label class="dictionary-format-choice ' + (modal.draft.format === 'compendium' ? 'is-selected' : '') + '"><input type="radio" name="format" value="compendium"' + (modal.draft.format === 'compendium' ? ' checked' : '') + '>' +
-            '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">Compact entries, concise meanings, examples, synonyms, and antonyms.</span></label>' +
-          '<label class="dictionary-format-choice ' + (modal.draft.format === 'monograph' ? 'is-selected' : '') + '"><input type="radio" name="format" value="monograph"' + (modal.draft.format === 'monograph' ? ' checked' : '') + '>' +
-            '<span class="dictionary-format-choice__title">Deep Study</span><span class="dictionary-format-choice__description">Detailed meanings with browsable pages for synonyms, antonyms, phrasal verbs, and expressions.</span></label>' +
-        '</fieldset>' +
+        formatControl +
         '<details class="collection-optional-fields"><summary>Description & appearance</summary>' +
           '<label class="form-field"><span>DESCRIPTION</span><textarea name="description" dir="auto" rows="2" maxlength="240" placeholder="A short description, optional.">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
           '<label class="form-field"><span>COLOUR</span><select name="colour">' +
