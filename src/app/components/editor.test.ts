@@ -65,4 +65,17 @@ describe('Deep Study editor layout', () => {
     expect(html).toContain('type="submit">');
     expect(html).toContain('Save entry');
   });
+  it('keeps a newly created word attached to the dictionary that opened its editor', () => {
+    const html = renderEditor({
+      draft,
+      collections: [{ id: 'dictionary-1', name: 'Canadian English', description: '', colour: 'blue', format: 'monograph', entryIds: [], createdAt: '2026-01-01', updatedAt: '2026-01-01' }],
+      collectionIds: ['dictionary-1'],
+      requiredCollectionId: 'dictionary-1',
+      writingDirection: 'auto',
+      format: 'monograph',
+    });
+    expect(html).toContain('name="collectionIds" value="dictionary-1" checked disabled');
+    expect(html).toContain('Required · current dictionary');
+  });
+
 });
