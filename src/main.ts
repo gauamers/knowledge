@@ -30,8 +30,8 @@ void app.init().catch(showBootError);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/knowledge/sw.js', { scope: '/knowledge/' }).catch(() => {
-      // Offline support is optional; the online application does not depend on it.
-    });
+    void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', {
+      scope: import.meta.env.BASE_URL,
+    }).catch(() => undefined);
   });
 }
