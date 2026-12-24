@@ -1,0 +1,19 @@
+{
+  "name": "KNOWLEDGE — Personal Lexicon",
+  "short_name": "KNOWLEDGE",
+  "description": "Seu dicionário pessoal, organizado e privado.",
+  "lang": "pt-BR",
+  "start_url": "/knowledge/",
+  "scope": "/knowledge/",
+  "display": "standalone",
+  "background_color": "#11100f",
+  "theme_color": "#11100f",
+  "icons": [
+    {
+      "src": "/knowledge/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
