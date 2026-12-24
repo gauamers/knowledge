@@ -1,5 +1,17 @@
-.boot-spinner { position: relative; width: 23px; height: 23px; flex: 0 0 auto; border-radius: 50%; }
-.boot-spinner::before, .boot-spinner::after { position: absolute; inset: 0; border-radius: 50%; content: ""; }
+.boot-spinner {
+  position: relative;
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+}
+.boot-spinner::before,
+.boot-spinner::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  content: '';
+}
 .boot-spinner::before { border: 1px solid rgba(240,233,229,.13); }
 .boot-spinner::after {
   border: 1px solid transparent;
@@ -8,8 +20,49 @@
   animation: lexora-spin .85s linear infinite;
 }
 @keyframes lexora-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) {
-  .boot-spinner::after { animation: lexora-pulse 1.5s ease-in-out infinite alternate; }
-  .boot-message { transition: none; }
+@keyframes boot-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+
+.boot-layer.boot-is-exiting .boot-splash__content {
+  animation: boot-content-consumed .72s cubic-bezier(.72,0,.28,1) both;
 }
-@keyframes lexora-pulse { from { opacity: .35; } to { opacity: 1; } }
+.boot-layer.boot-is-exiting .boot-primary-line::after {
+  opacity: 1;
+  animation: boot-sweep-left .72s cubic-bezier(.72,0,.28,1) both;
+}
+.boot-layer.boot-is-exiting .boot-spinner {
+  animation: boot-spinner-finish .72s cubic-bezier(.2,.7,.2,1) both;
+}
+.boot-layer.boot-is-exiting .boot-spinner::after { animation: none; }
+
+@keyframes boot-content-consumed {
+  from { clip-path: inset(0 0 0 0); }
+  to { clip-path: inset(0 100% 0 0); }
+}
+@keyframes boot-sweep-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-520%); }
+}
+@keyframes boot-spinner-finish {
+  0% { transform: rotate(0) scale(1); opacity: 1; }
+  75% { transform: rotate(575deg) scale(.92); opacity: 1; }
+  100% { transform: rotate(720deg) scale(.58); opacity: 0; }
+}
+
+@media (max-width: 560px) {
+  .boot-splash { padding: 24px 17px; }
+  .boot-primary-line { gap: 10px; }
+  .boot-splash__wordmark { font-size: 13px; letter-spacing: .21em; padding-left: .21em; }
+  .boot-message { max-width: min(59vw, 255px); font-size: 11px; }
+  .boot-spinner { width: 15px; height: 15px; }
+  .boot-failure { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-spinner::after { animation: none; opacity: .8; }
+  .boot-layer.boot-is-exiting .boot-splash__content { animation: boot-reduced-exit .18s ease both; }
+  .boot-layer.boot-is-exiting .boot-primary-line::after { display: none; }
+  .boot-layer.boot-is-exiting .boot-spinner { animation: none; opacity: 0; }
+  .boot-layer::before { transition: opacity .18s ease; }
+  .boot-message, .boot-details, .boot-progress { transition: none; }
+  .boot-splash__content { animation: none; }
+}
+@keyframes boot-reduced-exit { to { opacity: 0; } }

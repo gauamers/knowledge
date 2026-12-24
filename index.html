@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR" class="is-booting">
+<html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -13,19 +13,23 @@
     <style>
       *,*::before,*::after{box-sizing:border-box}
       html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
-      html.is-booting,body.is-booting{height:100%;overflow:hidden}
       #app{width:100%;min-height:100svh}
-      .boot-splash{display:grid;width:100%;min-height:100svh;place-items:center;overflow:hidden;padding:28px 20px;text-align:center}
-      .boot-splash__content{display:flex;width:min(100%,610px);flex-direction:column;align-items:center;transform:translateY(-2vh)}
-      .boot-primary-line{display:flex;width:100%;min-height:38px;align-items:center;justify-content:center;gap:15px;white-space:nowrap}
+      .boot-layer{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;overflow:auto;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+      .boot-layer::before{position:fixed;inset:0;z-index:0;background:#11100f;content:"";opacity:1;transition:opacity .72s cubic-bezier(.2,.7,.2,1)}
+      .boot-layer.is-visible{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .22s ease}
+      .boot-layer.boot-is-exiting{overflow:hidden;pointer-events:none}
+      .boot-layer.boot-is-exiting::before{opacity:0}
+      .boot-splash{position:relative;z-index:1;display:grid;width:100%;min-height:100svh;place-items:center;overflow:hidden;padding:28px 20px;text-align:center}
+      .boot-splash__content{position:relative;display:flex;width:min(100%,610px);flex-direction:column;align-items:center;transform:translateY(-2vh)}
+      .boot-primary-line{position:relative;display:flex;width:100%;min-height:38px;align-items:center;justify-content:center;gap:15px;white-space:nowrap}
+      .boot-primary-line::after{position:absolute;top:-65%;right:-20%;bottom:-65%;z-index:3;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),#fff,rgba(255,255,255,.62),transparent);content:"";opacity:0;pointer-events:none}
       .boot-splash__wordmark{color:#f0e9e5;font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;letter-spacing:.27em;line-height:1;padding-left:.27em}
       .boot-spinner{position:relative;width:17px;height:17px;flex:0 0 auto;border-radius:50%}
       .boot-spinner::before,.boot-spinner::after{position:absolute;inset:0;border-radius:50%;content:""}
       .boot-spinner::before{border:1px solid rgba(240,233,229,.13)}
       .boot-spinner::after{border:1px solid transparent;border-top-color:#e3a3bd;border-right-color:#e3a3bd;animation:lexora-spin .85s linear infinite}
       @keyframes lexora-spin{to{transform:rotate(360deg)}}
-      .boot-message{max-width:min(65vw,340px);margin:0;overflow:hidden;color:#c5bcb7;font-size:clamp(12px,2.5vw,14px);letter-spacing:.015em;text-align:left;text-overflow:ellipsis;opacity:.35;transform:translateY(3px);transition:opacity .3s ease,transform .3s ease}
-      .boot-message.is-visible{opacity:1;transform:translateY(0)}
+      .boot-message{max-width:min(65vw,340px);margin:0;overflow:hidden;color:#c5bcb7;font-size:clamp(12px,2.5vw,14px);letter-spacing:.015em;text-align:left;text-overflow:ellipsis;opacity:1;transform:translateY(0);transition:opacity .3s ease,transform .3s ease}
       .boot-progress{width:0;height:2px;overflow:hidden;border-radius:99px;background:#2b2726;opacity:0;transition:width .55s ease,opacity .45s ease,margin .45s ease}
       .boot-progress__fill{display:block;width:4%;height:100%;border-radius:inherit;background:#e3a3bd;transition:width .45s cubic-bezier(.2,.75,.25,1)}
       .boot-details{display:grid;width:min(100%,410px);max-height:0;gap:0;overflow:hidden;margin:0;padding:0;border:0 solid #2b2726;border-radius:9px;list-style:none;text-align:left;opacity:0;transform:translateY(-5px);pointer-events:none;transition:max-height .55s ease,opacity .4s ease,transform .4s ease,margin .4s ease,padding .4s ease}
@@ -41,8 +45,8 @@
       .boot-check[data-status="failed"] .boot-check__indicator{color:#d9847d}
       @keyframes boot-pulse{0%,100%{opacity:.45}50%{opacity:1}}
       .boot-clock{max-height:0;margin:0;overflow:hidden;color:#655c58;font-size:9px;letter-spacing:.06em;opacity:0;transition:max-height .3s ease,margin .3s ease,opacity .3s ease}
-      .boot-splash.boot-has-elapsed .boot-clock{max-height:20px;margin-top:12px;opacity:1}
-      .boot-failure{display:grid;width:100%;min-height:100svh;place-items:center;padding:28px 24px;color:#f0e9e5}
+      .boot-layer.boot-has-elapsed .boot-clock{max-height:20px;margin-top:12px;opacity:1}
+      .boot-failure{position:relative;z-index:1;display:grid;width:100%;min-height:100svh;place-items:center;padding:28px 24px;color:#f0e9e5}
       .boot-failure__content{width:min(100%,460px);text-align:left}
       .boot-failure__eyebrow{display:block;margin-bottom:15px;color:#d9847d;font-size:9px;font-weight:700;letter-spacing:.17em}
       .boot-failure h1{margin:0;font-family:Georgia,serif;font-size:clamp(25px,5vw,32px);font-weight:400;letter-spacing:-.025em;line-height:1.18}
@@ -56,18 +60,27 @@
       .boot-failure__diagnostic code{display:block;margin-top:10px;color:#c5bcb7;font-family:ui-monospace,monospace;font-size:10px;overflow-wrap:anywhere}
       .boot-failure__actions{margin-top:18px}
       .boot-retry{min-height:39px;padding:0 15px;border:1px solid #393230;border-radius:7px;background:transparent;color:#f0e9e5;font:inherit;font-size:11px;cursor:pointer}
+      .boot-layer.boot-is-exiting .boot-splash__content{animation:boot-content-consumed .72s cubic-bezier(.72,0,.28,1) both}
+      .boot-layer.boot-is-exiting .boot-primary-line::after{opacity:1;animation:boot-sweep-left .72s cubic-bezier(.72,0,.28,1) both}
+      .boot-layer.boot-is-exiting .boot-spinner{animation:boot-spinner-finish .72s cubic-bezier(.2,.7,.2,1) both}
+      .boot-layer.boot-is-exiting .boot-spinner::after{animation:none}
+      @keyframes boot-content-consumed{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+      @keyframes boot-sweep-left{0%{transform:translateX(0)}100%{transform:translateX(-520%)}}
+      @keyframes boot-spinner-finish{0%{transform:rotate(0) scale(1);opacity:1}75%{transform:rotate(575deg) scale(.92);opacity:1}100%{transform:rotate(720deg) scale(.58);opacity:0}}
       @media(max-width:560px){.boot-splash{padding:24px 17px}.boot-primary-line{gap:10px}.boot-splash__wordmark{font-size:13px;letter-spacing:.21em;padding-left:.21em}.boot-message{max-width:min(59vw,255px);font-size:11px}.boot-spinner{width:15px;height:15px}.boot-failure{padding:24px}}
-      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:none;opacity:.8}.boot-message,.boot-details,.boot-progress{transition:none}}
+      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:none;opacity:.8}.boot-layer.boot-is-exiting .boot-splash__content{animation:boot-reduced-exit .18s ease both}.boot-layer.boot-is-exiting .boot-primary-line::after{display:none}.boot-layer.boot-is-exiting .boot-spinner{animation:none;opacity:0}.boot-layer::before{transition:opacity .18s ease}.boot-details,.boot-progress{transition:none}}
+      @keyframes boot-reduced-exit{to{opacity:0}}
     </style>
   </head>
-  <body class="is-booting">
-    <div id="app" aria-live="polite">
+  <body>
+    <div id="app"></div>
+    <div id="boot-layer" class="boot-layer" aria-hidden="true">
       <main class="boot-splash" role="status" aria-label="A preparar a Lexora">
         <div class="boot-splash__content">
           <div class="boot-primary-line">
             <strong class="boot-splash__wordmark">LEXORA</strong>
             <span class="boot-spinner" aria-hidden="true"></span>
-            <p class="boot-message is-visible" data-boot-message>A preparar a tua biblioteca lexical…</p>
+            <p class="boot-message" data-boot-message>A preparar a tua biblioteca lexical…</p>
           </div>
           <div class="boot-progress" aria-hidden="true"><span class="boot-progress__fill" data-boot-progress></span></div>
           <ul class="boot-details" data-boot-details aria-label="Etapas de preparação">
@@ -93,28 +106,35 @@
     </div>
     <script>
       (() => {
-        const root = document.getElementById('app');
+        const bootLayer = document.getElementById('boot-layer');
         const startedAt = Date.now();
+        const revealDelay = 850;
         const messages = [
           'A preparar a tua biblioteca lexical…',
-          'A aguardar a aplicação…',
           'A verificar os componentes essenciais…',
           'A confirmar a comunicação entre módulos…',
           'A preparar o espaço de trabalho…'
         ];
-        const message = root?.querySelector('[data-boot-message]');
-        const clock = root?.querySelector('[data-boot-clock]');
-        const splash = root?.querySelector('.boot-splash');
-
-        // Reveal details only when startup is no longer immediate.
-        const slowReveal = window.setTimeout(() => {
-          root?.querySelector('.boot-splash')?.classList.add('boot-is-slow');
-        }, 2800);
-
+        const message = bootLayer?.querySelector('[data-boot-message]');
+        const clock = bootLayer?.querySelector('[data-boot-clock]');
         let messageIndex = 0;
-        const messageTimer = window.setInterval(() => {
-          if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_MANAGED) {
-            window.clearInterval(messageTimer);
+
+        window.__LEXORA_BOOT_STARTED_AT = startedAt;
+
+        const reveal = (force = false) => {
+          if (!bootLayer) return;
+          if (!force && (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_TIMED_OUT)) return;
+          if (bootLayer.classList.contains('is-visible')) return;
+          bootLayer.classList.add('is-visible');
+          bootLayer.setAttribute('aria-hidden', 'false');
+          window.__LEXORA_BOOT_SCREEN_SHOWN_AT = Date.now();
+        };
+
+        window.setTimeout(() => reveal(), revealDelay);
+
+        const messageTicker = window.setInterval(() => {
+          if (window.__LEXORA_BOOT_MANAGED || window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+            window.clearInterval(messageTicker);
             return;
           }
           messageIndex = (messageIndex + 1) % messages.length;
@@ -124,31 +144,33 @@
         const watchdog = window.setInterval(() => {
           if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
             window.clearInterval(watchdog);
-            window.clearInterval(messageTimer);
-            window.clearTimeout(slowReveal);
+            window.clearInterval(messageTicker);
             return;
           }
-          const elapsed = Date.now() - startedAt;
-          if (elapsed >= 6500 && splash) splash.classList.add('boot-has-elapsed');
-          if (clock && elapsed >= 6500) clock.textContent = 'A preparar há ' + Math.floor(elapsed / 1000) + ' segundos';
 
-          const remaining = Math.max(0, 30000 - elapsed);
-          if (remaining > 0) return;
+          const elapsed = Date.now() - startedAt;
+          if (elapsed >= 2800) bootLayer?.querySelector('.boot-splash')?.classList.add('boot-is-slow');
+          if (elapsed >= 6500 && bootLayer) {
+            bootLayer.classList.add('boot-has-elapsed');
+            if (clock) clock.textContent = 'A preparar há ' + Math.floor(elapsed / 1000) + ' segundos';
+          }
+          if (elapsed < 30000) return;
 
           window.clearInterval(watchdog);
-          window.clearInterval(messageTimer);
-          window.clearTimeout(slowReveal);
+          window.clearInterval(messageTicker);
           window.__LEXORA_BOOT_TIMED_OUT = true;
+          window.__LEXORA_BOOT_FAILED = true;
           window.__LEXORA_BOOT_ABORT?.();
+          reveal(true);
           document.documentElement.classList.remove('is-booting');
-          document.body.classList.remove('is-booting');
-          if (!root) return;
+
+          if (!bootLayer) return;
 
           const managed = Boolean(window.__LEXORA_BOOT_MANAGED);
-          const checking = root.querySelector('[data-boot-check][data-status="checking"]');
-          const passedChecks = Array.from(root.querySelectorAll('[data-boot-check][data-status="passed"]'));
+          const checking = bootLayer.querySelector('[data-boot-check][data-status="checking"]');
+          const passedChecks = Array.from(bootLayer.querySelectorAll('[data-boot-check][data-status="passed"]'));
           const lastPassed = passedChecks.length ? passedChecks[passedChecks.length - 1] : null;
-          const pending = root.querySelector('[data-boot-check][data-status="pending"]');
+          const pending = bootLayer.querySelector('[data-boot-check][data-status="pending"]');
           const current = checking || pending;
           const stageMessage = message?.textContent || 'O pacote principal não respondeu.';
           const currentFile = managed ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts') : '/lexora/assets/*.js';
@@ -171,7 +193,7 @@
           detail.className = 'boot-failure__description';
           detail.textContent = managed
             ? 'A preparação ultrapassou o limite de 30 segundos. A espera foi interrompida.'
-            : 'A página abriu, mas o pacote JavaScript não respondeu. Esta falha ocorreu antes do armazenamento local.';
+            : 'A página abriu, mas o pacote principal não respondeu. A falha ocorreu antes do armazenamento local.';
           const technicalDetails = document.createElement('details');
           technicalDetails.className = 'boot-failure__diagnostic';
           const summary = document.createElement('summary');
@@ -189,7 +211,7 @@
           actions.append(retry);
           content.append(eyebrow, title, detail, technicalDetails, actions);
           failure.append(content);
-          root.replaceChildren(failure);
+          bootLayer.replaceChildren(failure);
         }, 250);
       })();
     </script>

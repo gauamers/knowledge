@@ -9,16 +9,6 @@ function assertNotAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new Error('A inicialização foi interrompida.');
 }
 
-function pause(milliseconds: number, signal: AbortSignal): Promise<void> {
-  if (milliseconds <= 0) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    if (signal.aborted) { reject(new Error('A inicialização foi interrompida.')); return; }
-    const timer = window.setTimeout(() => { signal.removeEventListener('abort', abort); resolve(); }, milliseconds);
-    const abort = () => { window.clearTimeout(timer); reject(new Error('A inicialização foi interrompida.')); };
-    signal.addEventListener('abort', abort, { once: true });
-  });
-}
-
 export function createBootChecks(app: LexoraApp, root: HTMLElement): BootCheck[] {
   return [
     { id: 'runtime', file: 'src/app/app.ts', verify: () => {
@@ -49,13 +39,20 @@ export function createBootChecks(app: LexoraApp, root: HTMLElement): BootCheck[]
   ];
 }
 
+/**
+ * Verifies module contracts immediately. These checks are deliberately not
+ * paced with artificial delays: a fast device should not be slowed down just
+ * to make progress indicators animate.
+ */
 export async function runBootChecks(
-  checks: BootCheck[], report: BootCheckReporter, signal: AbortSignal, pacingMs = 500,
+  checks: BootCheck[],
+  report: BootCheckReporter,
+  signal: AbortSignal,
 ): Promise<void> {
-  for (let index = 0; index < checks.length; index += 1) {
+  for (const check of checks) {
     assertNotAborted(signal);
-    const check = checks[index];
     report(check.id, 'checking');
+
     try {
       await check.verify();
       assertNotAborted(signal);
@@ -66,6 +63,5 @@ export async function runBootChecks(
       report(check.id, 'failed', message);
       throw new Error(check.file + ': ' + message);
     }
-    if (index < checks.length - 1) await pause(pacingMs, signal);
   }
 }
