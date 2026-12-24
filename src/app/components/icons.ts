@@ -20,6 +20,10 @@ const paths: Record<string, string> = {
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   'arrow-left': '<path d="m15 18-6-6 6-6"/>',
   'alert-circle': '<circle cx="12" cy="12" r="9"/><path d="M12 8v5m0 3h.01"/>',
+  'check-circle': '<circle cx="12" cy="12" r="9"/><path d="m8 12 2.5 2.5L16.5 9"/>',
+  'scan-search': '<path d="M3 7V5a2 2 0 0 1 2-2h2m10 0h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><circle cx="10.5" cy="10.5" r="3.5"/><path d="m13 13 4 4"/>',
+  history: '<path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5m4-1v5l3 2"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
 };
 
 export function icon(name: string, size = 20): string {

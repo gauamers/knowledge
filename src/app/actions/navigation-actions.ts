@@ -1,5 +1,6 @@
 import type { ActionRegistry } from '../core/action-registry';
 import type { AppRuntime } from '../core/runtime-contract';
+import { auditLibrary } from '../../domain/library-integrity';
 
 export function registerNavigationActions(actions: ActionRegistry, runtime: AppRuntime): void {
   actions.register('nav', (element) => {
@@ -12,6 +13,10 @@ export function registerNavigationActions(actions: ActionRegistry, runtime: AppR
       runtime.state.settingsSection = section;
       runtime.render();
     }
+  });
+  actions.register('run-library-check', () => {
+    runtime.state.integrityReport = auditLibrary(runtime.state.entries, runtime.state.collections);
+    runtime.render();
   });
   actions.register('settings-home', () => {
     runtime.state.settingsSection = 'home';

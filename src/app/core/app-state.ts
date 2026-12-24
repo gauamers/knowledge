@@ -1,5 +1,6 @@
 import type { AppSettings, AppView, BackupEnvelope, Collection, Definition, Entry, EntryDraft, PartOfSpeech } from '../../domain/types';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
+import type { LibraryIntegrityReport } from '../../domain/library-integrity';
 import { makeId } from '../../domain/validation';
 import { splitLines } from '../../domain/format';
 
@@ -19,6 +20,7 @@ export interface AppState {
   collections: Collection[];
   settings: AppSettings;
   settingsSection: SettingsSection;
+  integrityReport?: LibraryIntegrityReport;
   selectedId?: string;
   selectedCollectionId?: string;
   search: string;
