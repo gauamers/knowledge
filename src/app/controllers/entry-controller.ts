@@ -74,9 +74,10 @@ export class EntryController implements EntryMutationPort {
     const collectionIds = entry
       ? memberships.map((collection) => collection.id)
       : activeCollection ? [activeCollection.id] : [];
-    const activeCollection = state.collections.find((collection) => collection.id === state.selectedCollectionId)
-      ?? memberships[0];
-    const format: DictionaryFormat = activeCollection?.format === 'monograph' ? 'monograph' : 'compendium';
+    const dictionaryForFormat = entry
+      ? state.collections.find((collection) => collection.id === state.selectedCollectionId) ?? memberships[0]
+      : activeCollection;
+    const format: DictionaryFormat = dictionaryForFormat?.format === 'monograph' ? 'monograph' : 'compendium';
     const draft: EntryDraft = entry ? {
       term: entry.term,
       pronunciation: entry.pronunciation,
