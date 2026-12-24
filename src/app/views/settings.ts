@@ -3,6 +3,9 @@ import type { LibraryIntegrityReport } from '../../domain/library-integrity';
 import type { SettingsSection } from '../core/app-state';
 import { escapeHtml } from '../../domain/format';
 import { icon } from '../components/icons';
+import { renderCustomSelect } from '../components/custom-select';
+import { renderLanguageTagPicker } from '../components/language-tag-picker';
+import { THEME_REGISTRY, isInterfaceTheme } from '../../domain/theme-registry';
 
 type CategoryColour = 'blue' | 'green' | 'amber' | 'purple';
 
@@ -65,8 +68,6 @@ export function renderSettings(
   integrityReport?: LibraryIntegrityReport,
 ): string {
   const scale = String(settings.fontScale || 1);
-  const option = (value: string, label: string, selected: string) =>
-    '<option value="' + value + '"' + (selected === value ? ' selected' : '') + '>' + label + '</option>';
   const storageReady = storageMode === 'localstorage';
   const storageName = storageReady ? 'Local storage is available' : 'Local storage is unavailable';
   const storageDescription = storageReady
@@ -89,12 +90,13 @@ export function renderSettings(
       sectionButton('writing', 'languages', 'Writing & languages', 'Text direction and language tags', 'purple') +
       '</div></section></div>';
   } else if (section === 'appearance') {
-    const selectedTheme = settings.theme === 'light' ? 'light' : 'dark';
+    const selectedTheme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     content = backButton() + '<section class="settings-panel settings-panel--detail settings-appearance-panel">' +
       detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the entire app. Your choice is saved on this device and does not change your dictionary content.') +
       '<fieldset class="theme-picker"><legend>INTERFACE THEME</legend>' +
-        '<label class="theme-choice ' + (selectedTheme === 'dark' ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="dark"' + (selectedTheme === 'dark' ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--dark"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>Dark</strong><small>Pure black canvas with quiet graphite surfaces.</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>' +
-        '<label class="theme-choice ' + (selectedTheme === 'light' ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="light"' + (selectedTheme === 'light' ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--light"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>Light</strong><small>Soft white surfaces with clear, dark typography.</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>' +
+        Object.entries(THEME_REGISTRY).map(([themeId, theme]) =>
+          '<label class="theme-choice ' + (selectedTheme === themeId ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="' + escapeHtml(themeId) + '"' + (selectedTheme === themeId ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--' + escapeHtml(theme.preview) + '"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>' + escapeHtml(theme.label) + '</strong><small>' + escapeHtml(theme.description) + '</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>',
+        ).join('') +
       '</fieldset>' +
       '<p class="settings-footnote">The theme is applied immediately and remains active when you reopen Lexora on this device.</p></section>';
   } else if (section === 'storage') {
@@ -108,30 +110,34 @@ export function renderSettings(
   } else if (section === 'reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('type', 'amber', 'READING & ACCESSIBILITY', 'Make reading comfortable', 'Choose a presentation that works for you. These settings do not alter saved content.') +
-      '<label class="settings-field"><span>INTERFACE & READING TEXT SIZE</span><select data-setting-font>' +
-      option('0.9', 'Compact', scale) + option('1', 'Standard', scale) + option('1.12', 'Large', scale) + option('1.24', 'Extra large', scale) + option('1.4', 'Maximum', scale) +
-      '</select><small>This scales headings, labels, controls, navigation, and lexical content throughout the interface. Layouts reflow as text grows.</small></label>' +
-      '<label class="settings-field"><span>CONTENT TYPEFACE</span><select data-setting-content-font>' +
-      option('system', 'Device system (recommended)', settings.contentFont ?? 'system') +
-      option('serif', 'Serif', settings.contentFont ?? 'system') +
-      option('mono', 'Monospaced', settings.contentFont ?? 'system') +
-      '</select><small>Available fonts depend on your device. The system option includes fallbacks for a range of writing systems.</small></label>' +
-      '<label class="settings-field"><span>LINE SPACING</span><select data-setting-line-spacing>' +
-      option('compact', 'Compact', settings.lineSpacing ?? 'normal') +
-      option('normal', 'Comfortable', settings.lineSpacing ?? 'normal') +
-      option('relaxed', 'Relaxed', settings.lineSpacing ?? 'normal') +
-      '</select><small>Adjust the space between lines in dictionary content and previews.</small></label>' +
+      '<div class="settings-field"><span>INTERFACE & READING TEXT SIZE</span>' +
+      renderCustomSelect({ id: 'setting-font-scale', label: 'Text size', value: scale, attributes: 'data-setting-font', options: [
+        { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' }, { value: '1.4', label: 'Maximum' },
+      ] }) +
+      '<small>This scales headings, labels, controls, navigation, and lexical content throughout the interface. Layouts reflow as text grows.</small></div>' +
+      '<div class="settings-field"><span>CONTENT TYPEFACE</span>' +
+      renderCustomSelect({ id: 'setting-content-font', label: 'Content typeface', value: settings.contentFont ?? 'system', attributes: 'data-setting-content-font', options: [
+        { value: 'system', label: 'Device system (recommended)' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
+      ] }) +
+      '<small>Available fonts depend on your device. The system option includes fallbacks for a range of writing systems.</small></div>' +
+      '<div class="settings-field"><span>LINE SPACING</span>' +
+      renderCustomSelect({ id: 'setting-line-spacing', label: 'Line spacing', value: settings.lineSpacing ?? 'normal', attributes: 'data-setting-line-spacing', options: [
+        { value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Comfortable' }, { value: 'relaxed', label: 'Relaxed' },
+      ] }) +
+      '<small>Adjust the space between lines in dictionary content and previews.</small></div>' +
       '<div class="type-preview"><span class="eyebrow">MULTI-SCRIPT PREVIEW</span><p lang="en-CA">Words are the building blocks of thought.</p><p lang="ru" dir="auto">Пример текста</p><p lang="ar" dir="auto">مثال على النص</p><p lang="hi" dir="auto">पाठ का उदाहरण</p><p lang="ja" dir="auto">テキストの例</p><p lang="zh-Hans" dir="auto">中文示例</p><p lang="he" dir="auto">דוגמת טקסט</p></div></section>';
   } else if (section === 'writing') {
     const language = escapeHtml(settings.defaultLanguage || 'en-CA');
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('languages', 'purple', 'MULTILINGUAL WRITING', 'Write in any script', 'The interface language is fixed to Canadian English. This preference sets the default language for new entries; it does not restrict which characters you can use.') +
-      '<label class="settings-field"><span>DEFAULT LANGUAGE FOR NEW ENTRIES · BCP 47 TAG</span><input data-setting-language type="text" inputmode="text" maxlength="35" dir="ltr" list="lexora-languages" value="' + language + '" placeholder="e.g. ru, ar, hi, zh-Hans"><datalist id="lexora-languages"><option value="en-CA">English · Canada</option><option value="pt-BR">Portuguese · Brazil</option><option value="es-MX">Spanish · Mexico</option><option value="ru">Русский</option><option value="ar">العربية</option><option value="he">עברית</option><option value="hi">हिन्दी</option><option value="zh-Hans">中文 · 简体</option><option value="zh-Hant">中文 · 繁體</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="el">Ελληνικά</option><option value="uk">Українська</option><option value="bn">বাংলা</option><option value="th">ไทย</option></datalist><small>Enter any valid BCP 47 language tag. Examples: ru, ar-EG, zh-Hans, sr-Latn, or pa-Arab.</small></label>' +
-      '<label class="settings-field"><span>DEFAULT WRITING DIRECTION</span><select data-setting-direction>' +
-      option('auto', 'Automatic (recommended)', settings.writingDirection ?? 'auto') +
-      option('ltr', 'Left to right', settings.writingDirection ?? 'auto') +
-      option('rtl', 'Right to left', settings.writingDirection ?? 'auto') +
-      '</select><small>Automatic detects the direction of each term and text field independently.</small></label>' +
+      '<div class="settings-field"><label for="settings-language-tag">DEFAULT LANGUAGE FOR NEW ENTRIES · BCP 47 TAG</label><input id="settings-language-tag" data-setting-language type="text" inputmode="text" maxlength="35" dir="ltr" value="' + language + '" placeholder="e.g. ru, ar, hi, zh-Hans">' +
+      renderLanguageTagPicker('settings-language-tag') +
+      '<small>Enter any valid BCP 47 language tag. Examples: ru, ar-EG, zh-Hans, sr-Latn, or pa-Arab.</small></div>' +
+      '<div class="settings-field"><span>DEFAULT WRITING DIRECTION</span>' +
+      renderCustomSelect({ id: 'setting-writing-direction', label: 'Writing direction', value: settings.writingDirection ?? 'auto', attributes: 'data-setting-direction', options: [
+        { value: 'auto', label: 'Automatic (recommended)' }, { value: 'ltr', label: 'Left to right' }, { value: 'rtl', label: 'Right to left' },
+      ] }) +
+      '<small>Automatic detects the direction of each term and text field independently.</small></div>' +
       '<div class="script-support"><div><strong>Alphabets and writing systems</strong><small>Latin · Cyrillic · Arabic · Hebrew · Greek · Devanagari · CJK · and others supported by your device.</small></div><span>' + icon('check-circle', 20) + '</span></div>' +
       '<p class="settings-footnote">Content is stored as Unicode. The exact appearance of each script depends on the fonts available in your operating system or browser.</p></section>';
   } else {
