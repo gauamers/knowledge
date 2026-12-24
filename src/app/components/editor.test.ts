@@ -29,7 +29,7 @@ const draft: EntryDraft = {
 };
 
 describe('Deep Study editor layout', () => {
-  it('keeps secondary actions in the overflow menu and optional content folded', () => {
+  it('guides a Deep Study entry with visible meaning, usage, and relationship context', () => {
     const html = renderEditor({
       draft,
       collections: [],
@@ -37,17 +37,21 @@ describe('Deep Study editor layout', () => {
       writingDirection: 'auto',
       format: 'monograph',
     });
-    expect(html).toContain('editor-overflow-menu');
+    expect(html).toContain('Start with the word');
+    expect(html).toContain('Meanings &amp; usage');
     expect(html).toContain('data-action="add-meaning"');
-    expect(html).toContain('data-action="open-editor-organization"');
-    expect(html).toContain('Return to dictionary');
-    expect(html).toContain('word-optional-details');
-    expect(html).toContain('meaning-optional-details');
-    expect(html).toContain('editor-relation-library');
-    expect(html).not.toContain('add-meaning-button');
+    expect(html).toContain('A distinct sense of this word');
+    expect(html).toContain('name="meaning-context"');
+    expect(html).toContain('name="meaning-register"');
+    expect(html).toContain('field-guidance');
+    expect(html).toContain('Explore relationships');
+    expect(html).toContain('Synonyms');
+    expect(html).toContain('Phrasal verbs');
+    expect(html).toContain('Organise this word');
+    expect(html).not.toContain('editor-overflow-menu');
   });
 
-  it('keeps the form submit action connected to the sticky app footer and overflow menu', () => {
+  it('keeps Cancel and Save entry available in the fixed editor footer', () => {
     const html = renderEditor({
       draft,
       collections: [],
@@ -56,7 +60,9 @@ describe('Deep Study editor layout', () => {
       format: 'monograph',
     });
     expect(html).toContain('id="lexora-entry-form"');
-    expect(html).toContain('form="lexora-entry-form"');
     expect(html).toContain('editor-footer--app');
+    expect(html).toContain('type="button" data-action="close-modal">Cancel</button>');
+    expect(html).toContain('type="submit">');
+    expect(html).toContain('Save entry');
   });
 });
