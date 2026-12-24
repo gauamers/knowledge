@@ -25,7 +25,7 @@ export function renderEntry(entry: Entry): string {
     '</section>',
   ).join('');
 
-  const extras = [
+  const extras: Array<[string, string[]]> = [
     ['Flexões', entry.inflections],
     ['Colocações', entry.collocations],
     ['Expressões relacionadas', entry.phrases],
