@@ -11,7 +11,7 @@ const terms: LexicalRelation[] = [
 describe('relation browsing', () => {
   it('sorts terms alphabetically using the selected language locale', () => {
     expect(sortRelations(terms, 'en-CA').map((item) => item.term)).toEqual([
-      'bleed out', 'bite the dust', 'buy the farm', 'check out', 'die off', 'die out',
+      'bite the dust', 'bleed out', 'buy the farm', 'check out', 'die off', 'die out',
       'fade away', 'kick off', 'pass away', 'pass on', 'peg out', 'pop off',
     ]);
   });

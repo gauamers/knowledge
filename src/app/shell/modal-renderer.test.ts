@@ -40,7 +40,7 @@ describe('relationship browser panels', () => {
     expect(html).toContain('Phrasal verbs');
     expect(html).toContain('bleed out');
     expect(html).toContain('check out');
-    expect(html).toContain('Browse');
+    expect(html).toContain('Showing 1–8 of 10');
     expect(html).toContain('Page 1 of 2');
     expect(html).not.toContain('peg out');
   });
