@@ -1,6 +1,6 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 import type { LexoraStorageAdapter } from '../ports/storage-adapter';
-import { createEmptyLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
+import { readLocalLibrary, writeLocalLibrary } from '../local-library';
 
 export class LocalStorageAdapter implements LexoraStorageAdapter {
   readonly mode = 'localstorage' as const;
