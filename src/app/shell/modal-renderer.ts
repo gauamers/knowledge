@@ -1,6 +1,7 @@
 import type { AppModal, AppState } from '../core/app-state';
 import type { LexicalRelation, RelationGroupKey, RelationSense } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
+import { getDictionaryWordCount } from '../../domain/dictionary-format';
 import { paginateRelations, RELATION_PAGE_SIZE, sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
 import { renderEditor } from '../components/editor';
@@ -130,10 +131,8 @@ export function renderModal(modal: AppModal, state: AppState): string {
     const editingCollection = modal.collectionId
       ? state.collections.find((collection) => collection.id === modal.collectionId)
       : undefined;
-    const populatedEntries = editingCollection
-      ? state.entries.filter((entry) => editingCollection.entryIds.includes(entry.id))
-      : [];
-    const formatLocked = populatedEntries.length > 0;
+    const wordCount = editingCollection ? getDictionaryWordCount(editingCollection, state.entries) : 0;
+    const formatLocked = wordCount > 0;
     const selectedFormat = formatLocked
       ? editingCollection?.format === 'monograph' ? 'monograph' : 'compendium'
       : modal.draft.format;
