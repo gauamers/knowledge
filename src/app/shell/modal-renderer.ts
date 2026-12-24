@@ -146,7 +146,10 @@ export function renderModal(modal: AppModal, state: AppState): string {
             '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">Compact entries, concise meanings, examples, synonyms, and antonyms.</span></label>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'monograph' ? 'is-selected' : '') + '"><input type="radio" name="format" value="monograph"' + (selectedFormat === 'monograph' ? ' checked' : '') + '>' +
             '<span class="dictionary-format-choice__title">Deep Study</span><span class="dictionary-format-choice__description">Detailed meanings with browsable pages for synonyms, antonyms, phrasal verbs, and expressions.</span></label>' +
-        '</fieldset>';
+        '</fieldset>' +
+        '<p class="dictionary-format-note">' + (editing
+          ? 'This format can be changed only while the dictionary is empty. Adding a word locks the selection until every word is removed.'
+          : 'The selected format becomes locked when you add the first word. Remove all words to choose a different format.') + '</p>';
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
       '<span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'New dictionary') + '</h2>' +
       '<p>Choose a name and the way you want to work with its words.</p>' +
