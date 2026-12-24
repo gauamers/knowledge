@@ -6,6 +6,17 @@ export function registerNavigationActions(actions: ActionRegistry, runtime: AppR
     const view = element.dataset.view;
     if (view) runtime.navigate(view as Parameters<AppRuntime['navigate']>[0]);
   });
+  actions.register('settings-section', (element) => {
+    const section = element.dataset.section;
+    if (section === 'storage' || section === 'reading' || section === 'integrity') {
+      runtime.state.settingsSection = section;
+      runtime.render();
+    }
+  });
+  actions.register('settings-home', () => {
+    runtime.state.settingsSection = 'home';
+    runtime.render();
+  });
   actions.register('open-entry', (element) => {
     const id = element.dataset.id;
     if (!id) return;

@@ -3,7 +3,7 @@ import { renderSettings } from '../../views/settings';
 
 export const settingsFeature: PageFeature = {
   id: 'settings',
-  title: 'Dados & ajustes',
-  navigation: { label: 'Dados & ajustes', icon: 'settings' },
-  render: ({ state, storageMode }) => renderSettings(storageMode, state.settings),
+  title: 'Ajustes',
+  navigation: { label: 'Ajustes', icon: 'settings' },
+  render: ({ state, storageMode }) => renderSettings(storageMode, state.settings, state.settingsSection),
 };

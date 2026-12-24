@@ -4,6 +4,7 @@ import { makeId } from '../../domain/validation';
 import { splitLines } from '../../domain/format';
 
 export type ToastKind = 'success' | 'error' | 'info';
+export type SettingsSection = 'home' | 'storage' | 'reading' | 'integrity';
 
 export type AppModal =
   | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[] }
@@ -17,6 +18,7 @@ export interface AppState {
   entries: Entry[];
   collections: Collection[];
   settings: AppSettings;
+  settingsSection: SettingsSection;
   selectedId?: string;
   selectedCollectionId?: string;
   search: string;
@@ -36,6 +38,7 @@ export function createInitialState(): AppState {
     entries: [],
     collections: [],
     settings: { ...DEFAULT_APP_SETTINGS },
+    settingsSection: 'home',
     search: '',
     partOfSpeech: 'all',
     favouritesOnly: false,
