@@ -1356,3 +1356,46 @@ input[type="radio"]:focus-visible {
   font-size: calc(10px * var(--reading-scale));
   line-height: 1.6;
 }
+
+
+/* Dictionary model choices are custom controls, not platform radio widgets. */
+.dictionary-format-choices legend { color: var(--muted); }
+.dictionary-format-choice {
+  border-color: var(--line);
+  background: var(--surface);
+}
+.dictionary-format-choice.is-selected,
+.dictionary-format-choice:has(input:checked) {
+  border-color: var(--ink-soft);
+  background: var(--surface-raised);
+}
+.dictionary-format-choice input {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  appearance: none;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--surface);
+  accent-color: var(--ink);
+  cursor: pointer;
+}
+.dictionary-format-choice input::after {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--canvas);
+  content: "";
+  transform: scale(0);
+  transition: transform .12s ease;
+}
+.dictionary-format-choice input:checked {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+.dictionary-format-choice input:checked::after { transform: scale(1); }
+.dictionary-format-choice input:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
