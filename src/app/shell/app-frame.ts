@@ -3,7 +3,7 @@ import type { FeatureRegistry } from '../core/feature-registry';
 import { escapeHtml } from '../../domain/format';
 import { icon } from '../components/icons';
 
-function navigationItem(id: string, label: string, glyph: string, state: AppState): string {
+function navigationItem(id: string, label: string, glyph: string, state: AppState, mobile = false): string {
   const active = state.view === id || (id === 'dictionary' && state.view === 'entry');
   return '<button class="nav-item ' + (active ? 'is-active' : '') + '" data-action="nav" data-view="' + id + '">' +
     icon(glyph, mobile ? 30 : 19) + '<span>' + escapeHtml(label) + '</span></button>';
@@ -18,7 +18,7 @@ function renderNavigation(features: FeatureRegistry, state: AppState, mobile = f
       : mobile && feature.id === 'exercises' ? 'Prática'
       : mobile && feature.id === 'settings' ? 'Ajustes'
       : descriptor.label;
-    return navigationItem(feature.id, label, descriptor.icon, state);
+    return navigationItem(feature.id, label, descriptor.icon, state, mobile);
   }).join('');
 
   return mobile
