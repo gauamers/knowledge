@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { EntryController } from './entry-controller';
 import { createBlankDraft } from '../core/app-state';
 import type { AppRuntime } from '../core/runtime-contract';
@@ -69,4 +69,19 @@ describe('EntryController', () => {
       expect(runtime.state.modal.draft.definitions[0].phrasalVerbs?.[0].senses?.[0].text).toBe('');
     }
   });
+  it('refuses to open a new word editor outside a selected dictionary', () => {
+    const runtime = createRuntime();
+    const notify = vi.fn();
+    runtime.notify = notify;
+    runtime.state.view = 'dictionary';
+
+    new EntryController(runtime).openEditor();
+
+    expect(runtime.state.modal).toBeNull();
+    expect(notify).toHaveBeenCalledWith(
+      'Create or open a dictionary before adding a word. Words must belong to a dictionary.',
+      'error',
+    );
+  });
+
 });
