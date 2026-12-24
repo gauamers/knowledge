@@ -1,97 +1,210 @@
 .boot-splash {
-  display: flex;
+  display: grid;
   width: 100%;
   min-height: 100svh;
-  align-items: center;
-  justify-content: center;
+  place-items: center;
   overflow: hidden;
   padding: 28px 20px;
   text-align: center;
 }
 .boot-splash__content {
   display: flex;
-  width: min(100%, 520px);
+  width: min(100%, 610px);
   flex-direction: column;
   align-items: center;
-  gap: 25px;
-  transform: translateY(-5vh);
+  transform: translateY(-2vh);
+  animation: boot-arrive .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.boot-primary-line {
+  display: flex;
+  width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  white-space: nowrap;
 }
 .boot-splash__wordmark {
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(29px, 5vw, 37px);
-  font-weight: 600;
-  letter-spacing: .25em;
-  padding-left: .25em;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: .27em;
+  line-height: 1;
+  padding-left: .27em;
 }
-.boot-status-line { display: flex; min-height: 36px; align-items: center; justify-content: center; gap: 13px; }
 .boot-message {
+  max-width: min(65vw, 340px);
   margin: 0;
+  overflow: hidden;
   color: var(--ink-soft);
   font-size: clamp(12px, 2.5vw, 14px);
-  letter-spacing: .025em;
+  letter-spacing: .015em;
+  text-align: left;
+  text-overflow: ellipsis;
   opacity: .35;
   transform: translateY(3px);
-  transition: opacity .35s ease, transform .35s ease;
+  transition: opacity .3s ease, transform .3s ease;
 }
 .boot-message.is-visible { opacity: 1; transform: translateY(0); }
-.boot-clock {
-  margin: -13px 0 0;
-  color: var(--quiet);
-  font-size: 10px;
-  letter-spacing: .08em;
-  font-variant-numeric: tabular-nums;
+.boot-progress {
+  width: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--line-soft);
+  opacity: 0;
+  transition: width .55s ease, opacity .45s ease, margin .45s ease;
 }
-.boot-checks {
+.boot-progress__fill {
+  display: block;
+  width: 4%;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--rose-bright);
+  transition: width .45s cubic-bezier(.2,.75,.25,1);
+}
+.boot-details {
   display: grid;
-  width: min(100%, 390px);
-  gap: 9px;
-  margin: 2px 0 0;
-  padding: 15px 17px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: rgba(255,255,255,.018);
+  width: min(100%, 410px);
+  max-height: 0;
+  gap: 0;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0 solid var(--line-soft);
+  border-radius: 9px;
   list-style: none;
   text-align: left;
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
+  transition: max-height .55s ease, opacity .4s ease, transform .4s ease, margin .4s ease, padding .4s ease;
+}
+.boot-splash.boot-is-slow .boot-progress {
+  width: min(100%, 410px);
+  margin: 19px 0 14px;
+  opacity: 1;
+}
+.boot-splash.boot-is-slow .boot-details {
+  max-height: 300px;
+  margin: 0;
+  padding: 4px 0;
+  border-width: 1px 0 0;
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 .boot-check {
   display: grid;
-  grid-template-columns: 17px minmax(0, 1fr);
+  min-height: 42px;
+  grid-template-columns: 19px minmax(0, 1fr);
   align-items: center;
-  gap: 3px 9px;
+  gap: 0 10px;
+  padding: 7px 2px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.35;
 }
-.boot-check code { color: var(--ink-soft); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 10px; }
-.boot-check__detail { grid-column: 2; color: var(--quiet); font-size: 9px; }
-.boot-check__indicator { grid-row: span 2; color: var(--quiet); font-size: 15px; text-align: center; }
-.boot-check[data-status="checking"] .boot-check__indicator { color: var(--rose-bright); }
+.boot-check + .boot-check { border-top: 1px solid rgba(255,255,255,.035); }
+.boot-check__label { color: var(--ink-soft); font-size: 11px; letter-spacing: .01em; }
+.boot-check__detail { grid-column: 2; margin-top: 2px; color: var(--quiet); font-size: 9px; }
+.boot-check__indicator {
+  grid-row: span 2;
+  color: var(--quiet);
+  font-size: 15px;
+  text-align: center;
+}
+.boot-check[data-status="checking"] .boot-check__indicator { color: var(--rose-bright); animation: boot-pulse 1.05s ease-in-out infinite; }
 .boot-check[data-status="passed"] .boot-check__indicator { color: var(--sage); }
 .boot-check[data-status="failed"] .boot-check__indicator { color: var(--danger); }
+.boot-clock {
+  max-height: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--quiet);
+  font-size: 9px;
+  letter-spacing: .06em;
+  opacity: 0;
+  transition: max-height .3s ease, margin .3s ease, opacity .3s ease;
+}
+.boot-splash.boot-has-elapsed .boot-clock {
+  max-height: 20px;
+  margin-top: 12px;
+  opacity: 1;
+}
+.boot-spinner { position: relative; width: 17px; height: 17px; flex: 0 0 auto; border-radius: 50%; }
+.boot-spinner::before, .boot-spinner::after { position: absolute; inset: 0; border-radius: 50%; content: ""; }
+.boot-spinner::before { border: 1px solid rgba(240,233,229,.13); }
+.boot-spinner::after {
+  border: 1px solid transparent;
+  border-top-color: var(--rose-bright);
+  border-right-color: var(--rose-bright);
+  animation: lexora-spin .85s linear infinite;
+}
+@keyframes lexora-spin { to { transform: rotate(360deg); } }
+@keyframes boot-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
+@keyframes boot-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(-2vh); } }
+
 .boot-failure {
-  width: min(100% - 36px, 650px);
-  margin: 11vh auto 0;
-  padding: 30px;
-  border: 1px solid rgba(217,132,125,.32);
-  border-radius: 15px;
-  background: #191615;
-}
-.boot-failure__eyebrow { color: var(--danger); font-size: 10px; font-weight: 750; letter-spacing: .16em; }
-.boot-failure h1 { margin: 15px 0 12px; font-family: var(--serif); font-size: clamp(30px, 5vw, 42px); font-weight: 400; }
-.boot-failure p { color: var(--ink-soft); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
-.boot-failure__last { color: var(--rose-bright) !important; }
-.boot-failure button {
-  min-height: 43px;
-  margin-top: 8px;
-  padding: 0 17px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface-soft);
+  display: grid;
+  width: 100%;
+  min-height: 100svh;
+  place-items: center;
+  padding: 28px 24px;
   color: var(--ink);
-  cursor: pointer;
 }
+.boot-failure__content { width: min(100%, 460px); text-align: left; }
+.boot-failure__eyebrow {
+  display: block;
+  margin-bottom: 15px;
+  color: var(--danger);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .17em;
+}
+.boot-failure h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: clamp(25px, 5vw, 32px);
+  font-weight: 400;
+  letter-spacing: -.025em;
+  line-height: 1.18;
+}
+.boot-failure p { color: var(--ink-soft); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.boot-failure__description { margin: 13px 0 5px; }
+.boot-failure__last { margin: 0 0 12px; color: var(--muted) !important; font-size: 10px !important; }
+.boot-failure__diagnostic { width: 100%; padding: 11px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; }
+.boot-failure__diagnostic summary { cursor: pointer; list-style: none; }
+.boot-failure__diagnostic summary::after { content: '+'; float: right; color: var(--quiet); }
+.boot-failure__diagnostic[open] summary::after { content: '−'; }
+.boot-failure__diagnostic code { display: block; margin-top: 10px; color: var(--ink-soft); font-family: ui-monospace,monospace; font-size: 10px; overflow-wrap: anywhere; }
+.boot-failure__actions { margin-top: 18px; }
+.boot-retry {
+  min-height: 39px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .18s ease, border-color .18s ease;
+}
+.boot-retry:hover { border-color: var(--rose); background: var(--rose-wash); }
 @media (max-width: 560px) {
-  .boot-splash__content { gap: 21px; transform: translateY(-3vh); }
-  .boot-checks { padding: 13px; }
+  .boot-splash { padding: 24px 17px; }
+  .boot-splash__content { transform: translateY(-1vh); }
+  .boot-primary-line { gap: 10px; }
+  .boot-splash__wordmark { font-size: 13px; letter-spacing: .21em; padding-left: .21em; }
+  .boot-message { max-width: min(59vw, 255px); font-size: 11px; }
+  .boot-spinner { width: 15px; height: 15px; }
+  .boot-check { min-height: 41px; }
+  .boot-failure { padding: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .boot-spinner::after { animation: none; opacity: .8; }
+  .boot-message, .boot-details, .boot-progress { transition: none; }
+  .boot-splash__content { animation: none; }
 }

@@ -11,8 +11,6 @@
   .sidebar { display: none; }
   .main-shell { margin-left: 0; padding-bottom: 76px; }
   .topbar { height: var(--topbar-height); gap: 12px; padding: 0 18px; }
-  .mobile-brand { display: flex; align-items: center; gap: 9px; font-size: 10px; letter-spacing: .13em; }
-  .mobile-brand .brand-mark { width: 31px; height: 31px; font-size: 21px; }
   .breadcrumb { display: none; }
   .top-search { width: auto; flex: 1; margin-left: auto; }
   .top-search input { height: 39px; }
@@ -38,7 +36,6 @@
 @media (max-width: 560px) {
   body { font-size: 14px; }
   .topbar { gap: 9px; padding: 0 12px; }
-  .mobile-brand strong { display: none; }
   .top-search { padding: 0 9px; gap: 7px; }
   .top-search input { font-size: 11px; }
   .page-view { padding: 22px 14px 40px; }

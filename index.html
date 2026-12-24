@@ -12,59 +12,82 @@
     <title>Lexora — Personal Lexical Library</title>
     <style>
       *,*::before,*::after{box-sizing:border-box}
-      html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,sans-serif}
+      html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
       html.is-booting,body.is-booting{height:100%;overflow:hidden}
       #app{width:100%;min-height:100svh}
-      .boot-splash{width:100%;height:100svh;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:28px 20px;text-align:center}
-      .boot-splash__content{display:flex;flex-direction:column;align-items:center;gap:25px;transform:translateY(-5vh)}
-      .boot-splash__wordmark{font-family:Georgia,serif;font-size:clamp(29px,5vw,37px);font-weight:600;letter-spacing:.25em;padding-left:.25em}
-      .boot-status-line{display:flex;min-height:36px;align-items:center;justify-content:center;gap:13px}
-      .boot-spinner{position:relative;width:23px;height:23px;flex:0 0 auto;border-radius:50%}
+      .boot-splash{display:grid;width:100%;min-height:100svh;place-items:center;overflow:hidden;padding:28px 20px;text-align:center}
+      .boot-splash__content{display:flex;width:min(100%,610px);flex-direction:column;align-items:center;transform:translateY(-2vh)}
+      .boot-primary-line{display:flex;width:100%;min-height:38px;align-items:center;justify-content:center;gap:15px;white-space:nowrap}
+      .boot-splash__wordmark{color:#f0e9e5;font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;letter-spacing:.27em;line-height:1;padding-left:.27em}
+      .boot-spinner{position:relative;width:17px;height:17px;flex:0 0 auto;border-radius:50%}
       .boot-spinner::before,.boot-spinner::after{position:absolute;inset:0;border-radius:50%;content:""}
       .boot-spinner::before{border:1px solid rgba(240,233,229,.13)}
       .boot-spinner::after{border:1px solid transparent;border-top-color:#e3a3bd;border-right-color:#e3a3bd;animation:lexora-spin .85s linear infinite}
       @keyframes lexora-spin{to{transform:rotate(360deg)}}
-      .boot-message{margin:0;color:#c5bcb7;font-size:13px;opacity:1}
-      .boot-clock{margin:-13px 0 0;color:#655c58;font-size:10px;letter-spacing:.08em}
-      .boot-checks{display:grid;width:min(100%,390px);gap:9px;margin:2px 0 0;padding:15px 17px;border:1px solid #2b2726;border-radius:12px;background:rgba(255,255,255,.018);list-style:none;text-align:left}
-      .boot-check{display:grid;grid-template-columns:17px minmax(0,1fr);align-items:center;gap:3px 9px;color:#8b817d;font-size:10px;line-height:1.35}
-      .boot-check code{color:#c5bcb7;font-family:ui-monospace,monospace;font-size:10px}
-      .boot-check__detail{grid-column:2;color:#655c58;font-size:9px}
+      .boot-message{max-width:min(65vw,340px);margin:0;overflow:hidden;color:#c5bcb7;font-size:clamp(12px,2.5vw,14px);letter-spacing:.015em;text-align:left;text-overflow:ellipsis;opacity:.35;transform:translateY(3px);transition:opacity .3s ease,transform .3s ease}
+      .boot-message.is-visible{opacity:1;transform:translateY(0)}
+      .boot-progress{width:0;height:2px;overflow:hidden;border-radius:99px;background:#2b2726;opacity:0;transition:width .55s ease,opacity .45s ease,margin .45s ease}
+      .boot-progress__fill{display:block;width:4%;height:100%;border-radius:inherit;background:#e3a3bd;transition:width .45s cubic-bezier(.2,.75,.25,1)}
+      .boot-details{display:grid;width:min(100%,410px);max-height:0;gap:0;overflow:hidden;margin:0;padding:0;border:0 solid #2b2726;border-radius:9px;list-style:none;text-align:left;opacity:0;transform:translateY(-5px);pointer-events:none;transition:max-height .55s ease,opacity .4s ease,transform .4s ease,margin .4s ease,padding .4s ease}
+      .boot-splash.boot-is-slow .boot-progress{width:min(100%,410px);margin:19px 0 14px;opacity:1}
+      .boot-splash.boot-is-slow .boot-details{max-height:300px;margin:0;padding:4px 0;border-width:1px 0 0;opacity:1;transform:translateY(0);pointer-events:auto}
+      .boot-check{display:grid;min-height:42px;grid-template-columns:19px minmax(0,1fr);align-items:center;gap:0 10px;padding:7px 2px;color:#8b817d;font-size:11px;line-height:1.35}
+      .boot-check+.boot-check{border-top:1px solid rgba(255,255,255,.035)}
+      .boot-check__label{color:#c5bcb7;font-size:11px;letter-spacing:.01em}
+      .boot-check__detail{grid-column:2;margin-top:2px;color:#655c58;font-size:9px}
       .boot-check__indicator{grid-row:span 2;color:#655c58;font-size:15px;text-align:center}
-      .boot-failure{width:min(100% - 36px,650px);margin:11vh auto 0;padding:30px;border:1px solid rgba(217,132,125,.32);border-radius:15px;background:#191615;color:#f0e9e5}
-      .boot-failure h1{font-family:Georgia,serif;font-size:clamp(30px,5vw,42px);font-weight:400}
+      .boot-check[data-status="checking"] .boot-check__indicator{color:#e3a3bd;animation:boot-pulse 1.05s ease-in-out infinite}
+      .boot-check[data-status="passed"] .boot-check__indicator{color:#9eae96}
+      .boot-check[data-status="failed"] .boot-check__indicator{color:#d9847d}
+      @keyframes boot-pulse{0%,100%{opacity:.45}50%{opacity:1}}
+      .boot-clock{max-height:0;margin:0;overflow:hidden;color:#655c58;font-size:9px;letter-spacing:.06em;opacity:0;transition:max-height .3s ease,margin .3s ease,opacity .3s ease}
+      .boot-splash.boot-has-elapsed .boot-clock{max-height:20px;margin-top:12px;opacity:1}
+      .boot-failure{display:grid;width:100%;min-height:100svh;place-items:center;padding:28px 24px;color:#f0e9e5}
+      .boot-failure__content{width:min(100%,460px);text-align:left}
+      .boot-failure__eyebrow{display:block;margin-bottom:15px;color:#d9847d;font-size:9px;font-weight:700;letter-spacing:.17em}
+      .boot-failure h1{margin:0;font-family:Georgia,serif;font-size:clamp(25px,5vw,32px);font-weight:400;letter-spacing:-.025em;line-height:1.18}
       .boot-failure p{color:#c5bcb7;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
-      .boot-failure button{min-height:43px;margin-top:8px;padding:0 17px;border:1px solid #393230;border-radius:9px;background:#252120;color:#f0e9e5}
-      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:none;opacity:.8}}
+      .boot-failure__description{margin:13px 0 5px}
+      .boot-failure__last{margin:0 0 12px;color:#8b817d!important;font-size:10px!important}
+      .boot-failure__diagnostic{width:100%;padding:11px 0;border-top:1px solid #2b2726;border-bottom:1px solid #2b2726;color:#8b817d;font-size:10px}
+      .boot-failure__diagnostic summary{cursor:pointer;list-style:none}
+      .boot-failure__diagnostic summary::after{content:"+";float:right;color:#655c58}
+      .boot-failure__diagnostic[open] summary::after{content:"−"}
+      .boot-failure__diagnostic code{display:block;margin-top:10px;color:#c5bcb7;font-family:ui-monospace,monospace;font-size:10px;overflow-wrap:anywhere}
+      .boot-failure__actions{margin-top:18px}
+      .boot-retry{min-height:39px;padding:0 15px;border:1px solid #393230;border-radius:7px;background:transparent;color:#f0e9e5;font:inherit;font-size:11px;cursor:pointer}
+      @media(max-width:560px){.boot-splash{padding:24px 17px}.boot-primary-line{gap:10px}.boot-splash__wordmark{font-size:13px;letter-spacing:.21em;padding-left:.21em}.boot-message{max-width:min(59vw,255px);font-size:11px}.boot-spinner{width:15px;height:15px}.boot-failure{padding:24px}}
+      @media(prefers-reduced-motion:reduce){.boot-spinner::after{animation:none;opacity:.8}.boot-message,.boot-details,.boot-progress{transition:none}}
     </style>
   </head>
   <body class="is-booting">
     <div id="app" aria-live="polite">
       <main class="boot-splash" role="status" aria-label="A preparar a Lexora">
         <div class="boot-splash__content">
-          <strong class="boot-splash__wordmark">LEXORA</strong>
-          <div class="boot-status-line">
+          <div class="boot-primary-line">
+            <strong class="boot-splash__wordmark">LEXORA</strong>
             <span class="boot-spinner" aria-hidden="true"></span>
-            <p class="boot-message" data-boot-message>A carregar o pacote principal…</p>
+            <p class="boot-message is-visible" data-boot-message>A preparar a tua biblioteca lexical…</p>
           </div>
-          <p class="boot-clock" data-boot-clock>Prazo máximo: 30 segundos</p>
-          <ul class="boot-checks" aria-label="Verificações de inicialização">
-            <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/app/app.ts</code><span class="boot-check__detail">Runtime e ponto de entrada</span>
+          <div class="boot-progress" aria-hidden="true"><span class="boot-progress__fill" data-boot-progress></span></div>
+          <ul class="boot-details" data-boot-details aria-label="Etapas de preparação">
+            <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-label="Aplicação" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Aplicação</span><span class="boot-check__detail">Ponto de entrada e estrutura principal</span>
             </li>
-            <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/app/features/registry.ts</code><span class="boot-check__detail">Registro de recursos independentes</span>
+            <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-label="Funcionalidades" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Funcionalidades</span><span class="boot-check__detail">Módulos independentes e comunicação</span>
             </li>
-            <li class="boot-check" data-boot-check="storage" data-file="src/data/factory.ts" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/data/factory.ts</code><span class="boot-check__detail">Contrato de armazenamento</span>
+            <li class="boot-check" data-boot-check="storage" data-file="src/data/factory.ts" data-label="Biblioteca local" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Biblioteca local</span><span class="boot-check__detail">Acesso e leitura dos dados</span>
             </li>
-            <li class="boot-check" data-boot-check="domain" data-file="src/domain/format.ts" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/domain/format.ts</code><span class="boot-check__detail">Funções essenciais do domínio</span>
+            <li class="boot-check" data-boot-check="domain" data-file="src/domain/format.ts" data-label="Conteúdo lexical" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Conteúdo lexical</span><span class="boot-check__detail">Validação e regras de organização</span>
             </li>
-            <li class="boot-check" data-boot-check="styles" data-file="src/styles/index.css" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><code>src/styles/index.css</code><span class="boot-check__detail">Carregamento das folhas de estilo</span>
+            <li class="boot-check" data-boot-check="styles" data-file="src/styles/index.css" data-label="Interface" data-status="pending">
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Interface</span><span class="boot-check__detail">Estilos e experiência de leitura</span>
             </li>
           </ul>
+          <p class="boot-clock" data-boot-clock></p>
         </div>
       </main>
     </div>
@@ -73,28 +96,22 @@
         const root = document.getElementById('app');
         const startedAt = Date.now();
         const messages = [
-          'A carregar o pacote principal…',
-          'A aguardar a entrada JavaScript de produção…',
-          'A verificar os módulos independentes…',
-          'A conferir a comunicação entre componentes…',
-          'A preparar a biblioteca local…',
-          'A finalizar a interface…'
+          'A preparar a tua biblioteca lexical…',
+          'A aguardar a aplicação…',
+          'A verificar os componentes essenciais…',
+          'A confirmar a comunicação entre módulos…',
+          'A preparar o espaço de trabalho…'
         ];
-        if ('caches' in window) {
-          void caches.keys().then((keys) => Promise.all(keys
-            .filter((key) => key.startsWith('lexora-shell-'))
-            .map((key) => caches.delete(key)))).catch(() => undefined);
-        }
-        if ('serviceWorker' in navigator) {
-          void navigator.serviceWorker.getRegistrations().then((registrations) => Promise.all(
-            registrations.filter((registration) => new URL(registration.scope).pathname.startsWith('/lexora/'))
-              .map((registration) => registration.unregister())
-          )).catch(() => undefined);
-        }
-
-        let messageIndex = 0;
         const message = root?.querySelector('[data-boot-message]');
         const clock = root?.querySelector('[data-boot-clock]');
+        const splash = root?.querySelector('.boot-splash');
+
+        // Reveal details only when startup is no longer immediate.
+        const slowReveal = window.setTimeout(() => {
+          root?.querySelector('.boot-splash')?.classList.add('boot-is-slow');
+        }, 2800);
+
+        let messageIndex = 0;
         const messageTimer = window.setInterval(() => {
           if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_MANAGED) {
             window.clearInterval(messageTimer);
@@ -108,14 +125,19 @@
           if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
             window.clearInterval(watchdog);
             window.clearInterval(messageTimer);
+            window.clearTimeout(slowReveal);
             return;
           }
-          const remaining = Math.max(0, 30000 - (Date.now() - startedAt));
-          if (clock) clock.textContent = 'Prazo máximo: ' + Math.ceil(remaining / 1000) + ' segundos';
+          const elapsed = Date.now() - startedAt;
+          if (elapsed >= 6500 && splash) splash.classList.add('boot-has-elapsed');
+          if (clock && elapsed >= 6500) clock.textContent = 'A preparar há ' + Math.floor(elapsed / 1000) + ' segundos';
+
+          const remaining = Math.max(0, 30000 - elapsed);
           if (remaining > 0) return;
 
           window.clearInterval(watchdog);
           window.clearInterval(messageTimer);
+          window.clearTimeout(slowReveal);
           window.__LEXORA_BOOT_TIMED_OUT = true;
           window.__LEXORA_BOOT_ABORT?.();
           document.documentElement.classList.remove('is-booting');
@@ -129,42 +151,44 @@
           const pending = root.querySelector('[data-boot-check][data-status="pending"]');
           const current = checking || pending;
           const stageMessage = message?.textContent || 'O pacote principal não respondeu.';
-          const currentFile = managed
-            ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts')
-            : '/lexora/assets/*.js';
+          const currentFile = managed ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts') : '/lexora/assets/*.js';
           const currentDetail = managed
-            ? (current?.querySelector('.boot-check__detail')?.textContent || stageMessage)
-            : 'O bundle JavaScript de produção não iniciou';
+            ? (current?.querySelector('.boot-check__label')?.textContent || stageMessage)
+            : 'O pacote principal não iniciou';
           const lastFile = lastPassed?.getAttribute('data-file') || (managed ? 'Nenhum módulo foi confirmado' : 'Apenas o HTML inicial');
+
           const failure = document.createElement('main');
           failure.className = 'boot-failure';
           failure.setAttribute('role', 'alert');
-
+          const content = document.createElement('div');
+          content.className = 'boot-failure__content';
           const eyebrow = document.createElement('span');
           eyebrow.className = 'boot-failure__eyebrow';
-          eyebrow.textContent = 'LEXORA · TEMPO ESGOTADO';
+          eyebrow.textContent = 'INICIALIZAÇÃO INTERROMPIDA';
           const title = document.createElement('h1');
-          title.textContent = 'A inicialização ultrapassou 30 segundos.';
+          title.textContent = 'Não foi possível abrir a biblioteca.';
           const detail = document.createElement('p');
+          detail.className = 'boot-failure__description';
           detail.textContent = managed
-            ? 'A aplicação iniciou, mas não concluiu a etapa pendente dentro do limite.'
-            : 'O HTML abriu, mas o JavaScript de produção não iniciou. Isto não é uma falha do armazenamento local.';
-          const active = document.createElement('p');
-          active.textContent = 'Etapa sem confirmação: ' + currentDetail + ' (' + currentFile + ').';
-          const last = document.createElement('p');
-          last.className = 'boot-failure__last';
-          last.textContent = 'Último módulo confirmado: ' + lastFile + '.';
-          const messageLine = document.createElement('p');
-          messageLine.textContent = 'Última mensagem: ' + stageMessage;
-          const note = document.createElement('p');
-          note.textContent = managed
-            ? 'A inicialização foi interrompida. Os dados locais não foram apagados por esta falha.'
-            : 'Verifica a publicação do Vite no GitHub Pages. Os dados locais não são a causa desta falha.';
+            ? 'A preparação ultrapassou o limite de 30 segundos. A espera foi interrompida.'
+            : 'A página abriu, mas o pacote JavaScript não respondeu. Esta falha ocorreu antes do armazenamento local.';
+          const technicalDetails = document.createElement('details');
+          technicalDetails.className = 'boot-failure__diagnostic';
+          const summary = document.createElement('summary');
+          summary.textContent = 'Ver diagnóstico';
+          const technical = document.createElement('code');
+          technical.textContent = 'Etapa: ' + currentDetail + ' (' + currentFile + '). Último módulo confirmado: ' + lastFile + '. Última mensagem: ' + stageMessage;
+          technicalDetails.append(summary, technical);
+          const actions = document.createElement('div');
+          actions.className = 'boot-failure__actions';
           const retry = document.createElement('button');
+          retry.className = 'boot-retry';
           retry.type = 'button';
-          retry.textContent = 'Recarregar Lexora';
+          retry.textContent = 'Tentar novamente';
           retry.addEventListener('click', () => window.location.reload());
-          failure.append(eyebrow, title, detail, active, last, messageLine, note, retry);
+          actions.append(retry);
+          content.append(eyebrow, title, detail, technicalDetails, actions);
+          failure.append(content);
           root.replaceChildren(failure);
         }, 250);
       })();
