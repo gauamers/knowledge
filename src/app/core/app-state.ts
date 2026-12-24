@@ -82,7 +82,7 @@ export function createBlankDraft(settings: AppSettings): EntryDraft {
     term: '',
     pronunciation: '',
     language: settings.defaultLanguage,
-    partOfSpeech: 'verb',
+    partOfSpeech: 'unspecified',
     level: '',
     definitions: [createBlankDefinition()],
     inflections: [],
