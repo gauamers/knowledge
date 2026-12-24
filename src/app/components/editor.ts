@@ -3,6 +3,8 @@ import type {
 } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
 import { icon } from './icons';
+import { renderCustomSelect } from './custom-select';
+import { renderLanguageTagPicker } from './language-tag-picker';
 
 interface EditorOptions {
   draft: EntryDraft;
@@ -20,11 +22,6 @@ const parts = [
   ['pronoun', 'Pronoun'], ['preposition', 'Preposition'], ['conjunction', 'Conjunction'],
   ['interjection', 'Interjection'], ['phrase', 'Phrase'], ['other', 'Other'], ['unspecified', 'Not specified yet'],
 ];
-const languages = [
-  ['en-CA', 'English · Canada'], ['pt-BR', 'Portuguese · Brazil'], ['es-MX', 'Spanish · Mexico'],
-  ['ru', 'Русский'], ['ar', 'العربية'], ['he', 'עברית'], ['hi', 'हिन्दी'], ['zh-Hans', '中文 · 简体'],
-  ['zh-Hant', '中文 · 繁體'], ['ja', '日本語'], ['ko', '한국어'], ['el', 'Ελληνικά'], ['uk', 'Українська'],
-];
 const relationGroups: Array<{ key: RelationGroupKey; label: string; description: string }> = [
   { key: 'synonyms', label: 'Synonyms', description: 'Words with a similar meaning.' },
   { key: 'antonyms', label: 'Antonyms', description: 'Words with an opposite meaning.' },
@@ -33,10 +30,6 @@ const relationGroups: Array<{ key: RelationGroupKey; label: string; description:
   { key: 'collocations', label: 'Collocations', description: 'Words that naturally occur together.' },
   { key: 'wordFamily', label: 'Word family', description: 'Related forms and derivatives.' },
 ];
-
-function options(items: string[][], selected: string): string {
-  return items.map(([value, label]) => '<option value="' + value + '"' + (value === selected ? ' selected' : '') + '>' + label + '</option>').join('');
-}
 
 function compactRelations(items: LexicalRelation[]): string {
   return items.map((item) => item.term + (item.nuance ? ' | ' + item.nuance : '')).join('\n');
@@ -104,7 +97,10 @@ function renderRelationRow(
         '<label class="form-field"><span>REGISTER</span><input data-relation-field="register" dir="' + direction + '" value="' + escapeHtml(relation.register ?? '') + '" placeholder="informal, literary, humorous…"></label>' +
         '<label class="form-field"><span>REGION / VARIETY</span><input data-relation-field="region" dir="' + direction + '" value="' + escapeHtml(relation.region ?? '') + '" placeholder="chiefly British, North American…"></label>' +
       '</div>' +
-      '<label class="form-field"><span>PART OF SPEECH</span><select data-relation-field="partOfSpeech">' + options([['','Not specified'], ...parts], relation.partOfSpeech ?? '') + '</select></label>' +
+      '<div class="form-field"><span>PART OF SPEECH</span>' +
+        renderCustomSelect({ id: 'relation-pos-' + meaningIndex + '-' + relationIndex, label: 'Related word part of speech', value: relation.partOfSpeech ?? '', attributes: 'data-relation-field="partOfSpeech"', options: [
+          { value: '', label: 'Not specified' }, ...parts.map(([value, label]) => ({ value, label })),
+        ] }) + '</div>' +
       '<div class="form-columns form-columns--relations">' +
         '<label class="form-field"><span>PRONUNCIATION</span><input data-relation-field="pronunciation" dir="' + direction + '" value="' + escapeHtml(relation.pronunciation ?? '') + '" placeholder="/pɑːs əˈweɪ/"></label>' +
         '<label class="form-field"><span>LANGUAGE TAG</span><input data-relation-field="language" dir="ltr" value="' + escapeHtml(relation.language ?? '') + '" placeholder="en-CA, en-GB…"></label>' +
@@ -200,8 +196,11 @@ export function renderEditor(optionsValue: EditorOptions): string {
           '<div class="editor-section-heading"><div><span class="eyebrow">THE HEADWORD</span><h3>Start with the word</h3><p class="section-guidance">Record the exact word or expression, then identify the variety of language and its grammatical role.</p></div></div>' +
           '<label class="form-field form-field--wide"><span>WORD OR EXPRESSION <b>*</b></span><input class="editor-headword-input" dir="' + optionsValue.writingDirection + '" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. to die"></label>' +
           '<div class="form-columns form-columns--identity">' +
-            '<label class="form-field"><span>LANGUAGE</span><input name="language" type="text" dir="ltr" list="lexora-editor-languages" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA"><datalist id="lexora-editor-languages">' + options(languages, draft.language) + '</datalist></label>' +
-            '<label class="form-field"><span>PART OF SPEECH</span><select name="partOfSpeech">' + options(parts, draft.partOfSpeech) + '</select></label>' +
+            '<div class="form-field"><label for="entry-language-tag"><span>LANGUAGE · BCP 47 TAG</span></label><input id="entry-language-tag" name="language" type="text" dir="ltr" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA">' +
+              renderLanguageTagPicker('entry-language-tag') + '</div>' +
+            '<div class="form-field"><span>PART OF SPEECH</span>' +
+              renderCustomSelect({ id: 'entry-part-of-speech', name: 'partOfSpeech', label: 'Part of speech', value: draft.partOfSpeech, options: parts.map(([value, label]) => ({ value, label })) }) +
+            '</div>' +
           '</div>' +
           '<label class="form-field pronunciation-field"><span>PRONUNCIATION <small>OPTIONAL</small></span><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"><small class="field-guidance">Use phonetic notation when you know it. Never guess a pronunciation.</small></label>' +
         '</section>' +
