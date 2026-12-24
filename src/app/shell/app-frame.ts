@@ -6,7 +6,7 @@ import { icon } from '../components/icons';
 function navigationItem(id: string, label: string, glyph: string, state: AppState): string {
   const active = state.view === id || (id === 'dictionary' && state.view === 'entry');
   return '<button class="nav-item ' + (active ? 'is-active' : '') + '" data-action="nav" data-view="' + id + '">' +
-    icon(glyph, 19) + '<span>' + escapeHtml(label) + '</span></button>';
+    icon(glyph, mobile ? 30 : 19) + '<span>' + escapeHtml(label) + '</span></button>';
 }
 
 function renderNavigation(features: FeatureRegistry, state: AppState, mobile = false): string {

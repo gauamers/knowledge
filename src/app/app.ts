@@ -77,6 +77,7 @@ export class LexoraApp implements AppRuntime {
   navigate(view: AppView): void {
     const next: AppView = this.features.has(view) ? view : 'library';
     this.state.view = next;
+    if (next === 'settings') this.state.settingsSection = 'home';
     this.state.modal = null;
     if (next === 'dictionary') this.state.selectedId = undefined;
     if (next === 'library') this.state.selectedCollectionId = undefined;
