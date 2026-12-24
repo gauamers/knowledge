@@ -60,7 +60,21 @@ export class CollectionController {
     const name = String(formData.get('name') ?? '').trim();
     const description = String(formData.get('description') ?? '').trim();
     const colour = String(formData.get('colour') ?? 'blue');
-    const format: DictionaryFormat = formData.get('format') === 'monograph' ? 'monograph' : 'compendium';
+    const previous = modal.collectionId
+      ? this.runtime.state.collections.find((item) => item.id === modal.collectionId)
+      : undefined;
+    const populatedEntries = previous
+      ? this.runtime.state.entries.filter((entry) => previous.entryIds.includes(entry.id))
+      : [];
+    const formatLocked = populatedEntries.length > 0;
+    const requestedFormat = formData.get('format') === 'monograph' ? 'monograph' : 'compendium';
+    if (formatLocked && requestedFormat !== (previous?.format === 'monograph' ? 'monograph' : 'compendium')) {
+      this.runtime.notify('This dictionary already contains words. Remove every word before changing its format.', 'error');
+      return;
+    }
+    const format: DictionaryFormat = formatLocked
+      ? previous?.format === 'monograph' ? 'monograph' : 'compendium'
+      : requestedFormat;
     if (!name) {
       this.runtime.notify('Enter a name for this dictionary before saving it.', 'error');
       return;
@@ -71,9 +85,6 @@ export class CollectionController {
     }
 
     try {
-      const previous = modal.collectionId
-        ? this.runtime.state.collections.find((item) => item.id === modal.collectionId)
-        : undefined;
       const collection: Collection = {
         id: previous?.id ?? makeId('collection'),
         name,
