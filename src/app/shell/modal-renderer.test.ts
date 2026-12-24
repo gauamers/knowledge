@@ -79,4 +79,57 @@ describe('relationship browser panels', () => {
     expect(html).toContain('OTHER RECORDED SENSES');
     expect(html).toContain('We checked out before noon.');
   });
+  it('locks the selected dictionary format while at least one word remains inside it', () => {
+    const collection = {
+      id: 'dictionary-1',
+      name: 'Deep vocabulary',
+      description: '',
+      colour: 'blue',
+      format: 'monograph' as const,
+      entryIds: ['entry-to-die'],
+      createdAt: '2026-01-01',
+      updatedAt: '2026-01-01',
+    };
+    const modal: AppModal = {
+      type: 'collection',
+      collectionId: collection.id,
+      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph' },
+    };
+    const html = renderModal(modal, {
+      ...state,
+      collections: [collection],
+    } as AppState);
+    expect(html).toContain('FORMAT LOCKED');
+    expect(html).toContain('Deep Study');
+    expect(html).toContain('contains 1 word');
+    expect(html).toContain('name="format" value="monograph"');
+    expect(html).not.toContain('type="radio" name="format"');
+  });
+
+  it('allows the dictionary format to be changed again after the dictionary becomes empty', () => {
+    const collection = {
+      id: 'dictionary-empty',
+      name: 'Empty dictionary',
+      description: '',
+      colour: 'blue',
+      format: 'monograph' as const,
+      entryIds: [],
+      createdAt: '2026-01-01',
+      updatedAt: '2026-01-01',
+    };
+    const modal: AppModal = {
+      type: 'collection',
+      collectionId: collection.id,
+      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph' },
+    };
+    const html = renderModal(modal, {
+      ...state,
+      collections: [collection],
+    } as AppState);
+    expect(html).toContain('class="dictionary-format-choices"');
+    expect(html).toContain('type="radio" name="format" value="compendium"');
+    expect(html).toContain('type="radio" name="format" value="monograph"');
+    expect(html).not.toContain('FORMAT LOCKED');
+  });
+
 });
