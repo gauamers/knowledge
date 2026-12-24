@@ -21,6 +21,7 @@ export function registerCollectionActions(
   });
   actions.register('delete-collection', (element) => {
     const id = element.dataset.id;
+    if (!id) return;
     const collection = runtime.state.collections.find((item) => item.id === id);
     if (!collection) return;
     runtime.state.modal = { type: 'delete-collection', collectionId: id };
