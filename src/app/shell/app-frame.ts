@@ -39,7 +39,7 @@ export function renderAppFrame(
     '<label class="search-field top-search">' + icon('search', 18) +
     '<input data-focus="global-search" data-global-search="true" type="search" value="' + escapeHtml(state.search) +
     '" placeholder="Search your lexicon…" autocomplete="off" dir="auto" aria-label="Search the dictionary"><kbd>⌘ K</kbd></label>' +
-    '<button class="top-add" data-action="new-entry">' + icon('plus', 18) + '<span>New entry</span></button>';
+    '';
 
   // Brand identity belongs in the document title and loading screen, not in app chrome.
   const header = controls
