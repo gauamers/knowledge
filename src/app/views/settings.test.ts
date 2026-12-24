@@ -16,4 +16,14 @@ describe('appearance settings', () => {
     expect(html).toContain('data-section="appearance"');
     expect(html).toContain('Choose a dark or light interface');
   });
+  it('uses custom in-app dropdowns rather than native select popups', () => {
+    const reading = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
+    const writing = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'writing');
+    expect(reading).toContain('custom-select__menu');
+    expect(reading).toContain('data-setting-font');
+    expect(reading).not.toContain('<select');
+    expect(writing).toContain('language-tag-picker__menu');
+    expect(writing).not.toContain('<datalist');
+  });
+
 });
