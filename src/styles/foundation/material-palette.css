@@ -871,3 +871,51 @@ html { color-scheme: dark; }
   .theme-choice { min-height: 82px; padding: 11px; }
   .theme-choice__preview { width: 57px; height: 49px; }
 }
+
+
+/* Editorial hierarchy in a saved Deep Study record. */
+.meaning-heading__copy {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+}
+.meaning-heading__copy > .eyebrow {
+  color: var(--muted);
+  font-size: calc(8px * var(--reading-scale));
+  letter-spacing: .13em;
+}
+.meaning-register {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 13px 0 0 34px;
+}
+.meaning-register > .eyebrow,
+.meaning-context > .eyebrow {
+  color: var(--muted);
+  font-size: calc(8px * var(--reading-scale));
+}
+.meaning-register .soft-chip {
+  border-color: var(--line);
+  background: var(--surface-raised);
+  color: var(--ink-soft);
+}
+.meaning-context {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0 0 34px;
+  padding: 11px 13px;
+  border-left: 2px solid var(--line);
+  background: var(--surface-raised);
+}
+.meaning-context p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-family: var(--lexical-font);
+  font-size: calc(13px * var(--reading-scale));
+  line-height: var(--lexical-line-height);
+}
+@media (max-width: 560px) {
+  .meaning-register, .meaning-context { margin-left: 27px; }
+}
