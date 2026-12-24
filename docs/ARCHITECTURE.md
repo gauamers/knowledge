@@ -15,6 +15,7 @@ A Lexora separa conteúdo lexical, persistência, coordenação de interface, p�
 
 ## Estrutura
 
+- src/bootstrap: composição da aplicação, sequência de arranque, watchdog e verificações de integração.
 - src/domain: modelos, validação e regras lexicais puras.
 - src/data/ports: contratos de armazenamento.
 - src/data/adapters: IndexedDB, localStorage e memória de sessão.
@@ -25,14 +26,19 @@ A Lexora separa conteúdo lexical, persistência, coordenação de interface, p�
 - src/app/features: páginas e flags opcionais.
 - src/app/shell: estrutura exterior, navegação e modais.
 - src/app/views: apresentação das páginas.
-- src/styles: identidade e responsividade.
+- src/styles/foundation: tokens, normalização e base visual.
+- src/styles/layout: estrutura e navegação.
+- src/styles/components: componentes visuais e identidade.
+- src/styles/reading: apresentação editorial e leitura.
+- src/styles/responsive: pontos de quebra.
+- src/styles/boot: tela de arranque, tipografia e animações.
 
 ## Composição
 
-main.ts instancia LexoraApp e injecta LexoraStore através de createLexoraStore(). A interface não instancia adaptadores directamente.
+bootstrap/main.ts instancia LexoraApp e injecta LexoraStore através de createLexoraStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação não importa detalhes do ecrã de arranque; comunica apenas as etapas reais de armazenamento, leitura da biblioteca e renderização.
 
 ## Recuperação
 
 A falha de IndexedDB activa localStorage. Se este também falhar, a memória de sessão permite que a aplicação abra e apresente os dados de demonstração. Este modo é explicitamente temporário e nunca é apresentado como armazenamento persistente.
 
-A inicialização não apaga dados danificados silenciosamente. Uma falha final é apresentada num ecrã de recuperação legível com uma acção de recarregamento.
+A inicialização não apaga dados danificados silenciosamente. Cada fronteira crítica é verificada antes da abertura da aplicação. O HTML mantém um watchdog independente do módulo principal: se o JavaScript não confirmar o arranque em 30 segundos, a espera termina e a falha é apresentada. A rolagem é bloqueada apenas durante o carregamento e reposta ao concluir ou falhar.

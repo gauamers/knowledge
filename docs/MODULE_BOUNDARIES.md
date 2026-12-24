@@ -17,7 +17,7 @@ O núcleo coordena; os módulos executam responsabilidades delimitadas. Uma func
 9. **Shell** (src/app/shell): estrutura exterior, navegação, cabeçalho e modais.
 10. **Views/components** (src/app/views, src/app/components): HTML de apresentação. Não persistem dados nem coordenam outros módulos.
 
-Direcção permitida: shell -> feature registry -> features -> views; actions -> controllers -> runtime contract -> data port; data adapters -> domain types. Evitar dependências inversas.
+Direcção permitida: bootstrap -> composição da aplicação e factory de dados; shell -> feature registry -> features -> views; actions -> controllers -> runtime contract -> data port; data adapters -> domain types. O bootstrap pode consultar as interfaces públicas dos módulos, mas não deve importar implementações internas de controllers, adaptadores ou vistas. Evitar dependências inversas.
 
 ## Funcionalidades opcionais
 
@@ -34,6 +34,12 @@ ActionRegistry é o ponto de entrada para eventos declarados no HTML. Cada acç�
 A interface depende de LexoraStore, não de LexoraRepository, IndexedDB ou localStorage. O adaptador activo pode ser trocado sem reescrever controllers ou vistas.
 
 A ordem de disponibilidade é IndexedDB, localStorage e, por último, memória de sessão. A memória evita uma falha total de arranque, mas não oferece persistência entre sessões.
+
+## Arranque e diagnóstico
+
+O bootstrap executa verificações isoladas dos contratos de runtime, registo de features, factory de armazenamento, utilitários de domínio e estilos. Cada verificação comunica apenas o próprio resultado. A aplicação informa as etapas reais de armazenamento, leitura da biblioteca e renderização por um callback tipado.
+
+O watchdog fica no HTML inicial, fora do bundle principal. Assim, também consegue reportar a falha quando o próprio módulo JavaScript não chega a executar. O limite é de 30 segundos. O bootstrap não altera dados nem renomeia chaves antigas.
 
 ## Estado e contenção de falhas
 

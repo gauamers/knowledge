@@ -30,7 +30,13 @@ Requer Node.js 20 ou superior.
 
 ## Arquitectura
 
-O código está dividido em domínio, contratos, adaptadores, controllers, acções, features, shell, vistas e estilos. Leia docs/MODULE_BOUNDARIES.md antes de acrescentar, remover ou reorganizar uma funcionalidade.
+O código está dividido por responsabilidades: bootstrap, aplicação, domínio, persistência e apresentação. Os estilos também estão agrupados por fundação, layout, componentes, leitura, responsividade e carregamento. Leia docs/ARCHITECTURE.md e docs/MODULE_BOUNDARIES.md antes de acrescentar, remover ou reorganizar uma funcionalidade.
+
+## Inicialização e diagnóstico
+
+O bootstrap verifica os limites principais entre runtime, features, armazenamento, domínio e estilos. A lista de verificações avança em intervalos de 500 ms; as mensagens da etapa activa mudam a cada 3 segundos. Um watchdog independente interrompe a espera aos 30 segundos e apresenta o último módulo confirmado.
+
+As verificações incidem sobre os módulos e contratos carregados no runtime. Como o Vite agrega dependências durante o build, a tela não afirma fazer pedidos de rede independentes para cada arquivo-fonte.
 
 ## Armazenamento e privacidade
 
@@ -42,4 +48,4 @@ Os identificadores internos antigos do armazenamento são mantidos por compatibi
 
 ## Publicação
 
-A publicação utiliza GitHub Actions e GitHub Pages. O endereço actual mantém o caminho técnico do repositório gauamers/knowledge; a marca apresentada ao utilizador é Lexora.
+A publicação utiliza GitHub Actions e GitHub Pages. O site publicado está disponível em https://gauamers.github.io/lexora/. O branch de publicação é main.
