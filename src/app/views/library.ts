@@ -19,6 +19,8 @@ function formatLabel(format: DictionaryFormat): string {
 }
 
 function renderDictionaryList(collections: Collection[], entries: Entry[], writingDirection: WritingDirection): string {
+  const meaningCount = entries.reduce((total, entry) => total + entry.definitions.length, 0);
+  const favouriteCount = entries.filter((entry) => entry.favourite).length;
   const cards = collections.map((collection, index) => {
     const count = collection.entryIds.filter((id) => entries.some((entry) => entry.id === id)).length;
     const colour = colourClass[collection.colour] ?? 'collection-card--blue';
@@ -28,19 +30,37 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
         '<span class="collection-card__index">' + String(index + 1).padStart(2, '0') + ' / ' + formatLabel(format).toUpperCase() + '</span>' +
         '<strong><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(collection.name) + '</bdi></strong>' +
         (collection.description ? '<span class="collection-card__description"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(collection.description) + '</bdi></span>' : '') +
-        '<span class="collection-card__count">' + count + ' ' + (count === 1 ? 'entry' : 'entries') + '</span>' +
+        '<span class="collection-card__count">' + count + ' ' + (count === 1 ? 'word' : 'words') + '</span>' +
         '<span class="collection-card__arrow">' + icon('arrow', 18) + '</span>' +
       '</button>' +
       '<button class="collection-card__edit" data-action="edit-collection" data-id="' + escapeHtml(collection.id) + '" aria-label="Edit ' + escapeHtml(collection.name) + '">' + icon('pencil', 16) + '</button>' +
     '</article>';
   }).join('');
 
-  return '<section class="page-view library-view">' +
-    '<header class="collections-heading"><div><span class="eyebrow">PERSONAL LEXICAL LIBRARY</span><h1>Your dictionaries<span class="accent-dot">.</span></h1><p>Choose a dictionary to open it in this space.</p></div>' +
-    '<button class="button button--accent" data-action="create-collection">' + icon('plus', 18) + ' New dictionary</button></header>' +
-    (collections.length
-      ? '<div class="collections-grid">' + cards + '</div>'
-      : '<div class="empty-panel collection-empty"><span class="empty-symbol">✧</span><h2>Your library starts here.</h2><p>Create a dictionary, choose how you want to study it, and add only the words you need.</p><button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' Create your first dictionary</button></div>') +
+  const emptyState = '<div class="empty-panel collection-empty home-empty-state">' +
+    '<span class="empty-symbol">' + icon('book-open', 30) + '</span>' +
+    '<span class="eyebrow">A PERSONAL REFERENCE, BUILT BY YOU</span>' +
+    '<h2>Start with a dictionary.</h2>' +
+    '<p>Choose a compact reference for everyday vocabulary or Deep Study for detailed meanings, usage, and word relationships. Your library stays empty until you add your own material.</p>' +
+    '<button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' Create your first dictionary</button>' +
+  '</div>';
+
+  return '<section class="page-view library-view home-view">' +
+    '<header class="home-welcome"><div class="home-welcome__copy">' +
+      '<span class="eyebrow">YOUR PERSONAL LEXICAL LIBRARY</span>' +
+      '<h1>A home for <em>every word.</em></h1>' +
+      '<p>Collect the words you encounter, understand their meanings, and build a reference that grows with your knowledge.</p>' +
+    '</div><div class="home-welcome__aside" aria-label="Your library overview"><span>YOUR LIBRARY</span><strong>' + entries.length.toLocaleString('en-CA') + '</strong><small>' + (entries.length === 1 ? 'word saved' : 'words saved') + '</small></div></header>' +
+    '<section class="home-statistics" aria-label="Library statistics">' +
+      '<article class="home-stat"><span>DICTIONARIES</span><strong>' + collections.length.toLocaleString('en-CA') + '</strong><small>Separate collections</small></article>' +
+      '<article class="home-stat"><span>MEANINGS</span><strong>' + meaningCount.toLocaleString('en-CA') + '</strong><small>Recorded senses</small></article>' +
+      '<article class="home-stat"><span>FAVOURITES</span><strong>' + favouriteCount.toLocaleString('en-CA') + '</strong><small>Words worth revisiting</small></article>' +
+    '</section>' +
+    '<section class="home-section"><div class="home-section-heading"><div><span class="eyebrow">YOUR COLLECTIONS</span><h2>Your dictionaries</h2><p>Each dictionary has its own editorial format and word list.</p></div>' +
+      '<button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' New dictionary</button></div>' +
+      (collections.length ? '<div class="collections-grid">' + cards + '</div>' : emptyState) +
+    '</section>' +
+    '<section class="home-principle"><span class="home-principle__mark">' + icon('book-open-check', 21) + '</span><div><strong>Built for understanding, not just collecting.</strong><p>A good lexical record keeps each meaning precise, uses natural examples, and treats related words with the nuance they deserve.</p></div></section>' +
   '</section>';
 }
 
