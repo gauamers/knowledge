@@ -49,7 +49,7 @@ describe('Lexora single-store persistence', () => {
     const persisted = JSON.parse(storage.getItem(LOCAL_LIBRARY_KEY) ?? '{}');
     expect(persisted.version).toBe(2);
     expect(persisted.entries).toEqual([entry]);
-    expect(persisted.collections).toEqual([collection]);
+    expect(persisted.collections).toEqual([{ ...collection, format: 'compendium' }]);
     expect(persisted.settings.fontScale).toBe(1.1);
   });
 

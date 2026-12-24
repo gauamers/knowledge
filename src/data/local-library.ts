@@ -53,7 +53,14 @@ export function readLocalLibrary(): LocalLibraryState {
 
 export function writeLocalLibrary(state: LocalLibraryState): void {
   try {
-    localStorage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify(state));
+    localStorage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify({
+      ...state,
+      collections: state.collections.map((collection) => ({
+        ...collection,
+        format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+      })),
+      settings: { ...state.settings, interfaceLanguage: 'en-CA' },
+    }));
   } catch {
     throw new Error('Your browser could not save the local library. Check available storage and site permissions.');
   }
