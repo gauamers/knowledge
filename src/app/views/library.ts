@@ -38,7 +38,7 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
   }).join('');
 
   const emptyState = '<div class="empty-panel collection-empty home-empty-state">' +
-    '<span class="empty-symbol">' + icon('book-open', 30) + '</span>' +
+    '<span class="empty-symbol">' + icon('book', 30) + '</span>' +
     '<span class="eyebrow">A PERSONAL REFERENCE, BUILT BY YOU</span>' +
     '<h2>Start with a dictionary.</h2>' +
     '<p>Choose a compact reference for everyday vocabulary or Deep Study for detailed meanings, usage, and word relationships. Your library stays empty until you add your own material.</p>' +
@@ -60,7 +60,7 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
       '<button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' New dictionary</button></div>' +
       (collections.length ? '<div class="collections-grid">' + cards + '</div>' : emptyState) +
     '</section>' +
-    '<section class="home-principle"><span class="home-principle__mark">' + icon('book-open-check', 21) + '</span><div><strong>Built for understanding, not just collecting.</strong><p>A good lexical record keeps each meaning precise, uses natural examples, and treats related words with the nuance they deserve.</p></div></section>' +
+    '<section class="home-principle"><span class="home-principle__mark">' + icon('check-circle', 21) + '</span><div><strong>Built for understanding, not just collecting.</strong><p>A good lexical record keeps each meaning precise, uses natural examples, and treats related words with the nuance they deserve.</p></div></section>' +
   '</section>';
 }
 
