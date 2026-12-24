@@ -12,5 +12,5 @@ export interface LexoraStore {
   getSettings(): Promise<AppSettings>;
   saveSettings(settings: AppSettings): Promise<void>;
   replaceAll(entries: Entry[], collections: Collection[], settings: AppSettings): Promise<void>;
-  getStorageMode(): 'indexeddb' | 'localstorage' | 'memory';
+  getStorageMode(): 'localstorage';
 }

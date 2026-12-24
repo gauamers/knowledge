@@ -17,7 +17,7 @@ Requer Node.js 20 ou superior.
 
 ## O que existe
 
-- Biblioteca inicial composta apenas pelos dicionários do utilizador.
+- Biblioteca inicial vazia, composta apenas pelos dicionários criados pelo utilizador.
 - Criação e edição de grupos de dicionários.
 - Associação de uma entrada a um ou mais dicionários.
 - Editor com múltiplas acepções, exemplos, sinónimos, antónimos, contexto e registo por acepção.
@@ -25,8 +25,9 @@ Requer Node.js 20 ou superior.
 - Pesquisa lexical e filtros.
 - Leitura editorial e revisão activa.
 - Cópias de segurança JSON com validação e compatibilidade com o formato anterior.
-- IndexedDB, localStorage alternativo e memória de sessão como último recurso.
-- Interface PWA responsiva.
+- Uma única estrutura local versionada em localStorage.
+- Limpeza delimitada de chaves, banco IndexedDB e caches antigos da Lexora.
+- Interface responsiva.
 
 ## Arquitectura
 
@@ -34,18 +35,19 @@ O código está dividido por responsabilidades: bootstrap, aplicação, domínio
 
 ## Inicialização e diagnóstico
 
-O bootstrap verifica os limites principais entre runtime, features, armazenamento, domínio e estilos. A lista de verificações avança em intervalos de 500 ms; as mensagens da etapa activa mudam a cada 3 segundos. Um watchdog independente interrompe a espera aos 30 segundos e apresenta o último módulo confirmado.
+O bootstrap verifica os limites principais entre runtime, features, armazenamento, domínio e estilos. A lista de verificações avança em intervalos de 500 ms; as mensagens da etapa activa mudam a cada 3 segundos. Um watchdog independente interrompe a espera aos 30 segundos.
 
-As verificações incidem sobre os módulos e contratos carregados no runtime. Como o Vite agrega dependências durante o build, a tela não afirma fazer pedidos de rede independentes para cada arquivo-fonte.
+Se o bundle de produção não iniciar, o HTML informa explicitamente que a falha é anterior ao armazenamento local e identifica o caminho de assets esperado. A tela não atribui erros de publicação ao IndexedDB ou ao localStorage.
 
 ## Armazenamento e privacidade
 
-O conteúdo é guardado no navegador e não é enviado para um servidor. Limpar os dados do site pode apagar a biblioteca local. Exporte cópias de segurança regularmente.
+O conteúdo é guardado numa única chave versionada (`lexora.library.v2`) no navegador e não é enviado para um servidor. A instalação começa vazia: não são criadas palavras, dicionários ou entradas fictícias automaticamente.
 
-Se o navegador bloquear IndexedDB e localStorage, a Lexora pode iniciar em modo temporário para evitar um ecrã vazio. Nesse modo os dados desaparecem ao terminar a sessão; a aplicação apresenta um aviso explícito.
-
-Os identificadores internos antigos do armazenamento são mantidos por compatibilidade com bibliotecas criadas antes da mudança de marca.
+A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado da Lexora, caches com o prefixo `lexora-shell-` e Service Workers registados no caminho do projecto. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
 
 ## Publicação
 
-A publicação utiliza GitHub Actions e GitHub Pages. O site publicado está disponível em https://gauamers.github.io/lexora/. O branch de publicação é main.
+A rotina de qualidade executa TypeScript, testes e build. Depois da rotina automática do GitHub Pages, um segundo workflow publica o artefacto Vite compilado por último, impedindo que o site-fonte do Jekyll substitua a aplicação compilada.
+
+Site: https://gauamers.github.io/lexora/
+Branch: main.

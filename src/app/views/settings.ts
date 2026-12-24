@@ -4,14 +4,12 @@ import { icon } from '../components/icons';
 export function renderSettings(storageMode: string, settings: AppSettings): string {
   const scale = String(settings.fontScale || 1);
   const option = (value: string, label: string) => '<option value="' + value + '"' + (scale === value ? ' selected' : '') + '>' + label + '</option>';
-  const storageName = storageMode === 'indexeddb' ? 'IndexedDB disponível'
-    : storageMode === 'localstorage' ? 'Armazenamento alternativo'
-    : 'Modo temporário';
-  const storageDescription = storageMode === 'indexeddb' ? 'Base de dados local persistente do navegador'
-    : storageMode === 'localstorage' ? 'Os dados são guardados no armazenamento local alternativo'
-    : 'Os dados existem apenas enquanto esta sessão estiver aberta';
-  const storageWarning = storageMode === 'memory'
-    ? '<p class="storage-warning">O navegador não permitiu armazenamento persistente. Exporta uma cópia JSON antes de fechar ou actualizar esta sessão.</p>'
+  const storageName = storageMode === 'localstorage' ? 'Armazenamento local activo' : 'Armazenamento indisponível';
+  const storageDescription = storageMode === 'localstorage'
+    ? 'Uma única estrutura JSON versionada, guardada neste navegador'
+    : 'O navegador não confirmou uma área de armazenamento utilizável';
+  const storageWarning = storageMode !== 'localstorage'
+    ? '<p class="storage-warning">O navegador não permitiu aceder ao armazenamento local. A biblioteca não será apresentada como persistida.</p>'
     : '';
   return '<section class="page-view settings-view">' +
     '<div class="page-intro"><div><span class="eyebrow">PREFERÊNCIAS & SEGURANÇA</span><h1>Settings<span class="accent-dot">.</span></h1><p>Os teus dicionários permanecem neste dispositivo, sob o teu controlo.</p></div></div>' +

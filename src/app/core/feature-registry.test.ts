@@ -17,6 +17,6 @@ describe('FeatureRegistry', () => {
 
     remove();
     expect(registry.has('exercises')).toBe(false);
-    expect(registry.render('exercises', { state: {} as never, storageMode: 'indexeddb' })).toBeUndefined();
+    expect(registry.render('exercises', { state: {} as never, storageMode: 'localstorage' })).toBeUndefined();
   });
 });

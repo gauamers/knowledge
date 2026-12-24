@@ -1,19 +1,16 @@
 import '../styles/index.css';
 import { LexoraApp } from '../app/app';
 import { createLexoraStore } from '../data/factory';
+import { cleanLegacyStorage } from '../data/reset-legacy-storage';
 import { runBootSequence } from './boot-sequence';
 
 const rootElement = document.getElementById('app');
 if (!rootElement) throw new Error('O elemento principal da Lexora não foi encontrado.');
 const root: HTMLElement = rootElement;
+
+// Clean only files, databases, caches and service workers owned by older Lexora builds.
+// Cleanup is deliberately non-blocking: it must never hold the application startup.
+void cleanLegacyStorage().catch(() => undefined);
+
 const app = new LexoraApp(root, createLexoraStore());
-
 void runBootSequence(app, root);
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    void navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js', {
-      scope: import.meta.env.BASE_URL,
-    }).catch(() => undefined);
-  });
-}

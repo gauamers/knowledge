@@ -3,8 +3,9 @@
 ## Verificações automatizadas
 
 - TypeScript em modo estrito.
-- Testes unitários para validação de entradas e pesquisa.
+- Testes unitários para validação de entradas, pesquisa e armazenamento local versionado.
 - Build de produção antes da publicação.
+- Publicação do artefacto Vite depois da rotina automática do GitHub Pages.
 
 ## Casos de integridade
 
@@ -16,7 +17,9 @@
 - Cópia incompatível ou com esquema desconhecido.
 - Identificadores duplicados numa cópia.
 - Ficheiro acima do limite de importação.
-- Dados locais indisponíveis.
+- Armazenamento local indisponível.
+- Envelope JSON local inválido.
+- Remoção delimitada apenas de chaves e bases antigas pertencentes à Lexora.
 
 ## Revisão manual
 
@@ -26,3 +29,4 @@
 - Confirmação de eliminação dentro da interface, sem diálogos nativos.
 - Pesquisa em lema, definição, exemplo, etiqueta e relações.
 - Exportação e importação de uma cópia antes de uma alteração estrutural.
+- Verificação do bundle Vite publicado e da ausência de Service Workers antigos.

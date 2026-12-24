@@ -1,7 +1,7 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 
 export interface LexoraStorageAdapter {
-  readonly mode: 'indexeddb' | 'localstorage' | 'memory';
+  readonly mode: 'localstorage';
   init(): Promise<void>;
   listEntries(): Promise<Entry[]>;
   getEntry(id: string): Promise<Entry | undefined>;

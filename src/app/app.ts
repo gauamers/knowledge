@@ -60,11 +60,7 @@ export class LexoraApp implements AppRuntime {
     onProgress?.('interface');
     this.render();
 
-    if (this.store.getStorageMode() === 'memory') {
-      this.notify('A Lexora iniciou em modo temporário. O navegador não permitiu armazenamento persistente; exporta uma cópia antes de fechar esta sessão.', 'error');
-    } else if (this.store.getStorageMode() === 'localstorage') {
-      this.notify('A Lexora está a usar o armazenamento alternativo do navegador.', 'info');
-    }
+
   }
 
   async refresh(): Promise<void> {

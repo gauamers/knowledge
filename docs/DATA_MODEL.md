@@ -14,6 +14,12 @@ A relação pertence à acepção, não apenas ao lema. Assim, sinónimos de um 
 
 A variante é explícita: en-CA, en-US, en-GB, es-MX, es-AR, pt-BR ou outro. A interface inicial está em português do Brasil e o conteúdo lexical pode pertencer a qualquer uma dessas variantes.
 
+## Persistência local
+
+Toda a biblioteca é guardada num único envelope JSON versionado na chave `lexora.library.v2` do localStorage. O envelope contém entradas, colecções e preferências. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências fiquem em versões diferentes.
+
+A instalação começa com arrays vazios. Não existe semeadura de dados demonstrativos. A limpeza de migração remove apenas chaves e estruturas antigas identificadas como pertencentes à Lexora.
+
 ## Evolução
 
-O esquema exportado é versionado. Alterações incompatíveis devem introduzir uma nova versão e uma migração testada antes de serem aplicadas.
+O esquema exportado e o envelope local são versionados. Alterações incompatíveis devem introduzir uma nova versão e uma migração testada antes de serem aplicadas.

@@ -2,7 +2,7 @@
 
 ## Implementado
 
-- Biblioteca inicial composta pelos dicionários existentes.
+- Biblioteca inicial vazia, composta apenas pelos dicionários criados pelo utilizador.
 - Criação e edição de grupos de dicionários.
 - Abertura de um grupo com filtro lexical próprio.
 - Associação de entradas a vários dicionários.
@@ -12,10 +12,11 @@
 - Flexões, colocações, expressões e família lexical.
 - Pesquisa, favoritos e filtros.
 - Leitura editorial e revisão activa.
-- Persistência IndexedDB com alternativa localStorage e memória de sessão.
+- Persistência local numa única estrutura JSON versionada.
+- Limpeza delimitada de resíduos de armazenamento e caches de versões anteriores.
 - Cópias de segurança versionadas, com aceitação do formato anterior.
-- Recuperação visível de falhas de inicialização.
-- PWA com navegação network-first para documentos e cache de assets versionados.
+- Diagnóstico do arranque com limite de 30 segundos.
+- Publicação Vite depois da rotina automática do GitHub Pages.
 
 ## Próximas expansões
 

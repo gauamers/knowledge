@@ -1,52 +1,86 @@
-import { describe, expect, it } from 'vitest';
-import type { LexoraStorageAdapter } from './ports/storage-adapter';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AppSettings, Collection, Entry } from '../domain/types';
+import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
+import { LocalStorageAdapter } from './adapters/local-storage-adapter';
+import { LOCAL_LIBRARY_KEY, createEmptyLocalLibrary } from './local-library';
 import { LexoraRepository } from './repository';
-import { MemoryAdapter } from './adapters/memory-adapter';
 
-function unavailable(mode: 'indexeddb' | 'localstorage'): LexoraStorageAdapter {
-  const fail = async (): Promise<never> => { throw new Error('Storage unavailable'); };
+function createStorageMock(): Storage {
+  const values = new Map<string, string>();
   return {
-    mode,
-    init: fail,
-    listEntries: fail,
-    getEntry: fail,
-    saveEntry: fail,
-    deleteEntry: fail,
-    listCollections: fail,
-    saveCollection: fail,
-    getSettings: fail,
-    saveSettings: fail,
-    replaceAll: fail,
-  };
+    get length() { return values.size; },
+    clear: () => values.clear(),
+    getItem: (key: string) => values.get(key) ?? null,
+    key: (index: number) => [...values.keys()][index] ?? null,
+    removeItem: (key: string) => { values.delete(key); },
+    setItem: (key: string, value: string) => { values.set(key, String(value)); },
+  } as Storage;
 }
 
-describe('LexoraRepository startup recovery', () => {
-  it('falls back to session memory and seeds the starter library when browser storage is unavailable', async () => {
-    const repository = new LexoraRepository(
-      unavailable('indexeddb'),
-      unavailable('localstorage'),
-      new MemoryAdapter(),
-    );
+afterEach(() => vi.unstubAllGlobals());
 
-    await repository.init();
+describe('Lexora single-store persistence', () => {
+  it('starts with a genuinely empty library and default preferences', async () => {
+    vi.stubGlobal('localStorage', createStorageMock());
+    const store = new LexoraRepository(new LocalStorageAdapter());
 
-    expect(repository.getStorageMode()).toBe('memory');
-    expect(await repository.listEntries()).not.toHaveLength(0);
-    expect(await repository.listCollections()).not.toHaveLength(0);
-    expect((await repository.getSettings()).seeded).toBe(true);
+    await store.init();
+
+    expect(store.getStorageMode()).toBe('localstorage');
+    expect(await store.listEntries()).toEqual([]);
+    expect(await store.listCollections()).toEqual([]);
+    expect(await store.getSettings()).toEqual({ ...DEFAULT_APP_SETTINGS, seeded: true });
   });
 
-  it('retains user data in the memory adapter during the current session', async () => {
-    const adapter = new MemoryAdapter();
-    await adapter.init();
-    const { sampleEntries } = await import('./sample-data');
-    const entry = sampleEntries[0];
-    await adapter.saveEntry(entry);
+  it('persists entries, collections and settings in one versioned envelope', async () => {
+    const storage = createStorageMock();
+    vi.stubGlobal('localStorage', storage);
+    const store = new LexoraRepository(new LocalStorageAdapter());
+    await store.init();
 
-    const firstRead = await adapter.getEntry(entry.id);
-    expect(firstRead?.term).toBe(entry.term);
+    const entry = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
+    const collection = { id: 'collection-1', name: 'English', entryIds: ['entry-1'] } as unknown as Collection;
+    const settings = { ...DEFAULT_APP_SETTINGS, fontScale: 1.1 } as AppSettings;
 
-    firstRead!.term = 'changed outside the adapter';
-    expect((await adapter.getEntry(entry.id))?.term).toBe(entry.term);
+    await store.saveEntry(entry);
+    await store.saveCollection(collection);
+    await store.saveSettings(settings);
+
+    const persisted = JSON.parse(storage.getItem(LOCAL_LIBRARY_KEY) ?? '{}');
+    expect(persisted.version).toBe(2);
+    expect(persisted.entries).toEqual([entry]);
+    expect(persisted.collections).toEqual([collection]);
+    expect(persisted.settings.fontScale).toBe(1.1);
+  });
+
+  it('removes deleted entries from every collection without touching other entries', async () => {
+    vi.stubGlobal('localStorage', createStorageMock());
+    const store = new LexoraRepository(new LocalStorageAdapter());
+    await store.init();
+    const first = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
+    const second = { id: 'entry-2', term: 'nuance' } as unknown as Entry;
+    const collection = { id: 'collection-1', name: 'English', entryIds: ['entry-1', 'entry-2'] } as unknown as Collection;
+    await store.saveEntry(first);
+    await store.saveEntry(second);
+    await store.saveCollection(collection);
+
+    await store.deleteEntry('entry-1');
+
+    expect(await store.listEntries()).toEqual([second]);
+    expect((await store.listCollections())[0].entryIds).toEqual(['entry-2']);
+  });
+
+  it('represents an absent library with a stable empty envelope', () => {
+    expect(createEmptyLocalLibrary().entries).toEqual([]);
+    expect(createEmptyLocalLibrary().collections).toEqual([]);
+  });
+
+  it('refuses to silently overwrite an invalid local envelope', async () => {
+    const storage = createStorageMock();
+    storage.setItem(LOCAL_LIBRARY_KEY, '{broken');
+    vi.stubGlobal('localStorage', storage);
+    const store = new LexoraRepository(new LocalStorageAdapter());
+    await expect(store.init()).rejects.toThrow('está ilegível');
+    expect(storage.getItem(LOCAL_LIBRARY_KEY)).toBe('{broken');
   });
 });

@@ -11,15 +11,15 @@ A Lexora separa conteúdo lexical, persistência, coordenação de interface, p�
 - O shell não contém lógica de negócio.
 - A persistência não é acoplada aos controllers.
 - A falha de uma feature não deve impedir a renderização das restantes áreas.
-- O arranque tenta armazenamento persistente, armazenamento alternativo e memória de sessão, por essa ordem.
+- O armazenamento usa um único adaptador local e uma única estrutura versionada; não há fallback encadeado nem dados fictícios automáticos.
 
 ## Estrutura
 
 - src/bootstrap: composição da aplicação, sequência de arranque, watchdog e verificações de integração.
 - src/domain: modelos, validação e regras lexicais puras.
 - src/data/ports: contratos de armazenamento.
-- src/data/adapters: IndexedDB, localStorage e memória de sessão.
-- src/data: repositório, factory, cópias de segurança e dados de demonstração.
+- src/data/adapters: adaptador único de localStorage.
+- src/data: repositório, factory, formato local versionado, limpeza de resíduos antigos e cópias de segurança.
 - src/app/core: estado, contratos e registos.
 - src/app/controllers: operações e fluxos de utilizador.
 - src/app/actions: despacho de acções declarativas.
@@ -35,10 +35,22 @@ A Lexora separa conteúdo lexical, persistência, coordenação de interface, p�
 
 ## Composição
 
-bootstrap/main.ts instancia LexoraApp e injecta LexoraStore através de createLexoraStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação não importa detalhes do ecrã de arranque; comunica apenas as etapas reais de armazenamento, leitura da biblioteca e renderização.
+bootstrap/main.ts instancia LexoraApp e injecta LexoraStore através de createLexoraStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação comunica o progresso por um contrato tipado e não importa o ecrã de arranque.
+
+## Persistência
+
+O repositório utiliza uma única chave versionada no localStorage: `lexora.library.v2`. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
+
+Se o navegador recusar o armazenamento local, a falha é apresentada directamente. Não existe fallback silencioso para IndexedDB ou memória temporária.
+
+## Limpeza de legado
+
+A rotina de migração remove somente chaves antigas conhecidas da Lexora, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `lexora-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
+
+## Publicação
+
+O workflow de qualidade valida o código. O workflow de publicação Vite é executado depois da rotina automática `pages build and deployment`, garantindo que o artefacto compilado seja publicado por último. O objectivo permanente é configurar GitHub Pages com origem GitHub Actions para remover a rotina Jekyll concorrente.
 
 ## Recuperação
 
-A falha de IndexedDB activa localStorage. Se este também falhar, a memória de sessão permite que a aplicação abra e apresente os dados de demonstração. Este modo é explicitamente temporário e nunca é apresentado como armazenamento persistente.
-
-A inicialização não apaga dados danificados silenciosamente. Cada fronteira crítica é verificada antes da abertura da aplicação. O HTML mantém um watchdog independente do módulo principal: se o JavaScript não confirmar o arranque em 30 segundos, a espera termina e a falha é apresentada. A rolagem é bloqueada apenas durante o carregamento e reposta ao concluir ou falhar.
+Cada fronteira crítica é verificada antes da abertura da aplicação. O HTML mantém um watchdog independente do bundle principal. Se o JavaScript de produção não iniciar, a falha é identificada como problema de publicação ou entrega de assets, e não atribuída ao armazenamento local.

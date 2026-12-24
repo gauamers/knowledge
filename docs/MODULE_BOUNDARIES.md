@@ -6,18 +6,18 @@ O núcleo coordena; os módulos executam responsabilidades delimitadas. Uma func
 
 ## Camadas e direcção das dependências
 
-1. **Domain** (src/domain): tipos lexicais, normalização, validação e pesquisa pura. Não conhece a interface nem o armazenamento.
-2. **Data ports** (src/data/ports): contratos que descrevem o que a aplicação precisa de persistir.
-3. **Data adapters** (src/data/adapters): IndexedDB, localStorage e memória de sessão.
-4. **Data repository** (src/data): coordena regras de persistência e escolhe o adaptador disponível.
-5. **App core** (src/app/core): estado de interface, contratos de execução, registo de acções e registo de funcionalidades.
-6. **Controllers** (src/app/controllers): operações de utilizador. Recebem dependências por construtor; não criam repositórios nem importam vistas.
-7. **Features** (src/app/features): composição de páginas e metadados de navegação.
-8. **Actions** (src/app/actions): liga atributos data-action aos controllers.
-9. **Shell** (src/app/shell): estrutura exterior, navegação, cabeçalho e modais.
-10. **Views/components** (src/app/views, src/app/components): HTML de apresentação. Não persistem dados nem coordenam outros módulos.
+1. **Bootstrap** (src/bootstrap): compõe a aplicação, conduz verificações de arranque e limpa resíduos antigos identificados.
+2. **Domain** (src/domain): tipos lexicais, normalização, validação e pesquisa pura. Não conhece a interface nem o armazenamento.
+3. **Data ports** (src/data/ports): contratos que descrevem o que a aplicação precisa de persistir.
+4. **Data adapter** (src/data/adapters): adaptador único de armazenamento local.
+5. **Data repository** (src/data): coordena operações da biblioteca e relações entre entradas e colecções.
+6. **App core** (src/app/core): estado de interface, contratos de execução, registo de acções e registo de funcionalidades.
+7. **Controllers** (src/app/controllers): operações de utilizador. Recebem dependências por construtor; não criam repositórios nem importam vistas.
+8. **Features** (src/app/features): composição de páginas e metadados de navegação.
+9. **Actions** (src/app/actions): liga atributos data-action aos controllers.
+10. **Shell e views** (src/app/shell, src/app/views, src/app/components): estrutura exterior e apresentação. Não persistem dados nem coordenam armazenamento.
 
-Direcção permitida: bootstrap -> composição da aplicação e factory de dados; shell -> feature registry -> features -> views; actions -> controllers -> runtime contract -> data port; data adapters -> domain types. O bootstrap pode consultar as interfaces públicas dos módulos, mas não deve importar implementações internas de controllers, adaptadores ou vistas. Evitar dependências inversas.
+Direcção permitida: bootstrap -> composição da aplicação e factory; shell -> feature registry -> features -> views; actions -> controllers -> runtime contract -> data port; data adapter -> domain types. Evitar dependências inversas.
 
 ## Funcionalidades opcionais
 
@@ -25,28 +25,26 @@ feature-flags.ts controla extensões que não fazem parte do núcleo lexical. Um
 
 A prática e os ajustes são extensões separáveis. O núcleo mantém biblioteca, pesquisa, leitura e edição lexical.
 
-## Acções
-
-ActionRegistry é o ponto de entrada para eventos declarados no HTML. Cada acção tem um nome único e um handler. Os handlers são registados por módulos; o shell não contém lógica de negócio.
-
 ## Persistência
 
-A interface depende de LexoraStore, não de LexoraRepository, IndexedDB ou localStorage. O adaptador activo pode ser trocado sem reescrever controllers ou vistas.
+A interface depende de LexoraStore, não de LexoraRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `lexora.library.v2`. Entradas, colecções e preferências são gravadas no mesmo envelope.
 
-A ordem de disponibilidade é IndexedDB, localStorage e, por último, memória de sessão. A memória evita uma falha total de arranque, mas não oferece persistência entre sessões.
+Não há selecção automática entre IndexedDB, localStorage e memória; a instalação tem um único caminho de persistência. Não são inseridos dados de demonstração no primeiro arranque. Uma falha do armazenamento é apresentada explicitamente.
+
+A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo da Lexora, caches `lexora-shell-*` e Service Workers do escopo `/lexora/`. Nunca usa `localStorage.clear()`.
 
 ## Arranque e diagnóstico
 
 O bootstrap executa verificações isoladas dos contratos de runtime, registo de features, factory de armazenamento, utilitários de domínio e estilos. Cada verificação comunica apenas o próprio resultado. A aplicação informa as etapas reais de armazenamento, leitura da biblioteca e renderização por um callback tipado.
 
-O watchdog fica no HTML inicial, fora do bundle principal. Assim, também consegue reportar a falha quando o próprio módulo JavaScript não chega a executar. O limite é de 30 segundos. O bootstrap não altera dados nem renomeia chaves antigas.
+O watchdog fica no HTML inicial, fora do bundle principal. Assim, também consegue reportar a falha quando o próprio módulo JavaScript não chega a executar. O limite é de 30 segundos. O HTML distingue falha no bundle de falha durante a inicialização da aplicação.
 
 ## Estado e contenção de falhas
 
 - O estado de ecrã fica centralizado em app-state.ts.
 - A falha de renderização de uma feature é isolada pelo FeatureRegistry.
 - Uma feature ausente é tratada como rota indisponível, não como erro fatal.
-- O armazenamento concreto pode ser substituído pela factory createLexoraStore.
+- O armazenamento pode ser substituído através do contrato LexoraStore.
 - O shell não depende de nenhuma feature específica além do contrato do registry.
 - O estado de pertença às colecções é guardado nas próprias colecções, não duplicado nas entradas.
 

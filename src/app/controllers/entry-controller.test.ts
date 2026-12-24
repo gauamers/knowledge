@@ -27,7 +27,7 @@ function createRuntime(): AppRuntime {
       getSettings: async () => ({ key: 'app', interfaceLanguage: 'pt-BR', defaultLanguage: 'en-CA', fontScale: 1, seeded: true }),
       saveSettings: async () => undefined,
       replaceAll: async () => undefined,
-      getStorageMode: () => 'indexeddb',
+      getStorageMode: () => 'localstorage',
     },
     features: { has: () => true } as unknown as AppRuntime['features'],
     render: () => undefined,
