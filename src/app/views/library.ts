@@ -1,5 +1,5 @@
 import type { Collection, DictionaryFormat, Entry, RelationGroupKey, WritingDirection } from '../../domain/types';
-import { escapeHtml } from '../../domain/format';
+import { escapeHtml, labelForPartOfSpeech } from '../../domain/format';
 import { icon } from '../components/icons';
 import { renderEntry } from './entry';
 
@@ -79,7 +79,7 @@ function renderCollectionDetail(collection: Collection, entries: Entry[], writin
       '<button class="dictionary-main" data-action="open-entry" data-id="' + escapeHtml(entry.id) + '">' +
         '<span class="collection-entry-index">' + String(index + 1).padStart(2, '0') + '</span>' +
         '<strong><bdi class="lexical-text" lang="' + escapeHtml(entry.language) + '" dir="' + writingDirection + '">' + escapeHtml(entry.term) + '</bdi></strong>' +
-        '<span class="entry-meta">' + escapeHtml(entry.language) + ' · ' + escapeHtml(entry.partOfSpeech) + '</span>' +
+        '<span class="entry-meta">' + escapeHtml(entry.language) + ' · ' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + '</span>' +
         '<span class="entry-preview lexical-text">' + escapeHtml(meta) + '</span>' +
       '</button>' +
       '<button class="icon-button favourite-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="' + (entry.favourite ? 'Remove from favourites' : 'Add to favourites') + '">' + icon('heart', 18) + '</button>' +
@@ -98,7 +98,7 @@ function renderCollectionDetail(collection: Collection, entries: Entry[], writin
       '<div class="collection-detail-meta"><span>' + entries.length + ' ' + (entries.length === 1 ? 'entry' : 'entries') + '</span><span>' + (format === 'monograph' ? 'In-depth lexical study' : 'Concise lexical reference') + '</span></div></header>' +
     '<div class="collection-entry-heading"><div><span class="eyebrow">YOUR WORDS</span><h2>Dictionary entries</h2></div><button class="button button--accent" data-action="new-entry">' + icon('plus', 17) + ' Add a word</button></div>' +
     (entries.length ? '<div class="dictionary-index collection-entry-list">' + cards + '</div>' :
-      '<div class="empty-panel collection-detail-empty"><span class="empty-symbol">✧</span><h2>No words yet</h2><p>Add the first word to this dictionary. Its editor will use the ' + formatLabel(format) + ' format.</p><button class="button button--accent" data-action="new-entry">' + icon('plus', 17) + ' Add the first word</button></div>') +
+      '<div class="empty-panel collection-detail-empty"><span class="empty-symbol">' + icon('book', 25) + '</span><h2>No words yet</h2><p>Add the first word to this dictionary. Its editor will use the ' + formatLabel(format) + ' format.</p><button class="button button--accent" data-action="new-entry">' + icon('plus', 17) + ' Add the first word</button></div>') +
   '</section>';
 }
 
