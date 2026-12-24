@@ -38,7 +38,7 @@ describe('Deep Study editor layout', () => {
       format: 'monograph',
     });
     expect(html).toContain('Start with the word');
-    expect(html).toContain('Meanings &amp; usage');
+    expect(html).toContain('Meanings & usage');
     expect(html).toContain('data-action="add-meaning"');
     expect(html).toContain('A distinct sense of this word');
     expect(html).toContain('name="meaning-context"');
