@@ -39,6 +39,8 @@ describe('dictionary home and collection detail', () => {
     expect(html).toContain('QUICK REFERENCE DICTIONARY');
     expect(html).toContain('data-action="back-to-collections"');
     expect(html).toContain('data-action="open-entry"');
+    expect(html).toContain('data-action="delete-entry"');
+    expect(html).toContain('data-action="delete-collection"');
     expect(html).not.toContain('data-search-input');
     expect(html).not.toContain('DICTIONARY INDEX');
   });

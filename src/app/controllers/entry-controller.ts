@@ -287,7 +287,13 @@ export class EntryController implements EntryMutationPort {
 
   async deleteEntry(id: string): Promise<void> {
     try {
-      await this.runtime.store.deleteEntry(id);
+      const state = this.runtime.state;
+      const remainingEntries = state.entries.filter((entry) => entry.id !== id);
+      const remainingCollections = state.collections.map((collection) => ({
+        ...collection,
+        entryIds: collection.entryIds.filter((entryId) => entryId !== id),
+      }));
+      await this.runtime.store.replaceAll(remainingEntries, remainingCollections, state.settings);
       await this.runtime.refresh();
       this.runtime.state.modal = null;
       this.runtime.state.selectedId = undefined;

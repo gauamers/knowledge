@@ -20,9 +20,10 @@ export interface RelationBrowserContext {
 export type AppModal =
   | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[]; format: DictionaryFormat; returnToLibrary: boolean; expandedRelationGroup?: RelationGroupKey }
   | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> & { format: DictionaryFormat } }
-  | { type: 'relation-browser' } & RelationBrowserContext
+  | ({ type: 'relation-browser' } & RelationBrowserContext)
   | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string; browser?: RelationBrowserContext }
   | { type: 'delete'; entryId: string }
+  | { type: 'delete-collection'; collectionId: string }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;
 

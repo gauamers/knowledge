@@ -26,4 +26,26 @@ describe('collection navigation', () => {
     expect(render).toHaveBeenCalledOnce();
     expect(navigate).not.toHaveBeenCalled();
   });
+
+  it('opens a deletion confirmation before removing a dictionary', async () => {
+    const collection = {
+      id: 'collection-delete', name: 'Archive', description: '', colour: 'blue',
+      format: 'compendium', entryIds: [], createdAt: '2026-01-01', updatedAt: '2026-01-01',
+    };
+    const state = { collections: [collection], modal: null };
+    const render = vi.fn();
+    const deleteCollection = vi.fn();
+    const runtime = { state, render } as unknown as AppRuntime;
+    const controller = { openEditor: vi.fn(), deleteCollection } as unknown as CollectionController;
+    const actions = new ActionRegistry();
+    registerCollectionActions(actions, runtime, controller);
+
+    await actions.dispatch('delete-collection', { dataset: { id: collection.id } } as unknown as HTMLElement, new Event('click'));
+    expect(state.modal).toEqual({ type: 'delete-collection', collectionId: collection.id });
+    expect(deleteCollection).not.toHaveBeenCalled();
+
+    await actions.dispatch('confirm-delete-collection', { dataset: { id: collection.id } } as unknown as HTMLElement, new Event('click'));
+    expect(deleteCollection).toHaveBeenCalledWith(collection.id);
+    expect(render).toHaveBeenCalledOnce();
+  });
 });

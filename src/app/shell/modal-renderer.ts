@@ -146,8 +146,26 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '</form></section></div>';
   }
 
+
+  if (modal.type === 'delete-collection') {
+    const collection = state.collections.find((item) => item.id === modal.collectionId);
+    if (!collection) return '';
+    const otherIds = new Set(state.collections.filter((item) => item.id !== collection.id).flatMap((item) => item.entryIds));
+    const uniqueCount = new Set(collection.entryIds.filter((id) => !otherIds.has(id))).size;
+    const sharedCount = new Set(collection.entryIds.filter((id) => otherIds.has(id))).size;
+    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="delete-dictionary-title" data-stop-close>' +
+      '<span class="eyebrow">DICTIONARY MANAGEMENT</span><h2 id="delete-dictionary-title">Delete this dictionary?</h2>' +
+      '<p><bdi dir="auto">' + escapeHtml(collection.name) + '</bdi> and its organisation will be removed. ' +
+      (uniqueCount ? uniqueCount + ' ' + (uniqueCount === 1 ? 'word belongs' : 'words belong') + ' only to this dictionary and will also be deleted. ' : '') +
+      (sharedCount ? sharedCount + ' shared ' + (sharedCount === 1 ? 'word will remain' : 'words will remain') + ' in your other dictionaries. ' : '') +
+      'This action cannot be undone without a backup.</p>' +
+      '<div><button class="button button--quiet" data-action="close-modal">Keep dictionary</button>' +
+      '<button class="button button--danger" data-action="confirm-delete-collection" data-id="' + escapeHtml(collection.id) + '">' + icon('trash', 17) + ' Delete dictionary</button></div>' +
+    '</section></div>';
+  }
+
   if (modal.type === 'delete') {
-    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" data-stop-close><span class="eyebrow">CONFIRM DELETION</span><h2>Delete this entry?</h2><p>This entry will be removed from your library and all dictionaries. This action cannot be undone without a backup.</p><div><button class="button button--quiet" data-action="close-modal">Cancel</button><button class="button button--danger" data-action="confirm-delete" data-id="' +
+    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" data-stop-close><span class="eyebrow">CONFIRM DELETION</span><h2>Delete this word?</h2><p>This word and all its meanings and relationships will be removed from your library and every dictionary containing it. This action cannot be undone without a backup.</p><div><button class="button button--quiet" data-action="close-modal">Cancel</button><button class="button button--danger" data-action="confirm-delete" data-id="' +
       escapeHtml(modal.entryId) + '">' + icon('trash', 17) + ' Delete</button></div></section></div>';
   }
 

@@ -63,12 +63,15 @@ function renderCollectionDetail(collection: Collection, entries: Entry[], writin
         '<span class="entry-preview lexical-text">' + escapeHtml(meta) + '</span>' +
       '</button>' +
       '<button class="icon-button favourite-button ' + (entry.favourite ? 'is-active' : '') + '" data-action="toggle-favourite" data-id="' + escapeHtml(entry.id) + '" aria-label="' + (entry.favourite ? 'Remove from favourites' : 'Add to favourites') + '">' + icon('heart', 18) + '</button>' +
+      '<details class="entry-row-menu"><summary class="icon-button" aria-label="Word actions">' + icon('more-vertical', 18) + '</summary><div class="entry-row-menu__panel"><button type="button" data-action="delete-entry" data-id="' + escapeHtml(entry.id) + '">' + icon('trash', 15) + ' Delete word</button></div></details>' +
     '</article>';
   }).join('');
 
   return '<section class="page-view collection-detail-view">' +
     '<div class="collection-detail-toolbar"><button class="back-link" data-action="back-to-collections">' + icon('arrow-left', 17) + ' All dictionaries</button>' +
-      '<button class="icon-button" data-action="edit-collection" data-id="' + escapeHtml(collection.id) + '" aria-label="Edit dictionary">' + icon('pencil', 17) + '</button></div>' +
+      '<details class="collection-detail-menu"><summary class="icon-button" aria-label="Dictionary actions">' + icon('more-vertical', 18) + '</summary>' +
+        '<div class="collection-detail-menu__panel"><button type="button" data-action="edit-collection" data-id="' + escapeHtml(collection.id) + '">' + icon('pencil', 15) + ' Edit dictionary</button>' +
+          '<button type="button" data-action="delete-collection" data-id="' + escapeHtml(collection.id) + '" class="is-danger">' + icon('trash', 15) + ' Delete dictionary</button></div></details></div>' +
     '<header class="collection-detail-heading"><span class="eyebrow">' + formatLabel(format).toUpperCase() + ' DICTIONARY</span>' +
       '<h1>' + escapeHtml(collection.name) + '<span class="accent-dot">.</span></h1>' +
       (collection.description ? '<p>' + escapeHtml(collection.description) + '</p>' : '<p>' + (format === 'monograph' ? 'A detailed study of words and their relationships.' : 'A concise reference for meanings and essential relationships.') + '</p>') +

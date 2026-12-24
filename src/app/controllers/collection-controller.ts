@@ -21,6 +21,34 @@ export class CollectionController {
     window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus(), 0);
   }
 
+  async deleteCollection(id: string): Promise<void> {
+    const state = this.runtime.state;
+    const collection = state.collections.find((item) => item.id === id);
+    if (!collection) return;
+
+    const removedIds = new Set(collection.entryIds);
+    const remainingCollections = state.collections.filter((item) => item.id !== id);
+    const retainedIds = new Set(remainingCollections.flatMap((item) => item.entryIds));
+    const exclusiveIds = new Set([...removedIds].filter((entryId) => !retainedIds.has(entryId)));
+    const remainingEntries = state.entries.filter((entry) => !exclusiveIds.has(entry.id));
+
+    try {
+      // One storage write keeps deletion atomic: shared words survive in their other dictionaries.
+      await this.runtime.store.replaceAll(remainingEntries, remainingCollections, state.settings);
+      await this.runtime.refresh();
+      state.modal = null;
+      state.selectedCollectionId = undefined;
+      state.selectedId = undefined;
+      this.runtime.navigate('library');
+      this.runtime.notify(
+        'Dictionary deleted. ' + exclusiveIds.size + ' exclusive ' +
+        (exclusiveIds.size === 1 ? 'entry was' : 'entries were') + ' also removed; shared entries were kept.',
+      );
+    } catch (error) {
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not delete this dictionary.', 'error');
+    }
+  }
+
   async submit(event: Event): Promise<void> {
     const form = event.target as HTMLFormElement;
     if (form.dataset.form !== 'collection') return;

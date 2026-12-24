@@ -97,7 +97,7 @@ function renderRelationRow(
       '<button class="icon-button" type="button" data-action="remove-relation" data-kind="' + kind + '" data-meaning-index="' + meaningIndex + '" data-relation-index="' + relationIndex + '" aria-label="Remove related item">' + icon('trash', 15) + '</button></div>' +
     '<label class="form-field"><span>WORD OR EXPRESSION <b>*</b></span><input data-relation-field="term" dir="' + direction + '" value="' + escapeHtml(relation.term) + '" placeholder="e.g. pass away"></label>' +
     '<label class="form-field"><span>SHORT NUANCE</span><input data-relation-field="nuance" dir="' + direction + '" value="' + escapeHtml(relation.nuance ?? '') + '" placeholder="A concise distinction or usage note"></label>' +
-    '<details class="relation-editor-item__details"' + (relation.definition || relation.examples?.length || relation.senses?.length || relation.register || relation.region || relation.notes ? ' open' : '') + '><summary>Full lexical record</summary>' +
+    '<details class="relation-editor-item__details"><summary>Full lexical record</summary>' +
       '<label class="form-field"><span>DEFINITION FOR THIS SENSE</span><textarea data-relation-field="definition" dir="' + direction + '" rows="3" placeholder="Explain the exact meaning relevant to the parent word…">' + escapeHtml(relation.definition ?? '') + '</textarea></label>' +
       '<div class="form-columns form-columns--relations">' +
         '<label class="form-field"><span>REGISTER</span><input data-relation-field="register" dir="' + direction + '" value="' + escapeHtml(relation.register ?? '') + '" placeholder="informal, literary, humorous…"></label>' +
@@ -151,14 +151,17 @@ function renderMonographMeaning(
       (total > 1 ? '<button class="icon-button" type="button" data-action="remove-meaning" data-index="' + index + '" aria-label="Remove meaning">' + icon('trash', 16) + '</button>' : '') +
     '</div>' +
     '<label class="form-field"><span>DEFINITION <b>*</b></span><textarea dir="' + direction + '" name="meaning-text" required rows="2" placeholder="Explain this sense clearly…">' + escapeHtml(definition.text) + '</textarea></label>' +
-    '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="2" placeholder="A natural example in context.">' + escapeHtml(examples) + '</textarea></label>' +
-    '<div class="form-columns form-columns--relations">' +
+    '<details class="meaning-optional-details"><summary>Examples & usage <span>' + definition.examples.length + '</span></summary>' +
+      '<label class="form-field"><span>EXAMPLES <small>OPTIONAL · ONE PER LINE</small></span><textarea dir="' + direction + '" name="meaning-examples" rows="2" placeholder="A natural example in context.">' + escapeHtml(examples) + '</textarea></label>' +
       '<label class="form-field"><span>USAGE CONTEXT</span><input dir="' + direction + '" name="meaning-context" value="' + escapeHtml(definition.context ?? '') + '" placeholder="Where or when this sense is used"></label>' +
       '<label class="form-field"><span>REGISTER</span><input dir="' + direction + '" name="meaning-register" value="' + escapeHtml(definition.register ?? '') + '" placeholder="neutral, formal, colloquial…"></label>' +
-    '</div>' +
-    '<div class="relation-editor-groups">' + relationGroups.map((group) =>
-      renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key),
-    ).join('') + '</div>' +
+    '</details>' +
+    '<details class="editor-relation-library"' + (expanded ? ' open' : '') + '><summary><span>Relationships</span><small>Synonyms · antonyms · phrasal verbs · expressions and more</small><b>' +
+      relationGroups.reduce((total, group) => total + (definition[group.key]?.length ?? 0), 0) + '</b></summary>' +
+      '<div class="relation-editor-groups">' + relationGroups.map((group) =>
+        renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key),
+      ).join('') + '</div>' +
+    '</details>' +
   '</section>';
 }
 
@@ -178,31 +181,39 @@ export function renderEditor(optionsValue: EditorOptions): string {
 
   return '<div class="modal-scrim" data-action="close-modal">' +
     '<section class="editor-dialog editor-dialog--' + format + '" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-stop-close>' +
-      '<header class="editor-header"><div><span class="eyebrow">LEXORA · ' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2>' +
-        '<p>' + (format === 'monograph' ? 'Create substantial lexical records. Details stay folded until you need them.' : 'Keep the essentials close: meaning, examples, synonyms, and antonyms.') + '</p></div>' +
-        '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close">' + icon('close', 21) + '</button></header>' +
-      '<form data-form="entry" class="entry-form" novalidate>' +
+      '<header class="editor-header editor-header--app"><div><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2></div>' +
+        '<div class="editor-header-actions">' +
+          '<details class="editor-overflow-menu"><summary class="icon-button" aria-label="More editor actions">' + icon('more-vertical', 20) + '</summary>' +
+            '<div class="editor-overflow-menu__panel" role="menu">' +
+              '<button type="button" data-action="add-meaning" role="menuitem">' + icon('plus', 16) + ' Add another meaning</button>' +
+              '<button type="button" data-action="open-editor-organization" role="menuitem">' + icon('layers', 16) + ' Organize this entry</button>' +
+              '<button type="submit" form="lexora-entry-form" role="menuitem">' + icon('check', 16) + ' Save entry</button>' +
+              '<button type="button" data-action="close-modal" role="menuitem">' + icon('back', 16) + ' Return to dictionary</button>' +
+            '</div></details>' +
+          '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close editor">' + icon('close', 20) + '</button>' +
+        '</div></header>' +
+      '<form id="lexora-entry-form" data-form="entry" class="entry-form" novalidate>' +
         '<section class="form-section editor-identity-section">' +
-          '<div class="form-section-heading"><span>01</span><div><h3>Word</h3><p>Start with the term and its language.</p></div></div>' +
-          '<label class="form-field form-field--wide"><span>HEADWORD OR EXPRESSION <b>*</b></span><input dir="' + optionsValue.writingDirection + '" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. to die"></label>' +
+          '<div class="editor-section-heading"><h3>Word</h3></div>' +
+          '<label class="form-field form-field--wide"><span>WORD OR EXPRESSION <b>*</b></span><input class="editor-headword-input" dir="' + optionsValue.writingDirection + '" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. to die"></label>' +
           '<div class="form-columns form-columns--identity">' +
-            '<label class="form-field"><span>LANGUAGE · BCP 47</span><input name="language" type="text" dir="ltr" list="lexora-editor-languages" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA"><datalist id="lexora-editor-languages">' + options(languages, draft.language) + '</datalist></label>' +
+            '<label class="form-field"><span>LANGUAGE</span><input name="language" type="text" dir="ltr" list="lexora-editor-languages" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA"><datalist id="lexora-editor-languages">' + options(languages, draft.language) + '</datalist></label>' +
             '<label class="form-field"><span>PART OF SPEECH</span><select name="partOfSpeech">' + options(parts, draft.partOfSpeech) + '</select></label>' +
           '</div>' +
-          '<label class="form-field form-field--optional"><span>PRONUNCIATION <small>OPTIONAL</small></span><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"></label>' +
+          '<details class="word-optional-details"><summary>Pronunciation <span>' + (draft.pronunciation ? 'Added' : 'Optional') + '</span></summary>' +
+            '<label class="form-field"><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"></label>' +
+          '</details>' +
         '</section>' +
-        '<section class="form-section">' +
-          '<div class="form-section-heading"><span>02</span><div><h3>Meanings</h3><p>' + (format === 'monograph' ? 'Keep each meaning separate. Add large relationship groups without crowding this page.' : 'Keep each sense concise. Add synonyms and antonyms only when useful.') + '</p></div></div>' +
+        '<section class="form-section editor-meanings-section">' +
+          '<div class="editor-section-heading"><h3>Meanings</h3><span>' + draft.definitions.length + '</span></div>' +
           '<div class="meaning-editor-list">' + meanings + '</div>' +
-          '<button class="button button--quiet add-meaning-button" type="button" data-action="add-meaning">' + icon('plus', 16) + ' Add another meaning</button>' +
         '</section>' +
-        '<details class="editor-organization-details"><summary>Organize this entry <span>' + optionsValue.collectionIds.length + ' selected</span></summary>' +
+        '<details class="editor-organization-details" id="editor-organization"><summary>Dictionary placement <span>' + optionsValue.collectionIds.length + ' selected</span></summary>' +
           '<div class="collection-assignment">' + groupChoices + '</div>' +
         '</details>' +
-        '<footer class="editor-footer"><span><b>*</b> Required fields · Stored on this device only</span><div>' +
-          '<button class="button button--quiet" type="button" data-action="close-modal">Cancel</button>' +
+        '<footer class="editor-footer editor-footer--app">' +
           '<button class="button button--accent" type="submit">' + icon('check', 17) + ' Save entry</button>' +
-        '</div></footer>' +
+        '</footer>' +
       '</form>' +
     '</section>' +
   '</div>';

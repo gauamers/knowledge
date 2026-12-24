@@ -19,7 +19,11 @@ Cada colecção guarda um formato editorial:
 
 No Deep Study, os grupos são apresentados como categorias navegáveis. Cada grupo abre um navegador paginado com ordenação alfabética baseada no idioma da entrada, prévias de definição e exemplos, e oito itens por página. Seleccionar um item abre a ficha lexical completa sem perder a página de origem.
 
-Cada relação pode guardar definição contextual, exemplos, pronúncia, idioma, classe gramatical, registo, região/variedade, etiquetas de uso, padrão gramatical, notas editoriais e sentidos adicionais. Cada sentido adicional pode ter a sua própria definição, registo, região, exemplos e notas. As listas e os textos extensos são opcionais; o editor mantém os detalhes avançados recolhidos até serem solicitados.
+Cada relação pode guardar definição contextual, exemplos, pronúncia, idioma, classe gramatical, registo, região/variedade, etiquetas de uso, padrão gramatical, notas editoriais e sentidos adicionais. Cada sentido adicional pode ter a sua própria definição, registo, região, exemplos e notas.
+
+## Exclusão e pertença de dicionários
+
+Remover uma palavra elimina a entrada da biblioteca e remove a respectiva referência de todos os dicionários. Remover um dicionário remove a colecção e elimina apenas entradas que não estejam associadas a nenhuma outra colecção. Entradas partilhadas permanecem intactas. A operação é persistida por uma única substituição do estado local, evitando uma remoção parcialmente aplicada. As listas e os textos extensos são opcionais; o editor mantém os detalhes avançados recolhidos até serem solicitados.
 
 ## Idioma e variante
 

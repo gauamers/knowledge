@@ -23,6 +23,7 @@ Requer Node.js 20 ou superior.
 - Associação de uma entrada a um ou mais dicionários.
 - Editor compacto para Quick Reference e editor por grupos recolhíveis para Deep Study.
 - Relações detalhadas por acepção, com prévias compactas, listas alfabéticas paginadas e fichas completas para cada item.
+- Exclusão segura de palavras e dicionários; palavras partilhadas sobrevivem à exclusão de um dicionário.
 - Pronúncia, classe gramatical, variante, nível, flexões, colocações e família lexical.
 - Pesquisa lexical e filtros.
 - Leitura editorial e revisão activa.

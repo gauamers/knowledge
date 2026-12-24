@@ -33,6 +33,14 @@ export function registerEntryActions(actions: ActionRegistry, runtime: AppRuntim
     runtime.render();
   });
   actions.register('add-meaning', () => entries.addMeaning());
+  actions.register('open-editor-organization', () => {
+    const menu = runtime.root.querySelector<HTMLDetailsElement>('.editor-overflow-menu');
+    if (menu) menu.open = false;
+    const panel = runtime.root.querySelector<HTMLDetailsElement>('#editor-organization');
+    if (!panel) return;
+    panel.open = true;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
   actions.register('remove-meaning', (element) => entries.removeMeaning(Number(element.dataset.index)));
   actions.register('add-relation', (element) => {
     const kind = element.dataset.kind as RelationGroupKey;
@@ -91,7 +99,7 @@ export function registerEntryActions(actions: ActionRegistry, runtime: AppRuntim
   });
   actions.register('delete-entry', (element) => {
     const id = element.dataset.id;
-    if (!id) return;
+    if (!id || !runtime.state.entries.some((entry) => entry.id === id)) return;
     runtime.state.modal = { type: 'delete', entryId: id };
     runtime.render();
   });

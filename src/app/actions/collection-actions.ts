@@ -19,6 +19,17 @@ export function registerCollectionActions(
     runtime.state.selectedId = undefined;
     runtime.render();
   });
+  actions.register('delete-collection', (element) => {
+    const id = element.dataset.id;
+    const collection = runtime.state.collections.find((item) => item.id === id);
+    if (!collection) return;
+    runtime.state.modal = { type: 'delete-collection', collectionId: id };
+    runtime.render();
+  });
+  actions.register('confirm-delete-collection', (element) => {
+    const id = element.dataset.id;
+    if (id) return collections.deleteCollection(id);
+  });
   actions.register('back-to-collections', () => {
     runtime.state.selectedCollectionId = undefined;
     runtime.state.selectedId = undefined;
