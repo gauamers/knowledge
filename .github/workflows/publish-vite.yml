@@ -34,7 +34,7 @@ jobs:
       - name: Build Vite production site
         run: npm run build
       - name: Upload Vite Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -76,4 +76,4 @@ jobs:
 
       - name: Deploy the compiled Vite artifact last
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
