@@ -1,4 +1,4 @@
-import type { Entry, PartOfSpeech } from './types';
+import type { Entry, LexicalRelation, PartOfSpeech } from './types';
 import { normalise } from './format';
 
 export interface SearchOptions {
@@ -7,6 +7,40 @@ export interface SearchOptions {
   language?: string | 'all';
   favouritesOnly?: boolean;
   sort?: 'alphabetical' | 'newest' | 'oldest';
+}
+
+const RELATION_GROUPS = [
+  'synonyms', 'antonyms', 'phrasalVerbs', 'expressions', 'collocations', 'wordFamily',
+] as const;
+
+function exampleText(examples: readonly { text: string; translation?: string; context?: string }[] | undefined): string[] {
+  return (examples ?? []).flatMap((example) => [
+    example.text,
+    example.translation ?? '',
+    example.context ?? '',
+  ]);
+}
+
+function relationText(relations: readonly LexicalRelation[] | undefined): string[] {
+  return (relations ?? []).flatMap((relation) => [
+    relation.term,
+    relation.nuance ?? '',
+    relation.definition ?? '',
+    relation.pronunciation ?? '',
+    relation.register ?? '',
+    relation.region ?? '',
+    relation.grammaticalPattern ?? '',
+    relation.notes ?? '',
+    ...(relation.usageLabels ?? []),
+    ...exampleText(relation.examples),
+    ...(relation.senses ?? []).flatMap((sense) => [
+      sense.text,
+      sense.register ?? '',
+      sense.region ?? '',
+      sense.notes ?? '',
+      ...exampleText(sense.examples),
+    ]),
+  ]);
 }
 
 export function searchEntries(entries: Entry[], options: SearchOptions = {}): Entry[] {
@@ -30,13 +64,20 @@ export function searchEntries(entries: Entry[], options: SearchOptions = {}): En
     const entryLocale = entry.language && entry.language !== 'other' ? entry.language : undefined;
     const query = normalise(rawQuery, entryLocale);
     const content = [
-      entry.term, entry.pronunciation, entry.notes, entry.register,
-      ...entry.tags, ...entry.collocations, ...entry.phrases, ...entry.wordFamily,
+      entry.term,
+      entry.pronunciation,
+      entry.notes,
+      entry.register,
+      ...entry.tags,
+      ...entry.collocations,
+      ...entry.phrases,
+      ...entry.wordFamily,
       ...entry.definitions.flatMap((definition) => [
-        definition.text, definition.context, definition.register,
-        ...definition.examples.map((example) => example.text + ' ' + (example.translation ?? '')),
-        ...definition.synonyms.flatMap((item) => [item.term, item.nuance]),
-        ...definition.antonyms.flatMap((item) => [item.term, item.nuance]),
+        definition.text,
+        definition.context ?? '',
+        definition.register ?? '',
+        ...exampleText(definition.examples),
+        ...RELATION_GROUPS.flatMap((group) => relationText(definition[group])),
       ]),
     ].filter(Boolean).join(' ');
     return normalise(content, entryLocale).includes(query);

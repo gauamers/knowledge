@@ -1282,9 +1282,7 @@ html { color-scheme: dark; }
   transform: scale(1);
 }
 .custom-select__trigger:focus-visible,
-.custom-select__option:focus-visible,
-.language-tag-picker summary:focus-visible,
-.language-tag-picker__menu button:focus-visible {
+.custom-select__option:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 2px;
 }

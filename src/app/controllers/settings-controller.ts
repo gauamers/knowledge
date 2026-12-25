@@ -98,13 +98,15 @@ export class SettingsController {
 
   async addPartOfSpeech(): Promise<void> {
     const current = this.runtime.state.settings;
-    if (current.partOfSpeechOptions.length >= 30) {
+    const screenOptions = this.readCategoryOptionsFromScreen();
+    if (!screenOptions) return;
+    if (screenOptions.length >= 30) {
       this.runtime.notify('You can create up to 30 grammatical categories.', 'error');
       return;
     }
     const nextSettings = {
       ...current,
-      partOfSpeechOptions: [...current.partOfSpeechOptions, {
+      partOfSpeechOptions: [...screenOptions, {
         id: makeId('category'),
         label: 'New category',
         description: '',
@@ -117,7 +119,9 @@ export class SettingsController {
 
   async movePartOfSpeech(id: string, direction: -1 | 1): Promise<void> {
     const current = this.runtime.state.settings;
-    const options = [...current.partOfSpeechOptions];
+    const screenOptions = this.readCategoryOptionsFromScreen();
+    if (!screenOptions) return;
+    const options = [...screenOptions];
     const index = options.findIndex((option) => option.id === id);
     const nextIndex = index + direction;
     if (index < 0 || nextIndex < 0 || nextIndex >= options.length) return;
@@ -129,13 +133,15 @@ export class SettingsController {
 
   async deletePartOfSpeech(id: string): Promise<void> {
     const current = this.runtime.state.settings;
-    if (current.partOfSpeechOptions.length <= 1) {
+    const screenOptions = this.readCategoryOptionsFromScreen();
+    if (!screenOptions) return;
+    if (screenOptions.length <= 1) {
       this.runtime.notify('At least one category must remain available.', 'error');
       return;
     }
-    const selected = current.partOfSpeechOptions.find((option) => option.id === id);
+    const selected = screenOptions.find((option) => option.id === id);
     if (!selected) return;
-    const options = current.partOfSpeechOptions.filter((option) => option.id !== id);
+    const options = screenOptions.filter((option) => option.id !== id);
     await this.persist({ ...current, partOfSpeechOptions: options }, 'Category deleted. Existing entries have been preserved.');
     this.runtime.state.settingsSection = 'categories';
     this.runtime.render();

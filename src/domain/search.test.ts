@@ -25,6 +25,33 @@ describe('searchEntries', () => {
     expect(searchEntries(entries, { query: 'елка' })).toHaveLength(0);
   });
 
+  it('searches all Deep Study relation groups and their detailed content', () => {
+    const source = sampleEntries[0];
+    const entry = {
+      ...source,
+      term: 'luminous',
+      definitions: [{
+        ...source.definitions[0],
+        synonyms: [{ term: 'radiant' }],
+        antonyms: [{ term: 'lightless' }],
+        phrasalVerbs: [{ term: 'fade away', definition: 'become faint', examples: [{ text: 'The glow faded away.' }] }],
+        expressions: [{ term: 'once in a blue moon' }],
+        collocations: [{ term: 'deeply luminous', notes: 'A strong descriptive pairing.' }],
+        wordFamily: [{
+          term: 'luminescence',
+          senses: [{
+            id: 'sense-luminescence',
+            text: 'the emission of light',
+            examples: [{ text: 'The material showed luminescence.' }],
+          }],
+        }],
+      }],
+    };
+    for (const query of ['radiant', 'lightless', 'fade away', 'become faint', 'glow faded', 'once in a blue moon', 'descriptive pairing', 'luminescence', 'emission of light']) {
+      expect(searchEntries([entry], { query })).toHaveLength(1);
+    }
+  });
+
   it('searches Arabic, Hebrew, Devanagari and CJK entries', () => {
     const terms = ['مَرْحَبًا', 'שלום', 'नमस्ते', '東京'];
     for (const term of terms) {

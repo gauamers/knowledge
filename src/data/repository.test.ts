@@ -4,6 +4,7 @@ import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY } from '../domain/defa
 import { LocalStorageAdapter } from './adapters/local-storage-adapter';
 import { LOCAL_LIBRARY_KEY, createEmptyLocalLibrary } from './local-library';
 import { LexoraRepository } from './repository';
+import type { LexoraStorageAdapter } from './ports/storage-adapter';
 
 function createStorageMock(): Storage {
   const values = new Map<string, string>();
@@ -68,6 +69,32 @@ describe('Lexora single-store persistence', () => {
 
     expect(await store.listEntries()).toEqual([second]);
     expect((await store.listCollections())[0].entryIds).toEqual(['entry-2']);
+  });
+
+  it('deletes an entry and its dictionary links with one atomic state replacement', async () => {
+    const entry = { id: 'entry-atomic', term: 'clarity' } as Entry;
+    const collection = { id: 'dictionary-atomic', name: 'English', entryIds: [entry.id] } as Collection;
+    const settings = { ...DEFAULT_APP_SETTINGS, seeded: true };
+    const replaceAll = vi.fn(async () => undefined);
+    const deleteEntry = vi.fn(async () => undefined);
+    const saveCollection = vi.fn(async () => undefined);
+    const adapter = {
+      mode: 'localstorage',
+      listEntries: async () => [entry],
+      listCollections: async () => [collection],
+      getSettings: async () => settings,
+      replaceAll,
+      deleteEntry,
+      saveCollection,
+    } as unknown as LexoraStorageAdapter;
+    const store = new LexoraRepository(adapter);
+
+    await store.deleteEntry(entry.id);
+
+    expect(replaceAll).toHaveBeenCalledOnce();
+    expect(replaceAll).toHaveBeenCalledWith([], [{ ...collection, entryIds: [] }], settings);
+    expect(deleteEntry).not.toHaveBeenCalled();
+    expect(saveCollection).not.toHaveBeenCalled();
   });
 
   it('represents an absent library with a stable empty envelope', () => {

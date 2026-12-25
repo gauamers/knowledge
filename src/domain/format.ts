@@ -168,7 +168,7 @@ export function labelForPartOfSpeech(value: PartOfSpeech, options: readonly { id
     other: 'Other',
     unspecified: 'Not specified',
   };
-  return labels[value] ?? value.replace(/[-_]+/g, ' ').replace(/\b\\w/g, (letter) => letter.toUpperCase());
+  return labels[value] ?? value.replace(/[-_]+/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 export function shortDate(value: string): string {

@@ -18,14 +18,19 @@ export class LexoraRepository implements LexoraStore {
   saveEntry(entry: Entry): Promise<void> { return this.storage.saveEntry(entry); }
 
   async deleteEntry(id: string): Promise<void> {
-    await this.storage.deleteEntry(id);
-    const collections = await this.storage.listCollections();
-    for (const collection of collections) {
-      const entryIds = collection.entryIds.filter((entryId) => entryId !== id);
-      if (entryIds.length !== collection.entryIds.length) {
-        await this.storage.saveCollection({ ...collection, entryIds });
-      }
-    }
+    const [entries, collections, settings] = await Promise.all([
+      this.storage.listEntries(),
+      this.storage.listCollections(),
+      this.storage.getSettings(),
+    ]);
+    const nextEntries = entries.filter((entry) => entry.id !== id);
+    const nextCollections = collections.map((collection) => ({
+      ...collection,
+      entryIds: collection.entryIds.filter((entryId) => entryId !== id),
+    }));
+    const changed = nextEntries.length !== entries.length ||
+      nextCollections.some((collection, index) => collection.entryIds.length !== collections[index].entryIds.length);
+    if (changed) await this.storage.replaceAll(nextEntries, nextCollections, settings);
   }
 
   listCollections(): Promise<Collection[]> { return this.storage.listCollections(); }

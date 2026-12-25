@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canonicalLanguageTag, firstGrapheme, graphemeCount, limitGraphemes, normalise } from './format';
+import { canonicalLanguageTag, firstGrapheme, graphemeCount, labelForPartOfSpeech, limitGraphemes, normalise } from './format';
 
 describe('international text primitives', () => {
   it('preserves combining marks from scripts where they carry meaning', () => {
@@ -17,6 +17,11 @@ describe('international text primitives', () => {
       expect(canonicalLanguageTag(tag)).toBeTruthy();
     }
     expect(canonicalLanguageTag('not a language')).toBeUndefined();
+  });
+
+  it('turns unknown grammatical category identifiers into readable labels', () => {
+    expect(labelForPartOfSpeech('custom-category')).toBe('Custom Category');
+    expect(labelForPartOfSpeech('category_custom')).toBe('Category Custom');
   });
 
   it('counts and truncates user-perceived graphemes rather than UTF-16 units', () => {
