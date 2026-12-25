@@ -26,6 +26,9 @@ export interface EntryMutationPort {
   syncDraftFromForm(): void;
   addMeaning(): void;
   removeMeaning(index: number): void;
+  nextEditorPage(): void;
+  previousEditorPage(): void;
+  goToEditorPage(page: number): void;
   addRelation(kind: RelationGroupKey, meaningIndex: number): void;
   removeRelation(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void;
   addRelationSense(kind: RelationGroupKey, meaningIndex: number, relationIndex: number): void;
