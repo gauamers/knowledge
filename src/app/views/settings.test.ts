@@ -24,7 +24,7 @@ describe('appearance and accessibility settings', () => {
   it('provides a donation entry point in the Settings home screen', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'home');
     expect(html).toContain('data-action="open-donation-modal"');
-    expect(html).toContain('Donate to Lexora');
+    expect(html).toContain('Donate to DICTIONARY');
     expect(html).toContain('Support continued development');
   });
 
