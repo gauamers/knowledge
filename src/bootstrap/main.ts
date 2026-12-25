@@ -9,7 +9,7 @@ const membershipAllowed = await requireDictionaryMembership(root);
 if (!membershipAllowed) {
   // Do not load the local library or initialize its editing interface while access is paused.
 } else {
-  const [{ DICTIONARYApp }, { createDICTIONARYStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
+  const [{ LexoraApp }, { createLexoraStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
     import('../app/app'),
     import('../data/factory'),
     import('../data/reset-legacy-storage'),
