@@ -1,7 +1,8 @@
 import type {
-  DictionaryFormat, Entry, LexicalRelation, RelationGroupKey, WritingDirection,
+  DictionaryDisplaySettings, DictionaryFormat, Entry, LexicalRelation, PartOfSpeechOption, RelationGroupKey, WritingDirection,
 } from '../../domain/types';
-import { escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
+import { displayLanguageName, escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
+import { normaliseDictionaryDisplay } from '../../domain/defaults';
 import { sortRelations } from '../../domain/relation-pages';
 import { icon } from '../components/icons';
 
@@ -11,6 +12,18 @@ interface EntryRenderOptions {
   backLabel?: string;
   backView?: string;
   activeRelationGroup?: RelationGroupKey;
+  partOfSpeechOptions?: readonly PartOfSpeechOption[];
+  display?: DictionaryDisplaySettings;
+}
+
+function dictionaryPresentationStyle(value?: DictionaryDisplaySettings): string {
+  const display = normaliseDictionaryDisplay(value);
+  const font = display.font === 'serif' ? 'var(--unicode-serif)' : display.font === 'mono' ? 'var(--unicode-mono)' : 'var(--unicode-sans)';
+  return '--reading-scale:1;--lexical-font:' + font + ';--lexical-line-height:1.65;'
+    + '--dictionary-heading-scale:' + display.headingScale + ';'
+    + '--dictionary-meaning-scale:' + display.meaningScale + ';'
+    + '--dictionary-example-scale:' + display.exampleScale + ';'
+    + '--dictionary-relation-scale:' + display.relationScale + ';';
 }
 
 const GROUPS: Array<{ key: RelationGroupKey; label: string; description: string }> = [
@@ -140,13 +153,13 @@ export function renderEntry(
       '<button class="icon-button" data-action="edit-entry" data-id="' + escapeHtml(entry.id) + '" aria-label="Edit entry">' + icon('pencil', 18) + '</button>' +
       '<button class="icon-button" data-action="delete-entry" data-id="' + escapeHtml(entry.id) + '" aria-label="Delete entry">' + icon('trash', 18) + '</button>' +
     '</div></div>' +
-    '<article class="reader-page">' +
-      '<div class="reader-entry-kicker"><span>' + headerLabel + '</span><bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi></div>' +
+    '<article class="reader-page" style="' + dictionaryPresentationStyle(options.display) + '" data-dictionary-contrast="' + (options.display?.highContrast ? 'high' : 'normal') + '">' +
+      '<div class="reader-entry-kicker"><span>' + headerLabel + '</span><span>' + escapeHtml(displayLanguageName(entry.language)) + '</span></div>' +
       '<header class="reader-entry-head"><div class="reader-letter"><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(firstGrapheme(entry.term)) + '</bdi></div>' +
       '<h1><bdi class="lexical-text" lang="' + escapeHtml(entry.language) + '" dir="' + writingDirection + '">' + escapeHtml(entry.term) + '</bdi></h1>' +
       '<div class="reader-pronunciation">' +
         (entry.pronunciation ? '<bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.pronunciation) + '</bdi><i>·</i>' : '') +
-        '<em>' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + '</em>' +
+        '<em>' + escapeHtml(labelForPartOfSpeech(entry.partOfSpeech, options.partOfSpeechOptions)) + '</em>' +
         (entry.register ? '<i>·</i><em>' + escapeHtml(entry.register) + '</em>' : '') +
       '</div></header>' +
       '<div class="reader-rule"></div><div class="reader-meanings">' + meanings + '</div>' +
