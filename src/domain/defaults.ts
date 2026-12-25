@@ -51,7 +51,7 @@ export function normalisePartOfSpeechOptions(value: unknown): PartOfSpeechOption
     const candidate = item as Partial<PartOfSpeechOption>;
     const id = typeof candidate.id === 'string' ? candidate.id.trim().slice(0, 80) : '';
     const label = typeof candidate.label === 'string' ? candidate.label.trim().slice(0, 60) : '';
-    const description = typeof candidate.description === 'string' ? candidate.description.trim().replace(/[\\r\\n]+/g, ' ').slice(0, 150) : '';
+    const description = typeof candidate.description === 'string' ? candidate.description.trim().replace(/[\r\n]+/g, ' ').slice(0, 150) : '';
     if (!id || !label || seen.has(id)) continue;
     seen.add(id);
     result.push({ id, label, description });
