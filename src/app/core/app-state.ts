@@ -25,6 +25,7 @@ export type AppModal =
   | { type: 'delete'; entryId: string }
   | { type: 'delete-collection'; collectionId: string }
   | { type: 'reset-categories' }
+  | { type: 'donations' }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;
 

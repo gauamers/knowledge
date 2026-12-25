@@ -7,6 +7,19 @@ export function registerSettingsActions(
   runtime: AppRuntime,
   settings: SettingsController,
 ): void {
+  actions.register('open-donation-modal', () => {
+    runtime.state.modal = { type: 'donations' };
+    runtime.render();
+  });
+  actions.register('copy-donation-pix-key', async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard access is unavailable.');
+      await navigator.clipboard.writeText('b31bea2a-5133-480d-b767-0ded5a0ff832');
+      runtime.notify('Pix key copied to clipboard.');
+    } catch {
+      runtime.notify('Could not copy automatically. Select the Pix key and copy it manually.', 'error');
+    }
+  });
   actions.register('add-part-option', () => settings.addPartOfSpeech());
   actions.register('move-part-option', (element) => {
     const id = element.dataset.id;

@@ -116,6 +116,11 @@ export function renderSettings(
       sectionButton('appearance', 'settings', 'Appearance', 'Choose a dark or light interface', 'blue') +
       sectionButton('reading', 'type', 'Interface & accessibility', 'Adjust interface text, typeface, spacing, and contrast', 'amber') +
       sectionButton('dictionary-reading', 'book-open', 'Dictionary presentation', 'Customise the content and order of each dictionary', 'purple') +
+      '</div></section>' +
+      '<section class="settings-group"><h2 class="settings-group__heading">Support</h2><div class="settings-category-list">' +
+      '<button class="settings-category" type="button" data-action="open-donation-modal"><span class="settings-category__icon settings-category__icon--green">' + icon('heart', 23) + '</span>' +
+      '<span class="settings-category__copy"><strong>Donate to Lexora</strong><small>Support continued development and keep Lexora growing</small></span>' +
+      '<span class="settings-category__chevron">' + icon('chevron-right', 18) + '</span></button>' +
       '</div></section></div>';
   } else if (section === 'appearance') {
     const selectedTheme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';

@@ -147,3 +147,25 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* Donation modal: payment choices stay inside the existing Settings modal system. */
+.donation-dialog { width: min(100%, 510px); max-height: min(88svh, 760px); overflow-y: auto; }
+.donation-dialog__header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
+.donation-dialog__header h2 { margin: 8px 0 0; font-family: var(--serif); font-size: calc(30px * var(--reading-scale)); font-weight: 400; }
+.donation-dialog__header .icon-button { margin: -5px -7px 0 0; }
+.donation-dialog__intro { margin: 12px 0 18px !important; }
+.donation-method { display: grid; gap: 9px; margin-top: 12px; padding: 15px; border: 1px solid var(--line-soft); border-radius: 12px; background: rgba(255,255,255,.025); }
+.donation-method__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.donation-method__heading > span { color: var(--quiet); font-size: calc(8px * var(--reading-scale)); font-weight: 750; letter-spacing: .14em; }
+.donation-method__heading > strong { color: var(--ink); font-size: calc(15px * var(--reading-scale)); }
+.donation-method > p { margin: 0 !important; }
+.donation-pix-key { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px; min-width: 0; }
+.donation-pix-key code { min-width: 0; padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: rgba(0,0,0,.18); color: var(--ink-soft); font-size: calc(10px * var(--reading-scale)); line-height: 1.5; overflow-wrap: anywhere; user-select: text; }
+.donation-method__note { color: var(--muted); font-size: calc(9px * var(--reading-scale)); line-height: 1.5; }
+.donation-wise-link { width: 100%; text-decoration: none; }
+.donation-dialog__privacy { margin: 15px 0 0 !important; color: var(--quiet) !important; font-size: calc(9px * var(--reading-scale)) !important; line-height: 1.55 !important; }
+@media (max-width: 480px) {
+  .donation-dialog { padding: 21px 17px; }
+  .donation-pix-key { grid-template-columns: minmax(0, 1fr); }
+  .donation-pix-key .button { width: 100%; }
+}

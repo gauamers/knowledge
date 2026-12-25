@@ -18,6 +18,13 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('data-section="dictionary-reading"');
   });
 
+  it('provides a donation entry point in the Settings home screen', () => {
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'home');
+    expect(html).toContain('data-action="open-donation-modal"');
+    expect(html).toContain('Donate to Lexora');
+    expect(html).toContain('Support continued development');
+  });
+
   it('separates interface accessibility controls from dictionary typography', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
     expect(html).toContain('data-setting-font');
