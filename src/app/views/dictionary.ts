@@ -35,7 +35,7 @@ export function renderDictionary(options: DictionaryOptions): string {
           '<strong><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.term) + '</bdi></strong>' +
           '<span class="entry-meta">' +
             (entry.pronunciation ? '<bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation) + '</bdi> <b>·</b> ' : '') +
-            escapeHtml(labelForPartOfSpeech(entry.partOfSpeech, options.partOfSpeechOptions)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi>' +
+            escapeHtml(labelForPartOfSpeech(entry.partOfSpeech, options.partOfSpeechOptions)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(displayLanguageName(entry.language)) + '</bdi>' +
           '</span>' +
           '<span class="entry-preview"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.definitions[0]?.text ?? '') + '</bdi></span>' +
         '</button>' +
