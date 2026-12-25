@@ -151,6 +151,44 @@ export function renderModal(modal: AppModal, state: AppState): string {
         '<p class="dictionary-format-note">' + (editing
           ? 'This format can be changed only while the dictionary is empty. Adding a word locks the selection until every word is removed.'
           : 'The selected format becomes locked when you add the first word. Remove all words to choose a different format.') + '</p>';
+    const display = modal.draft.display;
+    const displayControls =
+      '<details class="dictionary-display-fields"' + (modal.displayOpen ? ' open' : '') + '><summary>Content appearance & order</summary>' +
+        '<p class="settings-footnote">These controls affect only the words inside this dictionary. Interface text size and typeface are configured separately.</p>' +
+        '<div class="form-field"><span>CONTENT TYPEFACE</span>' +
+          renderCustomSelect({ id: 'dictionary-display-font', name: 'displayFont', label: 'Dictionary typeface', value: display.font, options: [
+            { value: 'system', label: 'Device system' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>WORD HEADING SIZE</span>' +
+          renderCustomSelect({ id: 'dictionary-heading-scale', name: 'headingScale', label: 'Word heading size', value: String(display.headingScale), options: [
+            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>MEANING TEXT SIZE</span>' +
+          renderCustomSelect({ id: 'dictionary-meaning-scale', name: 'meaningScale', label: 'Meaning text size', value: String(display.meaningScale), options: [
+            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>EXAMPLE TEXT SIZE</span>' +
+          renderCustomSelect({ id: 'dictionary-example-scale', name: 'exampleScale', label: 'Example text size', value: String(display.exampleScale), options: [
+            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>RELATED WORDS TEXT SIZE</span>' +
+          renderCustomSelect({ id: 'dictionary-relation-scale', name: 'relationScale', label: 'Related words text size', value: String(display.relationScale), options: [
+            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>CONTENT CONTRAST</span>' +
+          renderCustomSelect({ id: 'dictionary-display-contrast', name: 'displayContrast', label: 'Dictionary content contrast', value: display.highContrast ? 'high' : 'normal', options: [
+            { value: 'normal', label: 'Standard' }, { value: 'high', label: 'High contrast' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>ENTRY ORDER</span>' +
+          renderCustomSelect({ id: 'dictionary-display-sort', name: 'sortBy', label: 'Dictionary entry order', value: display.sortBy, options: [
+            { value: 'alphabetical', label: 'Alphabetical' }, { value: 'created', label: 'Date added' }, { value: 'updated', label: 'Last updated' }, { value: 'meanings', label: 'Number of meanings' }, { value: 'completeness', label: 'Record completeness' },
+          ] }) + '</div>' +
+        '<div class="form-field"><span>ORDER DIRECTION</span>' +
+          renderCustomSelect({ id: 'dictionary-display-sort-direction', name: 'sortDirection', label: 'Sort direction', value: display.sortDirection, options: [
+            { value: 'asc', label: 'A to Z / least to most' }, { value: 'desc', label: 'Z to A / most to least' },
+          ] }) + '</div>' +
+      '</details>';
+
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
       '<span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'New dictionary') + '</h2>' +
       '<p>Choose a name and the way you want to work with its words.</p>' +
@@ -164,10 +202,19 @@ export function renderModal(modal: AppModal, state: AppState): string {
               { value: 'blue', label: 'Blue' }, { value: 'rose', label: 'Rose' }, { value: 'gold', label: 'Gold' }, { value: 'sage', label: 'Sage' },
             ] }) + '</div>' +
         '</details>' +
+        displayControls +
         '<div class="collection-form__actions"><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="submit">' + icon('check', 17) + ' ' + (editing ? 'Save changes' : 'Create dictionary') + '</button></div>' +
       '</form></section></div>';
   }
 
+
+  if (modal.type === 'reset-categories') {
+    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-categories-title" data-stop-close>' +
+      '<span class="eyebrow">CATEGORY ORGANISATION</span><h2 id="reset-categories-title">Restore the original list?</h2>' +
+      '<p>This replaces your current category names, descriptions, and order with the original LEXORA list. Existing words keep their saved category identifiers, even when a category is no longer present.</p>' +
+      '<div><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="button" data-action="confirm-reset-part-options">' + icon('rotate-ccw', 16) + ' Restore original list</button></div>' +
+    '</section></div>';
+  }
 
   if (modal.type === 'delete-collection') {
     const collection = state.collections.find((item) => item.id === modal.collectionId);
