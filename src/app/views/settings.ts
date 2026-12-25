@@ -99,7 +99,7 @@ export function renderSettings(
   const storageReady = storageMode === 'localstorage';
   const storageName = storageReady ? 'Local storage is available' : 'Local storage is unavailable';
   const storageDescription = storageReady
-    ? 'Your browser confirmed access to Lexora’s local storage.'
+    ? 'Your browser confirmed access to DICTIONARY’s local storage.'
     : 'Your browser could not confirm that local storage is available.';
   const storageWarning = !storageReady
     ? '<p class="storage-warning">Local storage could not be confirmed. Avoid closing this page before exporting a backup of your data.</p>'
@@ -120,7 +120,7 @@ export function renderSettings(
       '</div></section>' +
       '<section class="settings-group"><h2 class="settings-group__heading">Support</h2><div class="settings-category-list">' +
       '<button class="settings-category" type="button" data-action="open-donation-modal"><span class="settings-category__icon settings-category__icon--green">' + icon('heart', 23) + '</span>' +
-      '<span class="settings-category__copy"><strong>Donate to Lexora</strong><small>Support continued development and keep Lexora growing</small></span>' +
+      '<span class="settings-category__copy"><strong>Donate to DICTIONARY</strong><small>Support continued development and keep DICTIONARY growing</small></span>' +
       '<span class="settings-category__chevron">' + icon('chevron-right', 18) + '</span></button>' +
       '</div></section></div>';
   } else if (section === 'appearance') {
@@ -205,6 +205,6 @@ export function renderSettings(
   };
   return '<section class="page-view settings-view settings-view--' + section + '">' +
     '<div class="page-intro settings-intro"><div><span class="eyebrow">PREFERENCES</span><h1>' + titles[section] + '<span class="accent-dot">.</span></h1>' +
-    (section === 'home' ? '<p>Manage your dictionaries, interface, and reading preferences.</p>' : '<p>Settings for your Lexora library.</p>') +
+    (section === 'home' ? '<p>Manage your dictionaries, interface, and reading preferences.</p>' : '<p>Settings for your DICTIONARY library.</p>') +
     '</div></div>' + content + '</section>';
 }
