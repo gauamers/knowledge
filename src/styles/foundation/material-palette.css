@@ -378,6 +378,57 @@ html { color-scheme: dark; }
 .reader-view--monograph .reader-page { background: var(--surface); border-color: var(--line); }
 .reader-view--monograph .meaning-block { border-bottom-color: var(--line); }
 
+/* Per-dictionary typography is scoped to the reader and its own word index.
+   The global interface scale deliberately does not leak into these surfaces. */
+.reader-page .reader-entry-head h1 {
+  font-family: var(--lexical-font);
+  font-size: clamp(
+    calc(34px * var(--dictionary-heading-scale, 1)),
+    calc(5vw * var(--dictionary-heading-scale, 1)),
+    calc(58px * var(--dictionary-heading-scale, 1))
+  );
+}
+.reader-page .meaning-heading h2 {
+  font-family: var(--lexical-font);
+  font-size: calc(21px * var(--dictionary-meaning-scale, 1));
+  line-height: var(--lexical-line-height, 1.65);
+}
+.reader-page .meaning-context p {
+  font-size: calc(13px * var(--dictionary-meaning-scale, 1));
+}
+.reader-page .examples-list blockquote p,
+.reader-page .examples-list blockquote small {
+  font-family: var(--lexical-font);
+  font-size: calc(13px * var(--dictionary-example-scale, 1));
+  line-height: var(--lexical-line-height, 1.65);
+}
+.reader-page .relation-item,
+.reader-page .relation-preview-term,
+.reader-page .relation-group-card__heading p,
+.reader-page .relation-group-card__open {
+  font-size: calc(12px * var(--dictionary-relation-scale, 1));
+}
+.reader-page .relation-item strong,
+.reader-page .relation-item small {
+  font-family: var(--lexical-font);
+}
+.reader-page[data-dictionary-contrast="high"],
+.collection-entry-list[data-dictionary-contrast="high"] {
+  --muted: var(--ink);
+  --quiet: var(--ink-soft);
+}
+.collection-entry-list .dictionary-main > strong {
+  font-family: var(--lexical-font);
+  font-size: calc(16px * var(--dictionary-heading-scale, 1));
+}
+.collection-entry-list .entry-preview {
+  font-family: var(--lexical-font);
+  font-size: calc(11px * var(--dictionary-meaning-scale, 1));
+}
+.collection-entry-list .entry-meta {
+  font-size: calc(10px * var(--dictionary-relation-scale, 1));
+}
+
 /* Dialogs and forms share one material language. */
 .modal-scrim { background: rgba(0, 0, 0, .78); }
 .editor-dialog, .confirm-dialog, .relation-browser-dialog,
