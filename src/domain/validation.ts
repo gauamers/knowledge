@@ -85,7 +85,7 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
   if (!term) errors.push('A headword or expression is required.');
   if (graphemeCount(rawTerm) > 120) errors.push('The term exceeds the 120-character limit.');
   const language = canonicalLanguageTag(String(input.language ?? ''));
-  if (!language) errors.push('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.');
+  if (!language) errors.push('The entry language could not be determined. Check the word and try again.');
   if (!Array.isArray(input.definitions) || input.definitions.length === 0) errors.push('Add at least one definition.');
 
   const definitions = (Array.isArray(input.definitions) ? input.definitions : []).slice(0, 30).map((item) => ({
