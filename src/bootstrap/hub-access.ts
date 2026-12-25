@@ -8,22 +8,6 @@ interface HubSystem {
   code: string;
   name?: string;
 }
-interface HubProfile {
-  access?: { status?: string; validUntil?: string | null };
-  systems?: HubSystem[];
-}
-interface HubErrorPayload {
-  message?: string;
-}
-class HubAccessError extends Error {
-  readonly status: number;
-  constructor(message: string, status: number) {
-    super(message);
-    this.name = "HubAccessError";
-    this.status = status;
-  }
-}
-
 const gateStyles = `
 .hub-membership-gate{position:relative;display:grid;min-height:100svh;place-items:center;padding:28px 20px;background:radial-gradient(ellipse at 75% 15%,rgba(227,163,189,.09),transparent 36%),#11100f;color:#f0e9e5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
 .hub-membership-card{width:min(100%,560px);padding:clamp(24px,5vw,44px);border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.025);box-shadow:0 28px 90px rgba(0,0,0,.25)}
