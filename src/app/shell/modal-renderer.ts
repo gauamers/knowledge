@@ -213,7 +213,7 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '</section>';
 
     return '<div class="modal-scrim collection-wizard-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog collection-dialog--page-' + (page + 1) + '" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
-      '<header class="collection-wizard-header"><div><span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'Create a dictionary') + '</h2>' +
+      '<header class="collection-wizard-header"><div><span class="eyebrow">DICTIONARY · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'Create a dictionary') + '</h2>' +
         '<p>' + (page === 0 ? 'Start with the essentials. You can customise its presentation on the next page.' : 'Your dictionary’s presentation is saved with it and can be changed later in Settings.') + '</p></div>' +
         '<button class="icon-button" type="button" data-action="close-modal" aria-label="Close dictionary setup">' + icon('close', 19) + '</button></header>' +
       '<div class="collection-wizard-progress" aria-label="Dictionary setup progress">' +
@@ -230,9 +230,9 @@ export function renderModal(modal: AppModal, state: AppState): string {
 
   if (modal.type === 'donations') {
     return '<div class="modal-scrim donation-scrim" data-action="close-modal"><section class="confirm-dialog donation-dialog" role="dialog" aria-modal="true" aria-labelledby="donation-title" data-stop-close>' +
-      '<header class="donation-dialog__header"><div><span class="eyebrow">LEXORA · SUPPORT</span><h2 id="donation-title">Support Lexora</h2></div>' +
+      '<header class="donation-dialog__header"><div><span class="eyebrow">DICTIONARY · SUPPORT</span><h2 id="donation-title">Support DICTIONARY</h2></div>' +
       '<button class="icon-button" type="button" data-action="close-modal" aria-label="Close donation window">' + icon('close', 19) + '</button></header>' +
-      '<p class="donation-dialog__intro">Your contribution helps keep Lexora independent and supports its continued development.</p>' +
+      '<p class="donation-dialog__intro">Your contribution helps keep DICTIONARY independent and supports its continued development.</p>' +
       '<section class="donation-method"><div class="donation-method__heading"><span>01 · BRAZIL</span><strong>Pix</strong></div>' +
       '<p>Send a Pix transfer from any compatible Brazilian banking app. No Wise account is needed.</p>' +
       '<div class="donation-pix-key"><code>b31bea2a-5133-480d-b767-0ded5a0ff832</code>' +
@@ -242,14 +242,14 @@ export function renderModal(modal: AppModal, state: AppState): string {
       '<p>Contribute through the Wise payment page.</p>' +
       '<a class="button button--accent donation-wise-link" href="https://wise.com/pay/me/marcoskauaf1" target="_blank" rel="noopener noreferrer">Continue with Wise</a>' +
       '<small class="donation-method__note">Wise may ask the payer to sign in, depending on the payment route and its requirements.</small></section>' +
-      '<p class="donation-dialog__privacy">Payments are handled by the selected provider or banking app. Lexora does not collect banking credentials or card details.</p>' +
+      '<p class="donation-dialog__privacy">Payments are handled by the selected provider or banking app. DICTIONARY does not collect banking credentials or card details.</p>' +
       '</section></div>';
   }
 
   if (modal.type === 'reset-categories') {
     return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog" role="dialog" aria-modal="true" aria-labelledby="reset-categories-title" data-stop-close>' +
       '<span class="eyebrow">CATEGORY ORGANISATION</span><h2 id="reset-categories-title">Restore the original list?</h2>' +
-      '<p>This replaces your current category names, descriptions, and order with the original LEXORA list. Existing words keep their saved category identifiers, even when a category is no longer present.</p>' +
+      '<p>This replaces your current category names, descriptions, and order with the original DICTIONARY list. Existing words keep their saved category identifiers, even when a category is no longer present.</p>' +
       '<div><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="button" data-action="confirm-reset-part-options">' + icon('rotate-ccw', 16) + ' Restore original list</button></div>' +
     '</section></div>';
   }
