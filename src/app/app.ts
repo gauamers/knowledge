@@ -13,6 +13,7 @@ import { renderAppFrame } from './shell/app-frame';
 import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
 import { isInterfaceTheme } from '../domain/theme-registry';
+import { closeCustomSelect, closeOpenCustomSelects, handleCustomSelectKeydown } from './components/custom-select-behaviour';
 
 function assertStartupActive(signal?: AbortSignal): void {
   if (signal?.aborted) throw new Error('Startup was interrupted.');
@@ -45,6 +46,8 @@ export class LexoraApp implements AppRuntime {
     this.root.addEventListener('submit', (event) => void this.handleSubmit(event));
     this.root.addEventListener('input', (event) => this.search.handleInput(event));
     this.root.addEventListener('change', (event) => void this.handleChange(event));
+    this.root.addEventListener('keydown', (event) => handleCustomSelectKeydown(event as KeyboardEvent, this.root));
+    this.root.addEventListener('focusout', (event) => this.handleFocusOut(event as FocusEvent));
   }
 
   async init(onProgress?: (stage: AppStartupStage) => void, signal?: AbortSignal): Promise<void> {
@@ -141,10 +144,7 @@ export class LexoraApp implements AppRuntime {
 
   private handleClick(event: Event): void {
     const target = event.target as HTMLElement;
-    this.root.querySelectorAll<HTMLDetailsElement>('details.custom-select__details[open], details.language-tag-picker[open]')
-      .forEach((menu) => {
-        if (!menu.contains(target)) menu.open = false;
-      });
+    closeOpenCustomSelects(this.root, target);
     const element = target.closest<HTMLElement>('[data-action]');
     if (!element) return;
     const action = element.dataset.action;
@@ -152,6 +152,13 @@ export class LexoraApp implements AppRuntime {
     void this.actions.dispatch(action, element, event).catch((error: unknown) => {
       this.notify(error instanceof Error ? error.message : 'Could not complete this action.', 'error');
     });
+  }
+
+  private handleFocusOut(event: FocusEvent): void {
+    const target = event.target as HTMLElement;
+    const wrapper = target.closest<HTMLElement>('.custom-select.is-open');
+    const next = event.relatedTarget as Node | null;
+    if (wrapper && (!next || !wrapper.contains(next))) closeCustomSelect(wrapper);
   }
 
   private async handleChange(event: Event): Promise<void> {
