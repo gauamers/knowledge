@@ -16,6 +16,7 @@ export const dictionaryFeature: PageFeature = {
     query: state.search,
     partOfSpeech: state.partOfSpeech,
     favouritesOnly: state.favouritesOnly,
-    writingDirection: state.settings.writingDirection ?? 'auto',
+    writingDirection: 'auto',
+    partOfSpeechOptions: state.settings.partOfSpeechOptions,
   }),
 };
