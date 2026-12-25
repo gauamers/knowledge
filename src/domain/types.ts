@@ -1,17 +1,32 @@
 import type { InterfaceTheme } from './theme-registry';
 
-export type PartOfSpeech =
-  | 'noun' | 'verb' | 'adjective' | 'adverb' | 'pronoun'
-  | 'preposition' | 'conjunction' | 'interjection' | 'phrase' | 'other' | 'unspecified';
-
-/** BCP 47 language tag. Kept open so users can create lexicons in any language. */
+export type PartOfSpeech = string;
 export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
+export type DictionarySortBy = 'alphabetical' | 'created' | 'updated' | 'meanings' | 'completeness';
+export type SortDirection = 'asc' | 'desc';
 export type { InterfaceTheme };
 export type DictionaryFormat = 'compendium' | 'monograph';
 export type RelationGroupKey = 'synonyms' | 'antonyms' | 'phrasalVerbs' | 'expressions' | 'collocations' | 'wordFamily';
+
+export interface PartOfSpeechOption {
+  id: string;
+  label: string;
+  description: string;
+}
+
+export interface DictionaryDisplaySettings {
+  font: ContentFont;
+  headingScale: number;
+  meaningScale: number;
+  exampleScale: number;
+  relationScale: number;
+  highContrast: boolean;
+  sortBy: DictionarySortBy;
+  sortDirection: SortDirection;
+}
 
 export interface Example {
   text: string;
@@ -88,6 +103,8 @@ export interface Collection {
   colour: string;
   /** Missing on older local libraries; those remain Quick Reference dictionaries. */
   format?: DictionaryFormat;
+  /** Per-dictionary content presentation. Missing values use the stable defaults. */
+  display?: DictionaryDisplaySettings;
   entryIds: string[];
   createdAt: string;
   updatedAt: string;
@@ -96,12 +113,13 @@ export interface Collection {
 export interface AppSettings {
   key: 'app';
   interfaceLanguage: 'en-CA';
-  defaultLanguage: LanguageCode;
   fontScale: number;
-  writingDirection?: WritingDirection;
   contentFont?: ContentFont;
   lineSpacing?: LineSpacing;
   theme?: InterfaceTheme;
+  highContrast?: boolean;
+  highSecondaryContrast?: boolean;
+  partOfSpeechOptions: PartOfSpeechOption[];
   seeded: boolean;
   lastBackupAt?: string;
 }
