@@ -128,6 +128,8 @@ export class LexoraApp implements AppRuntime {
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
     document.documentElement.dataset.contentFont = settings.contentFont ?? 'system';
     document.documentElement.dataset.lineSpacing = settings.lineSpacing ?? 'normal';
+    document.documentElement.dataset.highContrast = settings.highContrast ? 'on' : 'off';
+    document.documentElement.dataset.highSecondaryContrast = settings.highSecondaryContrast ? 'on' : 'off';
     if (focusKey) {
       const next = this.root.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-focus="' + focusKey + '"]');
       next?.focus();
@@ -163,6 +165,7 @@ export class LexoraApp implements AppRuntime {
 
   private async handleChange(event: Event): Promise<void> {
     await this.backup.handleChange(event);
+    await this.collections.handleChange(event);
     this.search.handleChange(event);
     await this.settings.handleChange(event);
   }
