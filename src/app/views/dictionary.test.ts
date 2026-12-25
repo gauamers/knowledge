@@ -12,5 +12,8 @@ describe('Words search screen', () => {
     expect(html).not.toContain('data-action="new-entry"');
     expect(html).toContain('Open a dictionary to add its first word.');
     expect(html).toContain('custom-select__menu');
+    expect(html).toContain('data-layout-safety="toolbar"');
+    expect(html).toContain('data-layout-item');
+    expect(html).toContain('data-layout-text');
   });
 });

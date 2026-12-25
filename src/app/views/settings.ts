@@ -145,14 +145,19 @@ export function renderSettings(
       detailHeading('type', 'amber', 'INTERFACE & ACCESSIBILITY', 'Make the interface comfortable', 'These preferences apply to navigation, controls, labels, and application chrome. Dictionary content is configured separately.') +
       '<div class="settings-field"><span>INTERFACE TEXT SIZE</span>' +
       renderCustomSelect({ id: 'setting-font-scale', label: 'Interface text size', value: scale, attributes: 'data-setting-font', options: [
-        { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' }, { value: '1.4', label: 'Maximum' },
+        { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' },
       ] }) +
       '<small>Scales the application interface without changing individual dictionary typography.</small></div>' +
       '<div class="settings-field"><span>INTERFACE TYPEFACE</span>' +
       renderCustomSelect({ id: 'setting-content-font', label: 'Interface typeface', value: settings.contentFont ?? 'system', attributes: 'data-setting-content-font', options: [
         { value: 'system', label: 'Device system (recommended)' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
       ] }) +
-      '<small>Dictionary entries use their own saved typeface preference.</small></div>' +
+      '<small>Applies to navigation, controls, and larger interface text.</small></div>' +
+      '<div class="settings-field"><span>SMALL TEXT TYPEFACE</span>' +
+      renderCustomSelect({ id: 'setting-small-text-font', label: 'Small text typeface', value: settings.smallTextFont ?? 'legible', attributes: 'data-setting-small-text-font', options: [
+        { value: 'legible', label: 'High-legibility sans' }, { value: 'match', label: 'Match interface typeface' },
+      ] }) +
+      '<small>Designed for captions, hints, labels, and other supporting text. Dictionary entries keep their own typeface.</small></div>' +
       '<div class="settings-field"><span>INTERFACE LINE SPACING</span>' +
       renderCustomSelect({ id: 'setting-line-spacing', label: 'Interface line spacing', value: settings.lineSpacing ?? 'normal', attributes: 'data-setting-line-spacing', options: [
         { value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Comfortable' }, { value: 'relaxed', label: 'Relaxed' },

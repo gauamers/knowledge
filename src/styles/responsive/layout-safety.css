@@ -1,0 +1,98 @@
+/* Independent small-text typeface: short labels remain clear when the main interface uses serif or mono. */
+:root[data-small-text-font="legible"] {
+  --small-ui-font: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+:root[data-small-text-font="match"] { --small-ui-font: var(--sans); }
+
+.eyebrow, .page-intro p, .settings-view .settings-group__heading,
+.settings-category__copy small, .settings-field > span, .settings-field small,
+.settings-toggle small, .settings-footnote, .settings-detail-heading p,
+.theme-choice__copy small, .dictionary-preference-row small, .backup-last,
+.storage-status small, .settings-back, .select-field > span, .settings-select span,
+.entry-meta, .results-line, .practice-note, .practice-counter, .field-guidance,
+.form-field > span, .form-field > span small, .custom-select__option,
+.language-tag-picker > summary, .mobile-nav .nav-item [data-layout-text],
+.sidebar-label, .sidebar-bottom small, .stat-card .stat-label,
+.type-preview__sample small {
+  font-family: var(--small-ui-font);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Group headings sit near their own cards, with a meaningful pause before the next group. */
+.settings-view .settings-category-groups { display: grid; gap: 44px; }
+.settings-view .settings-group { display: grid; gap: 15px; min-width: 0; margin: 0; }
+.settings-view .settings-group__heading {
+  margin: 0;
+  padding-inline: 2px;
+  color: var(--ink-soft);
+  font-size: calc(14px * var(--reading-scale));
+  font-weight: 650;
+  letter-spacing: .025em;
+  line-height: 1.4;
+}
+.settings-view .settings-category-list { display: grid; gap: 11px; min-width: 0; }
+.settings-view .settings-category, .settings-view .settings-category__copy { min-width: 0; }
+.settings-view .settings-category__copy small {
+  font-size: calc(12px * var(--reading-scale));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Search controls use explicit grid tracks rather than competing flex widths. */
+.dictionary-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: stretch;
+  gap: 10px 12px;
+  min-width: 0;
+}
+.dictionary-toolbar > [data-layout-item] { min-width: 0; max-width: 100%; }
+.dictionary-toolbar > .search-field--wide {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  flex: none;
+}
+.dictionary-toolbar > .select-field { width: 100%; min-width: 0; flex: none; }
+.dictionary-toolbar .select-field .custom-select { width: 100%; min-width: 0; }
+.dictionary-toolbar .filter-chip {
+  min-width: 0;
+  max-width: 100%;
+  justify-content: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+.dictionary-toolbar.layout-safety--stacked { grid-template-columns: minmax(0, 1fr); }
+.dictionary-toolbar.layout-safety--stacked > [data-layout-item] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+.dictionary-toolbar.layout-safety--stacked .filter-chip { justify-content: flex-start; text-align: left; }
+
+/* Bottom-navigation labels stay within their own button hit areas at every text scale. */
+@media (max-width: 820px) {
+  .mobile-nav, .mobile-nav .nav-item { min-width: 0; }
+  .mobile-nav .nav-item { overflow: visible; padding-inline: 2px; }
+  .mobile-nav .nav-item [data-layout-text] {
+    display: block;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .mobile-nav.layout-safety--wrap-labels .nav-item [data-layout-text] {
+    font-size: max(10px, calc(10px * var(--reading-scale)));
+  }
+  .dictionary-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
+}
+@media (max-width: 560px) {
+  .settings-view .settings-category-groups { gap: 38px; }
+  .settings-view .settings-group { gap: 14px; }
+  .settings-view .settings-group__heading { font-size: calc(14px * var(--reading-scale)); }
+  .settings-view .settings-category__copy small { font-size: calc(11px * var(--reading-scale)); }
+}

@@ -1,6 +1,6 @@
 import type { AppSettings, BackupEnvelope, Collection, Entry } from '../domain/types';
 import { validateEntry } from '../domain/validation';
-import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normalisePartOfSpeechOptions } from '../domain/defaults';
+import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normaliseInterfaceTextScale, normalisePartOfSpeechOptions, normaliseSmallTextFont } from '../domain/defaults';
 
 const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 const COLLECTION_COLOURS = ['rose', 'gold', 'sage', 'blue'];
@@ -101,6 +101,8 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   const settings = {
     ...DEFAULT_APP_SETTINGS,
     ...legacySettings,
+    fontScale: normaliseInterfaceTextScale(legacySettings.fontScale),
+    smallTextFont: normaliseSmallTextFont(legacySettings.smallTextFont),
     interfaceLanguage: 'en-CA' as const,
     partOfSpeechOptions: normalisePartOfSpeechOptions(legacySettings.partOfSpeechOptions),
   } as AppSettings;

@@ -4,6 +4,7 @@ export type PartOfSpeech = string;
 export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
+export type SmallTextFont = 'legible' | 'match';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
 export type DictionarySortBy = 'alphabetical' | 'created' | 'updated' | 'meanings' | 'completeness';
 export type SortDirection = 'asc' | 'desc';
@@ -115,6 +116,7 @@ export interface AppSettings {
   interfaceLanguage: 'en-CA';
   fontScale: number;
   contentFont?: ContentFont;
+  smallTextFont?: SmallTextFont;
   lineSpacing?: LineSpacing;
   theme?: InterfaceTheme;
   highContrast?: boolean;

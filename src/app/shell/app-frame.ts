@@ -6,7 +6,7 @@ import { icon } from '../components/icons';
 function navigationItem(id: string, label: string, glyph: string, state: AppState, mobile = false): string {
   const active = state.view === id || (id === 'dictionary' && state.view === 'entry');
   return '<button class="nav-item ' + (active ? 'is-active' : '') + '" data-action="nav" data-view="' + id + '">' +
-    icon(glyph, mobile ? 30 : 19) + '<span>' + escapeHtml(label) + '</span></button>';
+    icon(glyph, mobile ? 30 : 19) + '<span data-layout-text>' + escapeHtml(label) + '</span></button>';
 }
 
 function renderNavigation(features: FeatureRegistry, state: AppState, mobile = false): string {
@@ -22,7 +22,7 @@ function renderNavigation(features: FeatureRegistry, state: AppState, mobile = f
   }).join('');
 
   return mobile
-    ? '<nav class="mobile-nav" aria-label="Main navigation">' + items + '</nav>'
+    ? '<nav class="mobile-nav" data-layout-safety="navigation" aria-label="Main navigation">' + items + '</nav>'
     : '<aside class="sidebar"><div class="sidebar-label">LIBRARY</div><nav aria-label="Main navigation">' + items + '</nav><div class="sidebar-bottom"><span class="privacy-pip"></span><div><strong>Local first</strong><small>Your data belongs to you.</small></div></div></aside>';
 }
 

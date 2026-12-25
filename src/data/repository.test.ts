@@ -33,6 +33,23 @@ describe('Lexora single-store persistence', () => {
     expect(await store.getSettings()).toEqual({ ...DEFAULT_APP_SETTINGS, seeded: true });
   });
 
+  it('normalises the removed Maximum size and adds the small-text default to older local data', async () => {
+    const storage = createStorageMock();
+    storage.setItem(LOCAL_LIBRARY_KEY, JSON.stringify({
+      version: 2,
+      entries: [],
+      collections: [],
+      settings: { key: 'app', interfaceLanguage: 'en-CA', fontScale: 1.4, seeded: true },
+    }));
+    vi.stubGlobal('localStorage', storage);
+    const store = new LexoraRepository(new LocalStorageAdapter());
+    await store.init();
+
+    const settings = await store.getSettings();
+    expect(settings.fontScale).toBe(1.24);
+    expect(settings.smallTextFont).toBe('legible');
+  });
+
   it('persists entries, collections and settings in one versioned envelope', async () => {
     const storage = createStorageMock();
     vi.stubGlobal('localStorage', storage);

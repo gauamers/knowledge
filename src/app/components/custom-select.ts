@@ -34,7 +34,7 @@ export function renderCustomSelect(config: CustomSelectOptions): string {
     '<input class="custom-select__value-input" type="hidden" id="' + escapeHtml(config.id) + '"' +
       (config.name ? ' name="' + escapeHtml(config.name) + '"' : '') + ' value="' + escapeHtml(selected.value) + '" ' + (config.attributes ?? '') + '>' +
     '<button class="custom-select__trigger" type="button" aria-label="' + escapeHtml(config.label) + '" aria-haspopup="listbox" aria-controls="' + escapeHtml(menuId) + '" aria-expanded="false" data-action="toggle-custom-select">' +
-      '<span class="custom-select__value">' + escapeHtml(selected.label) + '</span>' +
+      '<span class="custom-select__value" data-layout-text>' + escapeHtml(selected.label) + '</span>' +
       '<span class="custom-select__chevron" aria-hidden="true">' + icon('chevron-down', 17) + '</span>' +
     '</button>' +
     '<div id="' + escapeHtml(menuId) + '" class="custom-select__menu" role="listbox" aria-label="' + escapeHtml(config.label) + '" popover="manual" hidden>' + menuOptions + '</div>' +

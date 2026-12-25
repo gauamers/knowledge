@@ -16,6 +16,9 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('data-section="appearance"');
     expect(html).toContain('data-section="categories"');
     expect(html).toContain('data-section="dictionary-reading"');
+    expect(html).toContain('settings-group__heading">My library');
+    expect(html).toContain('settings-group__heading">Experience');
+    expect(html).toContain('settings-group__heading">Support');
   });
 
   it('provides a donation entry point in the Settings home screen', () => {
@@ -28,6 +31,9 @@ describe('appearance and accessibility settings', () => {
   it('separates interface accessibility controls from dictionary typography', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
     expect(html).toContain('data-setting-font');
+    expect(html).toContain('data-setting-small-text-font');
+    expect(html).toContain('High-legibility sans');
+    expect(html).not.toContain('Maximum');
     expect(html).toContain('data-setting-high-contrast');
     expect(html).toContain('data-setting-high-secondary-contrast');
     expect(html).toContain('Dictionary content is configured separately.');

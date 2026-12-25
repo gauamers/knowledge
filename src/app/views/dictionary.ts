@@ -45,14 +45,14 @@ export function renderDictionary(options: DictionaryOptions): string {
   ).join('');
   return '<section class="page-view dictionary-view">' +
     '<div class="page-intro"><div><button class="back-link" data-action="nav" data-view="library">' + icon('back', 16) + ' Dictionary home</button><span class="eyebrow">WORD SEARCH</span><h1>' + escapeHtml(options.collectionName || 'All words') + '<span class="accent-dot">.</span></h1><p>' + (options.collectionName ? 'Entries in this dictionary.' : 'A searchable view of words saved inside your dictionaries.') + '</p></div></div>' +
-    '<div class="dictionary-toolbar">' +
-      '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, meanings, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
-      '<div class="select-field"><span>PART OF SPEECH</span>' +
+    '<div class="dictionary-toolbar" data-layout-safety="toolbar">' +
+      '<label class="search-field search-field--wide" data-layout-item>' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, meanings, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
+      '<div class="select-field" data-layout-item><span>PART OF SPEECH</span>' +
       renderCustomSelect({ id: 'words-pos-filter', label: 'Filter by part of speech', value: options.partOfSpeech, attributes: 'data-filter-pos="true"', options: [
         { value: 'all', label: 'All parts of speech' },
         ...(options.partOfSpeechOptions ?? []).map((option) => ({ value: option.id, label: option.label + (option.label.endsWith('s') ? '' : 's') })),
       ] }) + '</div>' +
-      '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favourites</button>' +
+      '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-layout-item data-action="toggle-favourites-filter">' + icon('heart', 16) + '<span data-layout-text>Favourites</span></button>' +
     '</div>' +
     '<div class="results-line"><span>' + entries.length + ' ' + (entries.length === 1 ? 'word' : 'words') + '</span><span>ALPHABETICAL INDEX</span></div>' +
     (entries.length ? '<div class="dictionary-index">' + rows + '</div>' :

@@ -1,4 +1,19 @@
-import type { AppSettings, ContentFont, DictionaryDisplaySettings, PartOfSpeechOption } from './types';
+import type { AppSettings, ContentFont, DictionaryDisplaySettings, PartOfSpeechOption, SmallTextFont } from './types';
+
+export const INTERFACE_TEXT_SCALES = [0.9, 1, 1.12, 1.24] as const;
+
+export function normaliseInterfaceTextScale(value: unknown): number {
+  const numeric = Number(value);
+  if (!Number.isFinite(numeric)) return 1;
+  return INTERFACE_TEXT_SCALES.reduce((closest, candidate) =>
+    Math.abs(candidate - numeric) < Math.abs(closest - numeric) ? candidate : closest,
+  INTERFACE_TEXT_SCALES[0]);
+}
+
+export function normaliseSmallTextFont(value: unknown): SmallTextFont {
+  return value === 'match' ? 'match' : 'legible';
+}
+
 
 export const DEFAULT_PART_OF_SPEECH_OPTIONS: PartOfSpeechOption[] = [
   { id: 'noun', label: 'Noun', description: 'Names a person, place, thing, or idea.' },
@@ -32,6 +47,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   interfaceLanguage: 'en-CA',
   fontScale: 1,
   contentFont: 'system',
+  smallTextFont: 'legible',
   lineSpacing: 'normal',
   theme: 'dark',
   highContrast: false,

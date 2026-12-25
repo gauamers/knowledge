@@ -1,5 +1,5 @@
-import type { ContentFont, LineSpacing } from '../../domain/types';
-import { DEFAULT_PART_OF_SPEECH_OPTIONS } from '../../domain/defaults';
+import type { ContentFont, LineSpacing, SmallTextFont } from '../../domain/types';
+import { DEFAULT_PART_OF_SPEECH_OPTIONS, INTERFACE_TEXT_SCALES } from '../../domain/defaults';
 import { isInterfaceTheme } from '../../domain/theme-registry';
 import { makeId } from '../../domain/validation';
 import type { AppRuntime } from '../core/runtime-contract';
@@ -60,7 +60,7 @@ export class SettingsController {
 
     if (target.dataset.settingFont !== undefined) {
       const scale = Number(target.value);
-      if (!Number.isFinite(scale) || scale < 0.8 || scale > 1.5) {
+      if (!INTERFACE_TEXT_SCALES.some((available) => Math.abs(available - scale) < 0.0001)) {
         this.runtime.notify('The selected text scale is not valid.', 'error');
         return;
       }
@@ -74,6 +74,14 @@ export class SettingsController {
       }
       nextSettings = { ...current, contentFont: font };
       successMessage = 'Interface typeface updated.';
+    } else if (target.dataset.settingSmallTextFont !== undefined) {
+      const font = target.value as SmallTextFont;
+      if (!['legible', 'match'].includes(font)) {
+        this.runtime.notify('The selected small-text typeface is not valid.', 'error');
+        return;
+      }
+      nextSettings = { ...current, smallTextFont: font };
+      successMessage = font === 'legible' ? 'High-legibility text enabled.' : 'Small text now matches the interface typeface.';
     } else if (target.dataset.settingLineSpacing !== undefined) {
       const spacing = target.value as LineSpacing;
       if (!['compact', 'normal', 'relaxed'].includes(spacing)) {

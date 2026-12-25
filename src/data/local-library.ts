@@ -1,5 +1,5 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
-import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normalisePartOfSpeechOptions } from '../domain/defaults';
+import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normaliseInterfaceTextScale, normalisePartOfSpeechOptions, normaliseSmallTextFont } from '../domain/defaults';
 
 export const LOCAL_LIBRARY_KEY = 'lexora.library.v2';
 
@@ -54,6 +54,8 @@ export function readLocalLibrary(): LocalLibraryState {
     settings: {
       ...DEFAULT_APP_SETTINGS,
       ...savedSettings,
+      fontScale: normaliseInterfaceTextScale(savedSettings.fontScale),
+      smallTextFont: normaliseSmallTextFont(savedSettings.smallTextFont),
       interfaceLanguage: 'en-CA',
       partOfSpeechOptions: normalisePartOfSpeechOptions((state.settings as AppSettings & { partOfSpeechOptions?: unknown }).partOfSpeechOptions),
     },

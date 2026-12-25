@@ -71,6 +71,16 @@ describe('backup validation', () => {
     expect(result.collections[0].entryIds).toEqual([entry.id]);
   });
 
+  it('adds the small-text default and normalises the removed Maximum size in older backups', async () => {
+    const older = {
+      ...payload(),
+      settings: { key: 'app', interfaceLanguage: 'en-CA', fontScale: 1.4, seeded: true },
+    };
+    const result = await parseBackup(fileFor(older));
+    expect(result.settings.fontScale).toBe(1.24);
+    expect(result.settings.smallTextFont).toBe('legible');
+  });
+
   it('rejects malformed dictionaries instead of silently dropping them', async () => {
     await expect(parseBackup(fileFor(payload({ collections: [null as unknown as Collection] }))))
       .rejects.toThrow('invalid structure');

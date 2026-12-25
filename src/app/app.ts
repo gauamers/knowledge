@@ -13,6 +13,7 @@ import { renderAppFrame } from './shell/app-frame';
 import { renderModal } from './shell/modal-renderer';
 import { renderToast } from './components/toast';
 import { isInterfaceTheme } from '../domain/theme-registry';
+import { refreshLayoutSafety } from './components/layout-safety';
 import { closeCustomSelect, closeOpenCustomSelects, handleCustomSelectKeydown } from './components/custom-select-behaviour';
 
 function assertStartupActive(signal?: AbortSignal): void {
@@ -48,6 +49,7 @@ export class LexoraApp implements AppRuntime {
     this.root.addEventListener('change', (event) => void this.handleChange(event));
     this.root.addEventListener('keydown', (event) => handleCustomSelectKeydown(event as KeyboardEvent, this.root));
     this.root.addEventListener('focusout', (event) => this.handleFocusOut(event as FocusEvent));
+    window.addEventListener('resize', () => refreshLayoutSafety(this.root), { passive: true });
   }
 
   async init(onProgress?: (stage: AppStartupStage) => void, signal?: AbortSignal): Promise<void> {
@@ -127,9 +129,11 @@ export class LexoraApp implements AppRuntime {
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
     document.documentElement.dataset.interfaceFont = settings.contentFont ?? 'system';
+    document.documentElement.dataset.smallTextFont = settings.smallTextFont ?? 'legible';
     document.documentElement.dataset.lineSpacing = settings.lineSpacing ?? 'normal';
     document.documentElement.dataset.highContrast = settings.highContrast ? 'on' : 'off';
     document.documentElement.dataset.highSecondaryContrast = settings.highSecondaryContrast ? 'on' : 'off';
+    refreshLayoutSafety(this.root);
     if (focusKey) {
       const next = this.root.querySelector<HTMLInputElement | HTMLTextAreaElement>('[data-focus="' + focusKey + '"]');
       next?.focus();

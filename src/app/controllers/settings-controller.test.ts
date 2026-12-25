@@ -80,6 +80,16 @@ describe('SettingsController interface preferences', () => {
     expect(saves[1]?.lineSpacing).toBe('relaxed');
   });
 
+  it('saves the small-text typeface independently of the main interface typeface', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const controller = new SettingsController(runtime);
+
+    await controller.handleChange({ target: { dataset: { settingSmallTextFont: '' }, value: 'match' } } as unknown as Event);
+
+    expect(runtime.state.settings.smallTextFont).toBe('match');
+    expect(saves[0]?.smallTextFont).toBe('match');
+  });
+
   it('persists both contrast toggles independently', async () => {
     const { runtime, saves } = preferenceRuntime();
     const controller = new SettingsController(runtime);
