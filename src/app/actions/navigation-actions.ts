@@ -34,25 +34,19 @@ export function registerNavigationActions(actions: ActionRegistry, runtime: AppR
       option.classList.toggle('is-selected', selected);
     });
 
+    if (wrapper.dataset.selectPurpose === 'headword-part-of-speech') {
+      const headword = runtime.root.querySelector<HTMLInputElement>('input[name="term"]');
+      if (headword) {
+        const example = chosen.dataset.example?.trim();
+        headword.placeholder = example ? 'e.g. ' + example : 'Enter a word or expression';
+      }
+    }
     closeCustomSelect(wrapper, true);
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
-  actions.register('fill-language-tag', (element) => {
-    const inputId = element.dataset.target;
-    const value = element.dataset.value;
-    if (!inputId || !value) return;
-    const input = Array.from(runtime.root.querySelectorAll<HTMLInputElement>('input')).find((item) => item.id === inputId);
-    if (!input) return;
-    input.value = value;
-    input.dispatchEvent(new Event('input', { bubbles: true }));
-    input.dispatchEvent(new Event('change', { bubbles: true }));
-    input.focus();
-    const menu = element.closest<HTMLDetailsElement>('.language-tag-picker');
-    if (menu) menu.open = false;
-  });
   actions.register('settings-section', (element) => {
     const section = element.dataset.section;
-    if (section === 'appearance' || section === 'storage' || section === 'reading' || section === 'writing' || section === 'integrity') {
+    if (section === 'appearance' || section === 'storage' || section === 'reading' || section === 'categories' || section === 'dictionary-reading' || section === 'integrity') {
       runtime.state.settingsSection = section;
       runtime.render();
     }
