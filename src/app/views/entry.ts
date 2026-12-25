@@ -169,6 +169,6 @@ export function renderEntry(
         ).join('') + '</div></div>',
       ).join('') + '</div></section>' : '') +
       (entry.notes ? '<section class="reader-notes"><span class="eyebrow">EDITORIAL NOTES</span><p><bdi class="lexical-text" dir="' + writingDirection + '">' + escapeHtml(entry.notes) + '</bdi></p></section>' : '') +
-      '<footer class="reader-footer"><span>LEXORA · PERSONAL LEXICAL LIBRARY</span><span>UPDATED ' + escapeHtml(new Date(entry.updatedAt).toLocaleDateString('en-CA')) + '</span></footer>' +
+      '<footer class="reader-footer"><span>DICTIONARY · PERSONAL LEXICAL LIBRARY</span><span>UPDATED ' + escapeHtml(new Date(entry.updatedAt).toLocaleDateString('en-CA')) + '</span></footer>' +
     '</article></section>';
 }
