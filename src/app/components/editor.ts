@@ -38,7 +38,7 @@ function renderCompactMeaning(
   direction: WritingDirection,
 ): string {
   const examples = definition.examples.map((item) => item.text + (item.translation ? ' | ' + item.translation : '')).join('\n');
-  return '<section class="meaning-editor-card" data-meaning-card data-meaning-id="' + escapeHtml(definition.id) + '">' +
+  return '<section class="meaning-editor-card" data-meaning-card data-meaning-index="' + index + '" data-meaning-id="' + escapeHtml(definition.id) + '">' +
     '<div class="meaning-editor-heading"><span class="meaning-number">' + String(index + 1).padStart(2, '0') + '</span><strong>Meaning ' + (index + 1) + '</strong>' +
       (total > 1 ? '<button class="icon-button" type="button" data-action="remove-meaning" data-index="' + index + '" aria-label="Remove meaning">' + icon('trash', 16) + '</button>' : '') +
     '</div>' +
@@ -139,7 +139,7 @@ function renderMonographMeaning(
   partOfSpeechOptions: readonly PartOfSpeechOption[],
 ): string {
   const examples = definition.examples.map((item) => item.text + (item.translation ? ' | ' + item.translation : '')).join('\n');
-  return '<section class="meaning-editor-card meaning-editor-card--monograph" data-meaning-card data-meaning-id="' + escapeHtml(definition.id) + '">' +
+  return '<section class="meaning-editor-card meaning-editor-card--monograph" data-meaning-card data-meaning-index="' + index + '" data-meaning-id="' + escapeHtml(definition.id) + '">' +
     '<div class="meaning-editor-heading"><span class="meaning-number">' + String(index + 1).padStart(2, '0') + '</span><div class="meaning-editor-heading__copy"><strong>Meaning ' + (index + 1) + '</strong><small>A distinct sense of this word</small></div>' +
       (total > 1 ? '<button class="icon-button" type="button" data-action="remove-meaning" data-index="' + index + '" aria-label="Remove meaning">' + icon('trash', 16) + '</button>' : '') +
     '</div>' +
