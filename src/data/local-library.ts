@@ -1,5 +1,5 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
-import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
+import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normalisePartOfSpeechOptions } from '../domain/defaults';
 
 export const LOCAL_LIBRARY_KEY = 'lexora.library.v2';
 
@@ -46,8 +46,14 @@ export function readLocalLibrary(): LocalLibraryState {
     collections: state.collections.map((collection) => ({
       ...collection,
       format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+      display: normaliseDictionaryDisplay(collection.display ?? DEFAULT_DICTIONARY_DISPLAY),
     })),
-    settings: { ...DEFAULT_APP_SETTINGS, ...state.settings, interfaceLanguage: 'en-CA' },
+    settings: {
+      ...DEFAULT_APP_SETTINGS,
+      ...state.settings,
+      interfaceLanguage: 'en-CA',
+      partOfSpeechOptions: normalisePartOfSpeechOptions((state.settings as AppSettings & { partOfSpeechOptions?: unknown }).partOfSpeechOptions),
+    },
   };
 }
 
@@ -59,7 +65,11 @@ export function writeLocalLibrary(state: LocalLibraryState): void {
         ...collection,
         format: collection.format === 'monograph' ? 'monograph' : 'compendium',
       })),
-      settings: { ...state.settings, interfaceLanguage: 'en-CA' },
+      settings: {
+        ...state.settings,
+        interfaceLanguage: 'en-CA',
+        partOfSpeechOptions: normalisePartOfSpeechOptions(state.settings.partOfSpeechOptions),
+      },
     }));
   } catch {
     throw new Error('Your browser could not save the local library. Check available storage and site permissions.');
