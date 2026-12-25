@@ -40,7 +40,7 @@ export class LexoraApp implements AppRuntime {
     this.backup = new BackupController(this);
     this.search = new SearchController(this);
     this.settings = new SettingsController(this);
-    this.actions = createActionRegistry(this, this.entries, this.backup, this.search, this.collections);
+    this.actions = createActionRegistry(this, this.entries, this.backup, this.search, this.collections, this.settings);
 
     this.root.addEventListener('click', (event) => this.handleClick(event));
     this.root.addEventListener('submit', (event) => void this.handleSubmit(event));
