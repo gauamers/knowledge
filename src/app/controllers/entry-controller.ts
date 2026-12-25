@@ -2,7 +2,7 @@ import type {
   DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation, PartOfSpeech,
   RelationGroupKey, RelationSense,
 } from '../../domain/types';
-import { parseRelations } from '../../domain/format';
+import { inferLanguageTagFromScript, parseRelations } from '../../domain/format';
 import { makeId, toEntry, validateDraft } from '../../domain/validation';
 import { createBlankDefinition, createBlankDraft, parseExamples } from '../core/app-state';
 import type { AppRuntime, EntryMutationPort } from '../core/runtime-contract';
@@ -34,7 +34,7 @@ function readRelationRows(card: HTMLElement, kind: RelationGroupKey): LexicalRel
       definition: read('definition') || undefined,
       examples: parseExamples(read('examples')),
       pronunciation: read('pronunciation') || undefined,
-      language: read('language') || undefined,
+      language: inferLanguageTagFromScript(read('term')),
       partOfSpeech: read('partOfSpeech') as LexicalRelation['partOfSpeech'] || undefined,
       register: read('register') || undefined,
       region: read('region') || undefined,
@@ -118,6 +118,7 @@ export class EntryController implements EntryMutationPort {
       requiredCollectionId: activeCollection?.id,
       format,
       returnToLibrary: state.view === 'library',
+      page: 0,
     };
     this.runtime.render();
     window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="term"]')?.focus(), 0);
@@ -128,65 +129,113 @@ export class EntryController implements EntryMutationPort {
     if (modal?.type !== 'editor') return;
     const form = this.runtime.root.querySelector<HTMLFormElement>('[data-form="entry"]');
     if (!form) return;
-    const formData = new FormData(form);
-    const cards = Array.from(form.querySelectorAll<HTMLElement>('[data-meaning-card]'));
-    const definitions: Definition[] = cards.map((card, index) => {
-      const get = (name: string) =>
-        card.querySelector<HTMLInputElement | HTMLTextAreaElement>('[name="' + name + '"]')?.value ?? '';
-      const previous = modal.draft.definitions[index];
-      return {
-        id: card.dataset.meaningId || previous?.id || makeId('meaning'),
-        text: get('meaning-text').trim(),
-        examples: parseExamples(get('meaning-examples')),
-        synonyms: modal.format === 'compendium'
-          ? mergeCompactRelations(get('meaning-synonyms'), previous?.synonyms ?? [])
-          : readRelationRows(card, 'synonyms'),
-        antonyms: modal.format === 'compendium'
-          ? mergeCompactRelations(get('meaning-antonyms'), previous?.antonyms ?? [])
-          : readRelationRows(card, 'antonyms'),
-        phrasalVerbs: modal.format === 'monograph' ? readRelationRows(card, 'phrasalVerbs') : [...(previous?.phrasalVerbs ?? [])],
-        expressions: modal.format === 'monograph' ? readRelationRows(card, 'expressions') : [...(previous?.expressions ?? [])],
-        collocations: modal.format === 'monograph' ? readRelationRows(card, 'collocations') : [...(previous?.collocations ?? [])],
-        wordFamily: modal.format === 'monograph' ? readRelationRows(card, 'wordFamily') : [...(previous?.wordFamily ?? [])],
-        context: modal.format === 'monograph' ? get('meaning-context').trim() || undefined : previous?.context,
-        register: modal.format === 'monograph' ? get('meaning-register').trim() || undefined : previous?.register,
-      };
-    });
 
-    modal.collectionIds = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="collectionIds"]:checked'))
-      .map((input) => input.value);
+    const termInput = form.querySelector<HTMLInputElement>('input[name="term"]');
+    const languageInput = form.querySelector<HTMLInputElement>('input[name="language"]');
+    const pronunciationInput = form.querySelector<HTMLInputElement>('input[name="pronunciation"]');
+    const partOfSpeechInput = form.querySelector<HTMLInputElement>('input[name="partOfSpeech"]');
+    const card = form.querySelector<HTMLElement>('[data-meaning-card]');
+
+    if (card) {
+      const index = Number(card.dataset.meaningIndex);
+      if (Number.isInteger(index) && index >= 0 && index < modal.draft.definitions.length) {
+        const get = (name: string) =>
+          card.querySelector<HTMLInputElement | HTMLTextAreaElement>('[name="' + name + '"]')?.value ?? '';
+        const previous = modal.draft.definitions[index];
+        const next: Definition = {
+          id: card.dataset.meaningId || previous.id || makeId('meaning'),
+          text: get('meaning-text').trim(),
+          examples: parseExamples(get('meaning-examples')),
+          synonyms: modal.format === 'compendium'
+            ? mergeCompactRelations(get('meaning-synonyms'), previous.synonyms ?? [])
+            : readRelationRows(card, 'synonyms'),
+          antonyms: modal.format === 'compendium'
+            ? mergeCompactRelations(get('meaning-antonyms'), previous.antonyms ?? [])
+            : readRelationRows(card, 'antonyms'),
+          phrasalVerbs: modal.format === 'monograph' ? readRelationRows(card, 'phrasalVerbs') : [...(previous.phrasalVerbs ?? [])],
+          expressions: modal.format === 'monograph' ? readRelationRows(card, 'expressions') : [...(previous.expressions ?? [])],
+          collocations: modal.format === 'monograph' ? readRelationRows(card, 'collocations') : [...(previous.collocations ?? [])],
+          wordFamily: modal.format === 'monograph' ? readRelationRows(card, 'wordFamily') : [...(previous.wordFamily ?? [])],
+          context: modal.format === 'monograph' ? get('meaning-context').trim() || undefined : previous.context,
+          register: modal.format === 'monograph' ? get('meaning-register').trim() || undefined : previous.register,
+        };
+        modal.draft.definitions[index] = next;
+      }
+    }
+
+    if (form.querySelector('input[name="collectionIds"]')) {
+      modal.collectionIds = Array.from(form.querySelectorAll<HTMLInputElement>('input[name="collectionIds"]:checked'))
+        .map((input) => input.value);
+    }
+
+    const term = termInput?.value ?? modal.draft.term;
     modal.draft = {
       ...modal.draft,
-      term: String(formData.get('term') ?? ''),
-      pronunciation: String(formData.get('pronunciation') ?? ''),
-      language: String(formData.get('language') ?? modal.draft.language) as EntryDraft['language'],
-      partOfSpeech: String(formData.get('partOfSpeech') ?? modal.draft.partOfSpeech) as PartOfSpeech,
-      definitions,
-      level: modal.draft.level,
-      inflections: [...modal.draft.inflections],
-      collocations: [...modal.draft.collocations],
-      phrases: [...modal.draft.phrases],
-      wordFamily: [...modal.draft.wordFamily],
-      register: modal.draft.register,
-      notes: modal.draft.notes,
-      tags: [...modal.draft.tags],
+      term,
+      pronunciation: pronunciationInput?.value ?? modal.draft.pronunciation,
+      language: termInput
+        ? inferLanguageTagFromScript(term, modal.draft.language || 'en-CA')
+        : languageInput?.value ?? modal.draft.language,
+      partOfSpeech: partOfSpeechInput?.value ?? modal.draft.partOfSpeech,
     };
   }
 
-  addMeaning(): void {
-    if (this.runtime.state.modal?.type !== 'editor') return;
+  nextEditorPage(): void {
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
     this.syncDraftFromForm();
-    if (this.runtime.state.modal?.type !== 'editor') return;
-    this.runtime.state.modal.draft.definitions.push(createBlankDefinition());
+    if (!modal.draft.term.trim()) {
+      this.runtime.notify('Enter a word or expression before continuing.', 'error');
+      this.runtime.root.querySelector<HTMLInputElement>('input[name="term"]')?.focus();
+      return;
+    }
+    modal.page = Math.min(modal.draft.definitions.length + 1, modal.page + 1);
+    this.runtime.render();
+  }
+
+  previousEditorPage(): void {
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
+    this.syncDraftFromForm();
+    modal.page = Math.max(0, modal.page - 1);
+    this.runtime.render();
+  }
+
+  goToEditorPage(page: number): void {
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor' || !Number.isInteger(page)) return;
+    this.syncDraftFromForm();
+    modal.page = Math.max(0, Math.min(modal.draft.definitions.length + 1, page));
+    this.runtime.render();
+  }
+
+  addMeaning(): void {
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
+    this.syncDraftFromForm();
+    if (modal.draft.definitions.length >= 30) {
+      this.runtime.notify('An entry can contain up to 30 meanings.', 'error');
+      return;
+    }
+    modal.draft.definitions.push(createBlankDefinition());
+    modal.page = modal.draft.definitions.length;
     this.runtime.render();
   }
 
   removeMeaning(index: number): void {
-    if (this.runtime.state.modal?.type !== 'editor') return;
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'editor') return;
     this.syncDraftFromForm();
-    if (this.runtime.state.modal?.type !== 'editor') return;
-    if (this.runtime.state.modal.draft.definitions.length > 1) {
-      this.runtime.state.modal.draft.definitions.splice(index, 1);
+    const previousCount = modal.draft.definitions.length;
+    if (previousCount <= 1 || !Number.isInteger(index) || index < 0 || index >= previousCount) return;
+    modal.draft.definitions.splice(index, 1);
+
+    if (modal.page === previousCount + 1) {
+      modal.page = modal.draft.definitions.length + 1;
+    } else if (modal.page > index + 1) {
+      modal.page -= 1;
+    } else if (modal.page === index + 1) {
+      modal.page = Math.min(modal.page, modal.draft.definitions.length);
     }
     this.runtime.render();
   }
