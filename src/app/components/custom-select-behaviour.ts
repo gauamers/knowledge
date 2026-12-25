@@ -128,6 +128,7 @@ export function closeOpenCustomSelects(root: HTMLElement, except?: Node): void {
 
 export function handleCustomSelectKeydown(event: KeyboardEvent, root: HTMLElement): boolean {
   const target = event.target as HTMLElement;
+  if (!root.contains(target)) return false;
   const trigger = target.closest<HTMLButtonElement>('.custom-select__trigger');
   if (trigger) {
     const wrapper = trigger.closest<HTMLElement>('.custom-select');
