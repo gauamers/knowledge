@@ -1,10 +1,9 @@
 import type {
-  Collection, DictionaryFormat, Entry, EntryDraft, LexicalRelation, RelationGroupKey, RelationSense, WritingDirection,
+  Collection, DictionaryFormat, Entry, EntryDraft, LexicalRelation, PartOfSpeechOption, RelationGroupKey, RelationSense, WritingDirection,
 } from '../../domain/types';
 import { escapeHtml } from '../../domain/format';
 import { icon } from './icons';
 import { renderCustomSelect } from './custom-select';
-import { renderLanguageTagPicker } from './language-tag-picker';
 
 interface EditorOptions {
   draft: EntryDraft;
@@ -14,14 +13,11 @@ interface EditorOptions {
   requiredCollectionId?: string;
   writingDirection: WritingDirection;
   format: DictionaryFormat;
+  currentPage: number;
+  partOfSpeechOptions: readonly PartOfSpeechOption[];
   expandedRelationGroup?: RelationGroupKey;
 }
 
-const parts = [
-  ['noun', 'Noun'], ['verb', 'Verb'], ['adjective', 'Adjective'], ['adverb', 'Adverb'],
-  ['pronoun', 'Pronoun'], ['preposition', 'Preposition'], ['conjunction', 'Conjunction'],
-  ['interjection', 'Interjection'], ['phrase', 'Phrase'], ['other', 'Other'], ['unspecified', 'Not specified yet'],
-];
 const relationGroups: Array<{ key: RelationGroupKey; label: string; description: string }> = [
   { key: 'synonyms', label: 'Synonyms', description: 'Words with a similar meaning.' },
   { key: 'antonyms', label: 'Antonyms', description: 'Words with an opposite meaning.' },
@@ -83,6 +79,7 @@ function renderRelationRow(
   meaningIndex: number,
   relationIndex: number,
   direction: WritingDirection,
+  partOfSpeechOptions: readonly PartOfSpeechOption[],
 ): string {
   const examples = (relation.examples ?? []).map((item) => item.text + (item.translation ? ' | ' + item.translation : '')).join('\n');
   const senses = relation.senses ?? [];
@@ -99,12 +96,9 @@ function renderRelationRow(
       '</div>' +
       '<div class="form-field"><span>PART OF SPEECH</span>' +
         renderCustomSelect({ id: 'relation-pos-' + meaningIndex + '-' + relationIndex, label: 'Related word part of speech', value: relation.partOfSpeech ?? '', attributes: 'data-relation-field="partOfSpeech"', options: [
-          { value: '', label: 'Not specified' }, ...parts.map(([value, label]) => ({ value, label })),
+          { value: '', label: 'Not specified' }, ...partOfSpeechOptions.map((option) => ({ value: option.id, label: option.label })),
         ] }) + '</div>' +
-      '<div class="form-columns form-columns--relations">' +
-        '<label class="form-field"><span>PRONUNCIATION</span><input data-relation-field="pronunciation" dir="' + direction + '" value="' + escapeHtml(relation.pronunciation ?? '') + '" placeholder="/pɑːs əˈweɪ/"></label>' +
-        '<label class="form-field"><span>LANGUAGE TAG</span><input data-relation-field="language" dir="ltr" value="' + escapeHtml(relation.language ?? '') + '" placeholder="en-CA, en-GB…"></label>' +
-      '</div>' +
+      '<label class="form-field"><span>PRONUNCIATION</span><input data-relation-field="pronunciation" dir="' + direction + '" value="' + escapeHtml(relation.pronunciation ?? '') + '" placeholder="/pɑːs əˈweɪ/"></label>' +
       '<label class="form-field"><span>USAGE LABELS <small>SEPARATE WITH COMMAS</small></span><input data-relation-field="usageLabels" dir="' + direction + '" value="' + escapeHtml((relation.usageLabels ?? []).join(', ')) + '" placeholder="euphemistic, figurative, slang"></label>' +
       '<label class="form-field"><span>GRAMMATICAL PATTERN</span><textarea data-relation-field="grammaticalPattern" dir="' + direction + '" rows="2" placeholder="e.g. die out; die out of a region; die out completely">' + escapeHtml(relation.grammaticalPattern ?? '') + '</textarea></label>' +
       '<label class="form-field"><span>EXAMPLES <small>ONE PER LINE · OPTIONAL TRANSLATION AFTER |</small></span><textarea data-relation-field="examples" dir="' + direction + '" rows="3" placeholder="A natural example that demonstrates this sense.">' + escapeHtml(examples) + '</textarea></label>' +
@@ -126,11 +120,12 @@ function renderRelationGroup(
   meaningIndex: number,
   direction: WritingDirection,
   expanded: boolean,
+  partOfSpeechOptions: readonly PartOfSpeechOption[],
 ): string {
   return '<details class="relation-editor-group"' + (expanded ? ' open' : '') + '>' +
     '<summary><span class="relation-editor-group__title">' + label + '<small>' + description + '</small></span><span class="relation-editor-group__count">' + items.length + '</span></summary>' +
     '<div class="relation-editor-group__body">' +
-      (items.length ? items.map((item, index) => renderRelationRow(item, kind, meaningIndex, index, direction)).join('') : '<p class="relation-editor-group__empty">No items added yet.</p>') +
+      (items.length ? items.map((item, index) => renderRelationRow(item, kind, meaningIndex, index, direction, partOfSpeechOptions)).join('') : '<p class="relation-editor-group__empty">No items added yet.</p>') +
       '<button class="button button--quiet relation-add-button" type="button" data-action="add-relation" data-kind="' + kind + '" data-meaning-index="' + meaningIndex + '">' + icon('plus', 15) + ' Add ' + label.toLowerCase().replace(/s$/, '') + '</button>' +
     '</div></details>';
 }
@@ -140,7 +135,8 @@ function renderMonographMeaning(
   index: number,
   total: number,
   direction: WritingDirection,
-  expanded?: RelationGroupKey,
+  expanded: RelationGroupKey | undefined,
+  partOfSpeechOptions: readonly PartOfSpeechOption[],
 ): string {
   const examples = definition.examples.map((item) => item.text + (item.translation ? ' | ' + item.translation : '')).join('\n');
   return '<section class="meaning-editor-card meaning-editor-card--monograph" data-meaning-card data-meaning-id="' + escapeHtml(definition.id) + '">' +
@@ -160,17 +156,40 @@ function renderMonographMeaning(
       '<div class="relation-editor-groups">' +
         '<p class="relationship-intro">Relationships belong to this particular meaning. Add only words that genuinely fit this sense, then record their nuance or usage when it matters.</p>' +
         relationGroups.map((group) =>
-          renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key),
+          renderRelationGroup(group.key, group.label, group.description, definition[group.key] ?? [], index, direction, expanded === group.key, partOfSpeechOptions),
         ).join('') +
       '</div>' +
     '</details>' +
   '</section>';
 }
 
+const DEFAULT_EXAMPLES: Record<string, string> = {
+  noun: 'insight',
+  verb: 'to die',
+  adjective: 'resilient',
+  adverb: 'quietly',
+  pronoun: 'they',
+  preposition: 'beneath',
+  conjunction: 'although',
+  interjection: 'alas',
+  phrase: 'once in a blue moon',
+  'phrasal-verb': 'to die out',
+  expression: 'to break the ice',
+  other: 'a useful example',
+  unspecified: 'a word or expression',
+};
+
 export function renderEditor(optionsValue: EditorOptions): string {
   const draft = optionsValue.draft;
   const format = optionsValue.format;
+  const page = Math.max(0, Math.min(optionsValue.currentPage, draft.definitions.length + 1));
+  const meaningIndex = page - 1;
+  const isIdentityPage = page === 0;
+  const isOrganisationPage = page === draft.definitions.length + 1;
   const title = optionsValue.existing ? 'Edit entry' : 'Add a word';
+  const totalPages = draft.definitions.length + 2;
+  const selectedCategory = optionsValue.partOfSpeechOptions.find((option) => option.id === draft.partOfSpeech);
+  const example = DEFAULT_EXAMPLES[draft.partOfSpeech] ?? (selectedCategory ? 'an example of ' + selectedCategory.label.toLowerCase() : 'a word or expression');
   const groupChoices = optionsValue.collections.length
     ? optionsValue.collections.map((collection) => {
         const required = collection.id === optionsValue.requiredCollectionId;
@@ -179,41 +198,76 @@ export function renderEditor(optionsValue: EditorOptions): string {
           (required ? '<small>Required · current dictionary</small>' : '') + '</span></label>';
       }).join('')
     : '<p class="collection-assignment__empty">Create a dictionary first to organize this entry.</p>';
-  const meanings = draft.definitions.map((item, index) => format === 'monograph'
-    ? renderMonographMeaning(item, index, draft.definitions.length, optionsValue.writingDirection, optionsValue.expandedRelationGroup)
-    : renderCompactMeaning(item, index, draft.definitions.length, optionsValue.writingDirection)).join('');
+
+  const pageButtons = [
+    '<button type="button" class="editor-step-chip' + (page === 0 ? ' is-active' : '') + '" data-action="editor-go-page" data-page="0"><span>01</span> Word</button>',
+    ...draft.definitions.map((definition, index) =>
+      '<button type="button" class="editor-step-chip' + (page === index + 1 ? ' is-active' : '') + '" data-action="editor-go-page" data-page="' + (index + 1) + '"><span>' + String(index + 2).padStart(2, '0') + '</span> Meaning ' + (index + 1) + '</button>'),
+    '<button type="button" class="editor-step-chip' + (isOrganisationPage ? ' is-active' : '') + '" data-action="editor-go-page" data-page="' + (draft.definitions.length + 1) + '"><span>' + String(totalPages).padStart(2, '0') + '</span> Organise</button>',
+  ].join('');
+
+  let pageContent = '';
+  if (isIdentityPage) {
+    pageContent =
+      '<section class="form-section editor-identity-section">' +
+        '<div class="editor-section-heading"><div><span class="eyebrow">THE HEADWORD</span><h3>Start with the word</h3><p class="section-guidance">Record the word or expression, then choose its grammatical category.</p></div></div>' +
+        '<label class="form-field form-field--wide"><span>WORD OR EXPRESSION <b>*</b></span><input class="editor-headword-input" dir="auto" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. ' + escapeHtml(example) + '"></label>' +
+        '<input type="hidden" name="language" value="' + escapeHtml(draft.language || 'en-CA') + '">' +
+        '<div class="form-field"><span>PART OF SPEECH</span>' +
+          renderCustomSelect({
+            id: 'entry-part-of-speech',
+            name: 'partOfSpeech',
+            label: 'Part of speech',
+            value: draft.partOfSpeech,
+            selectPurpose: 'headword-part-of-speech',
+            options: optionsValue.partOfSpeechOptions.map((option) => ({
+              value: option.id,
+              label: option.label,
+              example: DEFAULT_EXAMPLES[option.id] ?? ('an example of ' + option.label.toLowerCase()),
+            })),
+          }) +
+        '</div>' +
+        '<label class="form-field pronunciation-field"><span>PRONUNCIATION <small>OPTIONAL</small></span><input dir="auto" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"><small class="field-guidance">Use phonetic notation when you know it. Never guess a pronunciation.</small></label>' +
+      '</section>';
+  } else if (!isOrganisationPage) {
+    const definition = draft.definitions[meaningIndex];
+    const meaning = format === 'monograph'
+      ? renderMonographMeaning(definition, meaningIndex, draft.definitions.length, optionsValue.writingDirection, optionsValue.expandedRelationGroup, optionsValue.partOfSpeechOptions)
+      : renderCompactMeaning(definition, meaningIndex, draft.definitions.length, optionsValue.writingDirection);
+    pageContent =
+      '<section class="form-section editor-meanings-section">' +
+        '<div class="editor-section-heading editor-section-heading--meanings"><div><span class="eyebrow">' + (format === 'monograph' ? 'BUILD THE RECORD' : 'THE ESSENTIALS') + '</span><h3>Meaning ' + (meaningIndex + 1) + '</h3><p class="section-guidance">' + (format === 'monograph' ? 'Give this sense its own precise definition, examples, context, and lexical relationships.' : 'Keep this meaning concise, with examples and essential word relationships.') + '</p></div><span class="editor-page-count">' + (meaningIndex + 1) + ' / ' + draft.definitions.length + '</span></div>' +
+        '<div class="meaning-editor-list">' + meaning + '</div>' +
+        '<button class="button button--quiet editor-add-meaning" type="button" data-action="add-meaning" ' + (draft.definitions.length >= 30 ? 'disabled' : '') + '>' + icon('plus', 15) + ' Add another meaning</button>' +
+      '</section>';
+  } else {
+    pageContent =
+      '<section class="form-section editor-organization-section">' +
+        '<div class="editor-section-heading"><div><span class="eyebrow">FINAL STEP</span><h3>Organise this word</h3><p class="section-guidance">Choose where this entry belongs. You can assign it to more than one dictionary.</p></div></div>' +
+        '<div class="collection-assignment">' + groupChoices + '</div>' +
+      '</section>';
+  }
 
   const editorDescription = format === 'monograph'
-    ? 'Build a thoughtful record, one meaning at a time. Add examples and relationships only when they clarify the word.'
-    : 'Record what you need to recognise and use the word correctly, without building a long monograph.';
+    ? 'Build a thoughtful record, one page at a time. Each meaning has its own page.'
+    : 'Create a concise reference, with a separate page for every meaning.';
+  const previousLabel = page === 0 ? 'Cancel' : 'Back';
+  const previousAction = page === 0 ? 'close-modal' : 'editor-previous-page';
+  const nextButton = page < totalPages - 1
+    ? '<button class="button button--accent" type="button" data-action="editor-next-page">' + icon('arrow', 16) + ' Continue</button>'
+    : '<button class="button button--accent" type="submit">' + icon('check', 17) + ' Save entry</button>';
+
   return '<div class="modal-scrim editor-scrim" data-action="close-modal">' +
     '<section class="editor-dialog editor-dialog--' + format + '" role="dialog" aria-modal="true" aria-labelledby="editor-title" data-stop-close>' +
-      '<header class="editor-header editor-header--app"><div class="editor-header-copy"><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + '</span><h2 id="editor-title">' + title + '</h2><p class="editor-intro-copy">' + editorDescription + '</p></div>' +
+      '<header class="editor-header editor-header--app"><div class="editor-header-copy"><span class="eyebrow">' + (format === 'monograph' ? 'DEEP STUDY' : 'QUICK REFERENCE') + ' · STEP ' + (page + 1) + ' OF ' + totalPages + '</span><h2 id="editor-title">' + title + '</h2><p class="editor-intro-copy">' + editorDescription + '</p></div>' +
         '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close editor">' + icon('close', 20) + '</button>' +
       '</header>' +
+      '<nav class="editor-step-navigation" aria-label="Entry pages">' + pageButtons + '</nav>' +
       '<form id="lexora-entry-form" data-form="entry" class="entry-form" novalidate>' +
-        '<section class="form-section editor-identity-section">' +
-          '<div class="editor-section-heading"><div><span class="eyebrow">THE HEADWORD</span><h3>Start with the word</h3><p class="section-guidance">Record the exact word or expression, then identify the variety of language and its grammatical role.</p></div></div>' +
-          '<label class="form-field form-field--wide"><span>WORD OR EXPRESSION <b>*</b></span><input class="editor-headword-input" dir="' + optionsValue.writingDirection + '" name="term" required maxlength="120" value="' + escapeHtml(draft.term) + '" placeholder="e.g. to die"></label>' +
-          '<div class="form-columns form-columns--identity">' +
-            '<div class="form-field"><label for="entry-language-tag"><span>LANGUAGE · BCP 47 TAG</span></label><input id="entry-language-tag" name="language" type="text" dir="ltr" maxlength="35" value="' + escapeHtml(draft.language) + '" placeholder="en-CA">' +
-              renderLanguageTagPicker('entry-language-tag') + '</div>' +
-            '<div class="form-field"><span>PART OF SPEECH</span>' +
-              renderCustomSelect({ id: 'entry-part-of-speech', name: 'partOfSpeech', label: 'Part of speech', value: draft.partOfSpeech, options: parts.map(([value, label]) => ({ value, label })) }) +
-            '</div>' +
-          '</div>' +
-          '<label class="form-field pronunciation-field"><span>PRONUNCIATION <small>OPTIONAL</small></span><input dir="' + optionsValue.writingDirection + '" name="pronunciation" maxlength="160" value="' + escapeHtml(draft.pronunciation) + '" placeholder="/daɪ/"><small class="field-guidance">Use phonetic notation when you know it. Never guess a pronunciation.</small></label>' +
-        '</section>' +
-        '<section class="form-section editor-meanings-section">' +
-          '<div class="editor-section-heading editor-section-heading--meanings"><div><span class="eyebrow">' + (format === 'monograph' ? 'BUILD THE RECORD' : 'THE ESSENTIALS') + '</span><h3>' + (format === 'monograph' ? 'Meanings & usage' : 'Meaning') + '</h3><p class="section-guidance">' + (format === 'monograph' ? 'Keep different senses separate. Each meaning gets its own examples and lexical relationships.' : 'Write one clear definition and a natural example. Add another meaning only when the word has a genuinely different sense.') + '</p></div><button class="button button--quiet editor-add-meaning" type="button" data-action="add-meaning">' + icon('plus', 15) + ' Add meaning</button></div>' +
-          '<div class="meaning-editor-list">' + meanings + '</div>' +
-        '</section>' +
-        '<details class="editor-organization-details" id="editor-organization"><summary><span class="editor-organization-copy"><strong>Organize this word</strong><small>' + (optionsValue.requiredCollectionId ? 'The current dictionary is required. You may also add this word to other dictionaries.' : 'Choose at least one dictionary for this word.') + '</small></span><span class="editor-organization-count">' + optionsValue.collectionIds.length + ' selected</span></summary>' +
-          '<div class="collection-assignment">' + groupChoices + '</div>' +
-        '</details>' +
+        pageContent +
         '<footer class="editor-footer editor-footer--app">' +
-          '<button class="button button--quiet" type="button" data-action="close-modal">Cancel</button>' +
-          '<button class="button button--accent" type="submit">' + icon('check', 17) + ' Save entry</button>' +
+          '<button class="button button--quiet" type="button" data-action="' + previousAction + '">' + (page === 0 ? 'Cancel' : icon('arrow-left', 15) + ' Back') + '</button>' +
+          nextButton +
         '</footer>' +
       '</form>' +
     '</section>' +
