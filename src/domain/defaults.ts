@@ -39,3 +39,42 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   partOfSpeechOptions: DEFAULT_PART_OF_SPEECH_OPTIONS.map((option) => ({ ...option })),
   seeded: false,
 };
+
+export function normalisePartOfSpeechOptions(value: unknown): PartOfSpeechOption[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > 30) {
+    return DEFAULT_PART_OF_SPEECH_OPTIONS.map((option) => ({ ...option }));
+  }
+  const seen = new Set<string>();
+  const result: PartOfSpeechOption[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') continue;
+    const candidate = item as Partial<PartOfSpeechOption>;
+    const id = typeof candidate.id === 'string' ? candidate.id.trim().slice(0, 80) : '';
+    const label = typeof candidate.label === 'string' ? candidate.label.trim().slice(0, 60) : '';
+    const description = typeof candidate.description === 'string' ? candidate.description.trim().replace(/[\\r\\n]+/g, ' ').slice(0, 150) : '';
+    if (!id || !label || seen.has(id)) continue;
+    seen.add(id);
+    result.push({ id, label, description });
+  }
+  return result.length ? result.slice(0, 30) : DEFAULT_PART_OF_SPEECH_OPTIONS.map((option) => ({ ...option }));
+}
+
+export function normaliseDictionaryDisplay(value: unknown): DictionaryDisplaySettings {
+  const source = value && typeof value === 'object' ? value as Partial<DictionaryDisplaySettings> : {};
+  const scale = (candidate: unknown) => {
+    const numeric = Number(candidate);
+    return Number.isFinite(numeric) ? Math.min(1.6, Math.max(0.8, numeric)) : 1;
+  };
+  const fonts = ['system', 'serif', 'mono'];
+  const sortOptions = ['alphabetical', 'created', 'updated', 'meanings', 'completeness'];
+  return {
+    font: fonts.includes(String(source.font)) ? source.font as ContentFont : 'system',
+    headingScale: scale(source.headingScale),
+    meaningScale: scale(source.meaningScale),
+    exampleScale: scale(source.exampleScale),
+    relationScale: scale(source.relationScale),
+    highContrast: Boolean(source.highContrast),
+    sortBy: sortOptions.includes(String(source.sortBy)) ? source.sortBy as DictionaryDisplaySettings['sortBy'] : 'alphabetical',
+    sortDirection: source.sortDirection === 'desc' ? 'desc' : 'asc',
+  };
+}
