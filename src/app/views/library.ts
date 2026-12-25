@@ -19,8 +19,6 @@ function formatLabel(format: DictionaryFormat): string {
 }
 
 function renderDictionaryList(collections: Collection[], entries: Entry[], writingDirection: WritingDirection): string {
-  const meaningCount = entries.reduce((total, entry) => total + entry.definitions.length, 0);
-  const favouriteCount = entries.filter((entry) => entry.favourite).length;
   const cards = collections.map((collection, index) => {
     const count = collection.entryIds.filter((id) => entries.some((entry) => entry.id === id)).length;
     const colour = colourClass[collection.colour] ?? 'collection-card--blue';
@@ -46,16 +44,6 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
   '</div>';
 
   return '<section class="page-view library-view home-view">' +
-    '<header class="home-welcome"><div class="home-welcome__copy">' +
-      '<span class="eyebrow">YOUR PERSONAL LEXICAL LIBRARY</span>' +
-      '<h1>A home for <em>every word.</em></h1>' +
-      '<p>Collect the words you encounter, understand their meanings, and build a reference that grows with your knowledge.</p>' +
-    '</div><div class="home-welcome__aside" aria-label="Your library overview"><span>YOUR LIBRARY</span><strong>' + entries.length.toLocaleString('en-CA') + '</strong><small>' + (entries.length === 1 ? 'word saved' : 'words saved') + '</small></div></header>' +
-    '<section class="home-statistics" aria-label="Library statistics">' +
-      '<article class="home-stat"><span>DICTIONARIES</span><strong>' + collections.length.toLocaleString('en-CA') + '</strong><small>Separate collections</small></article>' +
-      '<article class="home-stat"><span>MEANINGS</span><strong>' + meaningCount.toLocaleString('en-CA') + '</strong><small>Recorded senses</small></article>' +
-      '<article class="home-stat"><span>FAVOURITES</span><strong>' + favouriteCount.toLocaleString('en-CA') + '</strong><small>Words worth revisiting</small></article>' +
-    '</section>' +
     '<section class="home-section"><div class="home-section-heading"><div><span class="eyebrow">YOUR COLLECTIONS</span><h2>Your dictionaries</h2><p>Each dictionary has its own editorial format and word list.</p></div>' +
       '<button class="button button--accent" data-action="create-collection">' + icon('plus', 17) + ' New dictionary</button></div>' +
       (collections.length ? '<div class="collections-grid">' + cards + '</div>' : emptyState) +
