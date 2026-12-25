@@ -104,13 +104,11 @@ export function closeCustomSelect(wrapper: HTMLElement, restoreFocus = false): v
     if (typeof menu.hidePopover === 'function') {
       try {
         if (menu.matches(':popover-open')) menu.hidePopover();
-        else menu.hidden = true;
       } catch {
-        menu.hidden = true;
+        // The hidden attribute below also closes the fallback menu.
       }
-    } else {
-      menu.hidden = true;
     }
+    menu.hidden = true;
 
     menu.classList.remove('is-closing');
     wrapper.classList.remove('is-closing');
@@ -132,9 +130,14 @@ export function handleCustomSelectKeydown(event: KeyboardEvent, root: HTMLElemen
   const target = event.target as HTMLElement;
   const trigger = target.closest<HTMLButtonElement>('.custom-select__trigger');
   if (trigger) {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false;
     const wrapper = trigger.closest<HTMLElement>('.custom-select');
     if (!wrapper) return false;
+    if (event.key === 'Escape' && wrapper.classList.contains('is-open')) {
+      event.preventDefault();
+      closeCustomSelect(wrapper, true);
+      return true;
+    }
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false;
     event.preventDefault();
     openCustomSelect(wrapper);
     window.requestAnimationFrame(() => {
