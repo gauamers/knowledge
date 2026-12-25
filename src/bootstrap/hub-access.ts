@@ -1,5 +1,4 @@
 const HUB_API_URL = "https://br-wild-sun-bmuy3nn2-hubapi.compute.c-18.us-east-1.aws.neon.tech";
-const HUB_SESSION_KEY = "southstar_hub_session";
 const HUB_SITE_ORIGIN = "https://southstabr.github.io";
 const PRODUCT_CODE = "DICTIONARY";
 let gateVisible = false;
@@ -104,9 +103,7 @@ function safeHubDestination(rawUrl: string | undefined, fallbackPath: "/account/
 }
 
 async function requestHubDecision(): Promise<HubAccessDecision> {
-  const token = sessionStorage.getItem(HUB_SESSION_KEY);
   const headers = new Headers({ "Content-Type": "application/json" });
-  if (token) headers.set("Authorization", "Bearer " + token);
 
   const response = await fetch(HUB_API_URL + "/access/check", {
     method: "POST",
@@ -114,7 +111,7 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
     body: JSON.stringify({ systemCode: PRODUCT_CODE }),
     mode: "cors",
     cache: "no-store",
-    credentials: "omit",
+    credentials: "include",
   });
 
   let data: HubAccessDecision = { authorized: false };
