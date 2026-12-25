@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { EntryController } from './entry-controller';
 import { createBlankDraft } from '../core/app-state';
 import type { AppRuntime } from '../core/runtime-contract';
+import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
 
 function createRuntime(): AppRuntime {
   return {
@@ -10,7 +11,7 @@ function createRuntime(): AppRuntime {
       view: 'library',
       entries: [],
       collections: [],
-      settings: { key: 'app', interfaceLanguage: 'en-CA', defaultLanguage: 'en-CA', fontScale: 1, seeded: true },
+      settings: { ...DEFAULT_APP_SETTINGS, seeded: true },
       settingsSection: 'home',
       search: '',
       partOfSpeech: 'all',
@@ -26,7 +27,7 @@ function createRuntime(): AppRuntime {
       deleteEntry: async () => undefined,
       listCollections: async () => [],
       saveCollection: async () => undefined,
-      getSettings: async () => ({ key: 'app', interfaceLanguage: 'en-CA', defaultLanguage: 'en-CA', fontScale: 1, seeded: true }),
+      getSettings: async () => ({ ...DEFAULT_APP_SETTINGS, seeded: true }),
       saveSettings: async () => undefined,
       replaceAll: async () => undefined,
       getStorageMode: () => 'localstorage',
@@ -55,6 +56,7 @@ describe('EntryController', () => {
       collectionIds: [],
       format: 'monograph',
       returnToLibrary: true,
+      page: 0,
     };
     const controller = new EntryController(runtime);
 
