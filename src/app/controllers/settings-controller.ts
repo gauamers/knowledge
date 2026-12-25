@@ -5,17 +5,29 @@ import { makeId } from '../../domain/validation';
 import type { AppRuntime } from '../core/runtime-contract';
 
 export class SettingsController {
+  private saveQueue: Promise<void> = Promise.resolve();
+
   constructor(private readonly runtime: AppRuntime) {}
 
   private async persist(nextSettings: typeof this.runtime.state.settings, message: string): Promise<void> {
-    try {
-      await this.runtime.store.saveSettings(nextSettings);
-      this.runtime.state.settings = nextSettings;
-      this.runtime.render();
-      this.runtime.notify(message);
-    } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Could not save this preference.', 'error');
-    }
+    const previousSettings = this.runtime.state.settings;
+    this.runtime.state.settings = nextSettings;
+    this.runtime.render();
+
+    const save = this.saveQueue.then(async () => {
+      try {
+        await this.runtime.store.saveSettings(nextSettings);
+        this.runtime.notify(message);
+      } catch (error) {
+        if (this.runtime.state.settings === nextSettings) {
+          this.runtime.state.settings = previousSettings;
+          this.runtime.render();
+        }
+        this.runtime.notify(error instanceof Error ? error.message : 'Could not save this preference.', 'error');
+      }
+    });
+    this.saveQueue = save.catch(() => undefined);
+    await save;
   }
 
   private readCategoryOptionsFromScreen(): typeof this.runtime.state.settings.partOfSpeechOptions | undefined {

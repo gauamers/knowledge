@@ -17,7 +17,7 @@
   --unicode-mono: "Noto Sans Mono", "Noto Sans Arabic", "Noto Sans Hebrew", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --lexical-font: var(--unicode-sans);
   --lexical-line-height: 1.65;
-  --reading-scale: 1; --sidebar-width: 248px; --topbar-height: 76px;
+  --reading-scale: 1; --interface-line-height: 1.55; --sidebar-width: 248px; --topbar-height: 76px;
   --radius-sm: 9px; --radius-md: 15px; --radius-lg: 22px;
   font-family: var(--sans); font-synthesis: none; text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;

@@ -3,12 +3,6 @@
   --lexical-font: var(--unicode-sans);
   --lexical-line-height: 1.65;
 }
-:root[data-content-font="system"] { --lexical-font: var(--unicode-sans); }
-:root[data-content-font="serif"] { --lexical-font: var(--unicode-serif); }
-:root[data-content-font="mono"] { --lexical-font: var(--unicode-mono); }
-:root[data-line-spacing="compact"] { --lexical-line-height: 1.35; }
-:root[data-line-spacing="normal"] { --lexical-line-height: 1.65; }
-:root[data-line-spacing="relaxed"] { --lexical-line-height: 1.9; }
 
 .lexical-text {
   unicode-bidi: isolate;

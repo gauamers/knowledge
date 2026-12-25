@@ -50,3 +50,61 @@ describe('SettingsController category editing', () => {
     ]);
   });
 });
+
+
+describe('SettingsController interface preferences', () => {
+  function preferenceRuntime() {
+    const settings: AppSettings = { ...DEFAULT_APP_SETTINGS };
+    const saves: AppSettings[] = [];
+    const runtime = {
+      state: { settings },
+      root: { querySelectorAll: () => [] },
+      store: { saveSettings: vi.fn(async (next: AppSettings) => { saves.push({ ...next }); }) },
+      render: vi.fn(),
+      notify: vi.fn(),
+    } as unknown as AppRuntime;
+    return { runtime, saves };
+  }
+
+  it('applies typeface and line spacing to the saved interface preferences', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const controller = new SettingsController(runtime);
+
+    await controller.handleChange({ target: { dataset: { settingContentFont: '' }, value: 'serif' } } as unknown as Event);
+    await controller.handleChange({ target: { dataset: { settingLineSpacing: '' }, value: 'relaxed' } } as unknown as Event);
+
+    expect(runtime.state.settings.contentFont).toBe('serif');
+    expect(runtime.state.settings.lineSpacing).toBe('relaxed');
+    expect(saves).toHaveLength(2);
+    expect(saves[1]?.contentFont).toBe('serif');
+    expect(saves[1]?.lineSpacing).toBe('relaxed');
+  });
+
+  it('persists both contrast toggles independently', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const controller = new SettingsController(runtime);
+
+    await controller.handleChange({ target: { dataset: { settingHighContrast: '' }, checked: true } } as unknown as Event);
+    await controller.handleChange({ target: { dataset: { settingHighSecondaryContrast: '' }, checked: true } } as unknown as Event);
+
+    expect(runtime.state.settings.highContrast).toBe(true);
+    expect(runtime.state.settings.highSecondaryContrast).toBe(true);
+    expect(saves[saves.length - 1]?.highContrast).toBe(true);
+    expect(saves[saves.length - 1]?.highSecondaryContrast).toBe(true);
+  });
+
+  it('queues rapid changes without losing the earlier preference', async () => {
+    const { runtime, saves } = preferenceRuntime();
+    const controller = new SettingsController(runtime);
+
+    const first = controller.handleChange({ target: { dataset: { settingHighContrast: '' }, checked: true } } as unknown as Event);
+    const second = controller.handleChange({ target: { dataset: { settingHighSecondaryContrast: '' }, checked: true } } as unknown as Event);
+    await Promise.all([first, second]);
+
+    expect(saves).toHaveLength(2);
+    expect(saves[1]?.highContrast).toBe(true);
+    expect(saves[1]?.highSecondaryContrast).toBe(true);
+    expect(runtime.state.settings.highContrast).toBe(true);
+    expect(runtime.state.settings.highSecondaryContrast).toBe(true);
+  });
+});

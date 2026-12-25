@@ -126,7 +126,7 @@ export class LexoraApp implements AppRuntime {
     document.documentElement.dataset.theme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
-    document.documentElement.dataset.contentFont = settings.contentFont ?? 'system';
+    document.documentElement.dataset.interfaceFont = settings.contentFont ?? 'system';
     document.documentElement.dataset.lineSpacing = settings.lineSpacing ?? 'normal';
     document.documentElement.dataset.highContrast = settings.highContrast ? 'on' : 'off';
     document.documentElement.dataset.highSecondaryContrast = settings.highSecondaryContrast ? 'on' : 'off';
