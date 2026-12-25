@@ -4,12 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#11100f" />
-    <meta name="description" content="Lexora — a personal multilingual lexical library." />
-    <meta name="application-name" content="Lexora" />
+    <meta name="description" content="DICTIONARY — Personal Lexical Library." />
+    <meta name="application-name" content="DICTIONARY" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="manifest" href="%BASE_URL%manifest.webmanifest" />
-    <title>Lexora — Personal Lexical Library</title>
+    <title>DICTIONARY — Personal Lexical Library</title>
     <style>
       *,*::before,*::after{box-sizing:border-box}
       html,body{width:100%;min-height:100%;margin:0;overflow-x:hidden;background:#11100f;color:#f0e9e5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -75,17 +75,17 @@
   <body>
     <div id="app"></div>
     <div id="boot-layer" class="boot-layer" aria-hidden="true">
-      <main class="boot-splash" role="status" aria-label="Preparing Lexora">
+      <main class="boot-splash" role="status" aria-label="Preparing DICTIONARY">
         <div class="boot-splash__content">
           <div class="boot-primary-line">
-            <strong class="boot-splash__wordmark">LEXORA</strong>
+            <strong class="boot-splash__wordmark">DICTIONARY</strong>
             <span class="boot-spinner" aria-hidden="true"></span>
-            <p class="boot-message" data-boot-message>Preparing your lexical library…</p>
+            <p class="boot-message" data-boot-message>Preparing your dictionary…</p>
           </div>
           <div class="boot-progress" aria-hidden="true"><span class="boot-progress__fill" data-boot-progress></span></div>
           <ul class="boot-details" data-boot-details aria-label="Startup steps">
             <li class="boot-check" data-boot-check="runtime" data-file="src/app/app.ts" data-label="Application" data-status="pending">
-              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Application</span><span class="boot-check__detail">Main entry point and application structure</span>
+              <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Application</span><span class="boot-check__detail">Main application and workspace structure</span>
             </li>
             <li class="boot-check" data-boot-check="features" data-file="src/app/features/registry.ts" data-label="Core features" data-status="pending">
               <span class="boot-check__indicator" data-boot-indicator>·</span><span class="boot-check__label">Core features</span><span class="boot-check__detail">Independent modules and communication</span>
@@ -110,7 +110,7 @@
         const startedAt = Date.now();
         const revealDelay = 850;
         const messages = [
-          'Preparing your lexical library…',
+          'Preparing your dictionary…',
           'Checking essential components…',
           'Checking communication between modules…',
           'Preparing your workspace…'
@@ -119,21 +119,21 @@
         const clock = bootLayer?.querySelector('[data-boot-clock]');
         let messageIndex = 0;
 
-        window.__LEXORA_BOOT_STARTED_AT = startedAt;
+        window.__DICTIONARY_BOOT_STARTED_AT = startedAt;
 
         const reveal = (force = false) => {
           if (!bootLayer) return;
-          if (!force && (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_TIMED_OUT)) return;
+          if (!force && (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED || window.__DICTIONARY_BOOT_TIMED_OUT)) return;
           if (bootLayer.classList.contains('is-visible')) return;
           bootLayer.classList.add('is-visible');
           bootLayer.setAttribute('aria-hidden', 'false');
-          window.__LEXORA_BOOT_SCREEN_SHOWN_AT = Date.now();
+          window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT = Date.now();
         };
 
         window.setTimeout(() => reveal(), revealDelay);
 
         const messageTicker = window.setInterval(() => {
-          if (window.__LEXORA_BOOT_MANAGED || window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+          if (window.__DICTIONARY_BOOT_MANAGED || window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED) {
             window.clearInterval(messageTicker);
             return;
           }
@@ -142,7 +142,7 @@
         }, 3000);
 
         const watchdog = window.setInterval(() => {
-          if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+          if (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED) {
             window.clearInterval(watchdog);
             window.clearInterval(messageTicker);
             return;
@@ -158,15 +158,15 @@
 
           window.clearInterval(watchdog);
           window.clearInterval(messageTicker);
-          window.__LEXORA_BOOT_TIMED_OUT = true;
-          window.__LEXORA_BOOT_FAILED = true;
-          window.__LEXORA_BOOT_ABORT?.();
+          window.__DICTIONARY_BOOT_TIMED_OUT = true;
+          window.__DICTIONARY_BOOT_FAILED = true;
+          window.__DICTIONARY_BOOT_ABORT?.();
           reveal(true);
           document.documentElement.classList.remove('is-booting');
 
           if (!bootLayer) return;
 
-          const managed = Boolean(window.__LEXORA_BOOT_MANAGED);
+          const managed = Boolean(window.__DICTIONARY_BOOT_MANAGED);
           const checking = bootLayer.querySelector('[data-boot-check][data-status="checking"]');
           const passedChecks = Array.from(bootLayer.querySelectorAll('[data-boot-check][data-status="passed"]'));
           const lastPassed = passedChecks.length ? passedChecks[passedChecks.length - 1] : null;
