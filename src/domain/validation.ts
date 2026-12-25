@@ -3,11 +3,6 @@ import type {
 } from './types';
 import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from './format';
 
-const PARTS: PartOfSpeech[] = [
-  'noun', 'verb', 'adjective', 'adverb', 'pronoun', 'preposition',
-  'conjunction', 'interjection', 'phrase', 'other', 'unspecified',
-];
-
 export function makeId(prefix = 'entry'): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
     return prefix + '_' + crypto.randomUUID();
@@ -49,7 +44,8 @@ function cleanRelations(value: unknown): LexicalRelation[] {
   if (!Array.isArray(value)) return [];
   return value.slice(0, 240).map((relation) => {
     const language = relation?.language ? canonicalLanguageTag(String(relation.language)) : undefined;
-    const partOfSpeech = PARTS.includes(relation?.partOfSpeech) ? relation.partOfSpeech : undefined;
+    const partOfSpeech = typeof relation?.partOfSpeech === 'string' && relation.partOfSpeech.trim()
+      ? cleanText(relation.partOfSpeech, 80) : undefined;
     return {
       term: cleanText(relation?.term, 240),
       nuance: cleanText(relation?.nuance, 1200) || undefined,
@@ -88,7 +84,6 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
   const term = cleanText(rawTerm, 120);
   if (!term) errors.push('A headword or expression is required.');
   if (graphemeCount(rawTerm) > 120) errors.push('The term exceeds the 120-character limit.');
-  if (!PARTS.includes(input.partOfSpeech)) errors.push('Choose a valid part of speech.');
   const language = canonicalLanguageTag(String(input.language ?? ''));
   if (!language) errors.push('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.');
   if (!Array.isArray(input.definitions) || input.definitions.length === 0) errors.push('Add at least one definition.');
@@ -112,7 +107,7 @@ export function validateDraft(input: EntryDraft): { valid: boolean; errors: stri
     term,
     pronunciation: cleanText(input.pronunciation, 240),
     language: language ?? 'en-CA',
-    partOfSpeech: PARTS.includes(input.partOfSpeech) ? input.partOfSpeech : 'other',
+    partOfSpeech: cleanText(input.partOfSpeech, 80) || 'other',
     level: cleanText(input.level, 80),
     definitions,
     inflections: cleanStringArray(input.inflections),
@@ -135,7 +130,6 @@ export function validateEntry(value: unknown): value is Entry {
     && typeof entry.language === 'string'
     && Boolean(canonicalLanguageTag(entry.language))
     && typeof entry.partOfSpeech === 'string'
-    && PARTS.includes(entry.partOfSpeech)
     && Array.isArray(entry.definitions)
     && entry.definitions.length > 0
     && entry.definitions.every((definition: Definition) =>
