@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AppModal, AppState } from '../core/app-state';
 import type { Entry } from '../../domain/types';
+import { DEFAULT_DICTIONARY_DISPLAY } from '../../domain/defaults';
 import { renderModal } from './modal-renderer';
 
 function makeEntry(): Entry {
@@ -93,7 +94,7 @@ describe('relationship browser panels', () => {
     const modal: AppModal = {
       type: 'collection',
       collectionId: collection.id,
-      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph' },
+      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph', display: { ...DEFAULT_DICTIONARY_DISPLAY } },
     };
     const html = renderModal(modal, {
       ...state,
