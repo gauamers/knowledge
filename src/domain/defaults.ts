@@ -1,4 +1,4 @@
-import type { AppSettings, DictionaryDisplaySettings, PartOfSpeechOption } from './types';
+import type { AppSettings, ContentFont, DictionaryDisplaySettings, PartOfSpeechOption } from './types';
 
 export const DEFAULT_PART_OF_SPEECH_OPTIONS: PartOfSpeechOption[] = [
   { id: 'noun', label: 'Noun', description: 'Names a person, place, thing, or idea.' },
