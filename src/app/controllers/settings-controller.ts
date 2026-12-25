@@ -27,7 +27,7 @@ export class SettingsController {
     const options = rows.map((row) => ({
       id: row.dataset.optionId ?? '',
       label: row.querySelector<HTMLInputElement>('[data-part-option-field="label"]')?.value.trim() ?? '',
-      description: row.querySelector<HTMLInputElement>('[data-part-option-field="description"]')?.value.trim().replace(/[\\r\\n]+/g, ' ') ?? '',
+      description: row.querySelector<HTMLInputElement>('[data-part-option-field="description"]')?.value.trim().replace(/[\r\n]+/g, ' ') ?? '',
     }));
     if (options.some((option) => !option.id || !option.label)) {
       this.runtime.notify('Every category needs a name before it can be saved.', 'error');
