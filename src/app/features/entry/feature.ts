@@ -7,7 +7,8 @@ export const entryFeature: PageFeature = {
   render: ({ state }) => {
     const entry = state.entries.find((item) => item.id === state.selectedId);
     return entry
-      ? renderEntry(entry, state.settings.writingDirection ?? 'auto', {
+      ? renderEntry(entry, 'auto', {
+          partOfSpeechOptions: state.settings.partOfSpeechOptions,
           format: 'compendium',
           backAction: 'nav',
           backLabel: 'Word search',
