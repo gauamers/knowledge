@@ -1,16 +1,16 @@
 {
-  "name": "Lexora — Personal Lexical Library",
-  "short_name": "Lexora",
+  "name": "DICTIONARY — Personal Lexical Library",
+  "short_name": "DICTIONARY",
   "description": "A personal library for vocabulary, language and lexical knowledge.",
   "lang": "en-CA",
-  "start_url": "/lexora/",
-  "scope": "/lexora/",
+  "start_url": "/dictionary/",
+  "scope": "/dictionary/",
   "display": "standalone",
   "background_color": "#11100f",
   "theme_color": "#11100f",
   "icons": [
     {
-      "src": "/lexora/icon.svg",
+      "src": "/dictionary/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
