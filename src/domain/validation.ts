@@ -1,5 +1,5 @@
 import type {
-  Definition, Entry, EntryDraft, LexicalRelation, PartOfSpeech, RelationSense,
+  Definition, Entry, EntryDraft, LexicalRelation, RelationSense,
 } from './types';
 import { canonicalLanguageTag, limitGraphemes, graphemeCount, splitLines } from './format';
 
