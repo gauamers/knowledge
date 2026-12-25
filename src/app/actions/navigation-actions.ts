@@ -1,30 +1,41 @@
 import type { ActionRegistry } from '../core/action-registry';
 import type { AppRuntime } from '../core/runtime-contract';
 import { auditLibrary } from '../../domain/library-integrity';
+import { closeCustomSelect, openCustomSelect } from '../components/custom-select-behaviour';
 
 export function registerNavigationActions(actions: ActionRegistry, runtime: AppRuntime): void {
   actions.register('nav', (element) => {
     const view = element.dataset.view;
     if (view) runtime.navigate(view as Parameters<AppRuntime['navigate']>[0]);
   });
+  actions.register('toggle-custom-select', (element) => {
+    const wrapper = element.closest<HTMLElement>('.custom-select');
+    if (!wrapper) return;
+    if (wrapper.classList.contains('is-open')) closeCustomSelect(wrapper, true);
+    else openCustomSelect(wrapper);
+  });
   actions.register('choose-custom-select', (element) => {
     const wrapper = element.closest<HTMLElement>('.custom-select');
-    const select = wrapper?.querySelector<HTMLSelectElement>('select.custom-select__native');
+    const input = wrapper?.querySelector<HTMLInputElement>('input.custom-select__value-input');
     const value = element.dataset.value;
-    if (!wrapper || !select || value === undefined) return;
-    if (!Array.from(select.options).some((option) => option.value === value)) return;
-    select.value = value;
-    const label = element.querySelector('span')?.textContent ?? '';
+    if (!wrapper || !input || value === undefined) return;
+    const options = Array.from(wrapper.querySelectorAll<HTMLElement>('[role="option"]'));
+    const chosen = options.find((option) => option.dataset.value === value);
+    if (!chosen) return;
+
+    input.value = value;
+    const label = chosen.querySelector<HTMLElement>('.custom-select__option-label')?.textContent ?? '';
     const displayedValue = wrapper.querySelector<HTMLElement>('.custom-select__value');
     if (displayedValue) displayedValue.textContent = label;
-    wrapper.querySelectorAll<HTMLElement>('[role="option"]').forEach((option) => {
-      const selected = option.dataset.value === value;
+
+    options.forEach((option) => {
+      const selected = option === chosen;
       option.setAttribute('aria-selected', String(selected));
       option.classList.toggle('is-selected', selected);
     });
-    const details = wrapper.querySelector<HTMLDetailsElement>('.custom-select__details');
-    if (details) details.open = false;
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+
+    closeCustomSelect(wrapper, true);
+    input.dispatchEvent(new Event('change', { bubbles: true }));
   });
   actions.register('fill-language-tag', (element) => {
     const inputId = element.dataset.target;
