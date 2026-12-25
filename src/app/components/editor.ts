@@ -251,7 +251,6 @@ export function renderEditor(optionsValue: EditorOptions): string {
   const editorDescription = format === 'monograph'
     ? 'Build a thoughtful record, one page at a time. Each meaning has its own page.'
     : 'Create a concise reference, with a separate page for every meaning.';
-  const previousLabel = page === 0 ? 'Cancel' : 'Back';
   const previousAction = page === 0 ? 'close-modal' : 'editor-previous-page';
   const nextButton = page < totalPages - 1
     ? '<button class="button button--accent" type="button" data-action="editor-next-page">' + icon('arrow', 16) + ' Continue</button>'
