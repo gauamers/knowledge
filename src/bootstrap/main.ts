@@ -9,7 +9,7 @@ const membershipAllowed = await requireDictionaryMembership(root);
 if (!membershipAllowed) {
   // Do not load the local library or initialize its editing interface while access is paused.
 } else {
-  const [{ LexoraApp }, { createLexoraStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
+  const [{ DICTIONARYApp }, { createDICTIONARYStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
     import('../app/app'),
     import('../data/factory'),
     import('../data/reset-legacy-storage'),
@@ -22,6 +22,6 @@ if (!membershipAllowed) {
   // Cleanup is deliberately non-blocking and runs only after membership has been verified.
   void cleanLegacyStorage().catch(() => undefined);
 
-  const app = new LexoraApp(root, createLexoraStore());
+  const app = new DICTIONARYApp(root, createDICTIONARYStore());
   void runBootSequence(app, root, bootLayer);
 }
