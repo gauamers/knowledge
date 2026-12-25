@@ -27,7 +27,7 @@ Remover uma palavra elimina a entrada da biblioteca e remove a respectiva refer�
 
 ## Idioma e variante
 
-A variante é explícita: en-CA, en-US, en-GB, es-MX, es-AR, pt-BR ou outro. A interface da aplicação é fixada em inglês canadiano (`en-CA`); o conteúdo lexical continua aberto a qualquer idioma ou variante BCP 47.
+A interface da aplicação é fixada em inglês canadiano (`en-CA`). O idioma de cada entrada é atribuído automaticamente a partir do sistema de escrita detectado; quando o texto usa o alfabeto latino, o padrão é `en-CA`. A direcção de escrita é tratada separadamente e não exige que a pessoa introduza códigos de idioma.
 
 ## Persistência local
 
