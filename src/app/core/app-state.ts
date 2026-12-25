@@ -8,7 +8,7 @@ import { makeId } from '../../domain/validation';
 import { splitLines } from '../../domain/format';
 
 export type ToastKind = 'success' | 'error' | 'info';
-export type SettingsSection = 'home' | 'appearance' | 'storage' | 'reading' | 'writing' | 'integrity';
+export type SettingsSection = 'home' | 'appearance' | 'storage' | 'reading' | 'categories' | 'dictionary-reading' | 'integrity';
 
 export interface RelationBrowserContext {
   entryId: string;
@@ -18,8 +18,8 @@ export interface RelationBrowserContext {
 }
 
 export type AppModal =
-  | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[]; requiredCollectionId?: string; format: DictionaryFormat; returnToLibrary: boolean; expandedRelationGroup?: RelationGroupKey }
-  | { type: 'collection'; collectionId?: string; draft: Pick<Collection, 'name' | 'description' | 'colour'> & { format: DictionaryFormat } }
+  | { type: 'editor'; draft: EntryDraft; entryId?: string; collectionIds: string[]; requiredCollectionId?: string; format: DictionaryFormat; returnToLibrary: boolean; page: number; expandedRelationGroup?: RelationGroupKey }
+  | { type: 'collection'; collectionId?: string; displayOpen?: boolean; draft: Pick<Collection, 'name' | 'description' | 'colour'> & { format: DictionaryFormat; display: NonNullable<Collection['display']> } }
   | ({ type: 'relation-browser' } & RelationBrowserContext)
   | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string; browser?: RelationBrowserContext }
   | { type: 'delete'; entryId: string }
@@ -81,7 +81,7 @@ export function createBlankDraft(settings: AppSettings): EntryDraft {
   return {
     term: '',
     pronunciation: '',
-    language: settings.defaultLanguage,
+    language: 'en-CA',
     partOfSpeech: 'unspecified',
     level: '',
     definitions: [createBlankDefinition()],
