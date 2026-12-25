@@ -1,6 +1,7 @@
 const HUB_API_URL = "https://br-wild-sun-bmuy3nn2-hubapi.compute.c-18.us-east-1.aws.neon.tech";
 const HUB_SESSION_KEY = "southstar_hub_session";
 const PRODUCT_CODE = "DICTIONARY";
+let gateVisible = false;
 
 interface HubSystem {
   code: string;
@@ -50,6 +51,8 @@ function renderGate(
   status: string,
   showRenew = true,
 ): void {
+  if (gateVisible) return;
+  gateVisible = true;
   ensureStyles();
   root.replaceChildren();
 
@@ -168,7 +171,7 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
 
   let busy = false;
   const verifyAgain = async (): Promise<void> => {
-    if (busy || document.visibilityState === "hidden") return;
+    if (busy || gateVisible || document.visibilityState === "hidden") return;
     busy = true;
     try {
       const freshProfile = await readProfile(token);
