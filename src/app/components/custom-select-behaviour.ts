@@ -4,6 +4,7 @@ type PopoverMenu = HTMLElement & {
 };
 
 const closeTimers = new WeakMap<HTMLElement, number>();
+const positionCleanups = new WeakMap<HTMLElement, () => void>();
 
 function getParts(wrapper: HTMLElement): {
   trigger: HTMLButtonElement | null;
@@ -30,15 +31,31 @@ function positionMenu(trigger: HTMLButtonElement, menu: HTMLElement): void {
   const above = Math.max(0, rect.top - margin);
   const openAbove = below < Math.min(180, idealHeight) && above > below;
   const available = openAbove ? above : below;
-  const width = Math.min(rect.width, Math.max(0, viewportWidth - margin * 2));
+  const width = Math.min(rect.width, 420, Math.max(0, viewportWidth - margin * 2));
   const left = Math.max(margin, Math.min(rect.left, viewportWidth - width - margin));
-  const maxHeight = Math.max(90, Math.min(idealHeight, available || idealHeight));
+  const maxHeight = Math.max(64, Math.min(idealHeight, available || viewportHeight - margin * 2));
 
   menu.style.left = left + 'px';
   menu.style.width = width + 'px';
   menu.style.maxHeight = maxHeight + 'px';
   menu.style.top = openAbove ? 'auto' : (rect.bottom + 6) + 'px';
   menu.style.bottom = openAbove ? (viewportHeight - rect.top + 6) + 'px' : 'auto';
+}
+
+function watchPosition(wrapper: HTMLElement): void {
+  if (positionCleanups.has(wrapper)) return;
+  const update = () => {
+    if (!wrapper.classList.contains('is-open')) return;
+    const { trigger, menu } = getParts(wrapper);
+    if (trigger && menu) positionMenu(trigger, menu);
+  };
+  window.addEventListener('resize', update, { passive: true });
+  window.addEventListener('scroll', update, true);
+  positionCleanups.set(wrapper, () => {
+    window.removeEventListener('resize', update);
+    window.removeEventListener('scroll', update, true);
+    positionCleanups.delete(wrapper);
+  });
 }
 
 export function openCustomSelect(wrapper: HTMLElement): void {
@@ -50,19 +67,14 @@ export function openCustomSelect(wrapper: HTMLElement): void {
   closeTimers.delete(wrapper);
 
   positionMenu(trigger, menu);
-  menu.removeAttribute('hidden');
+  menu.hidden = false;
 
   if (typeof menu.showPopover === 'function') {
     try {
-      menu.showPopover();
-      menu.dataset.popoverMode = 'native';
+      if (!menu.matches(':popover-open')) menu.showPopover();
     } catch {
       menu.hidden = false;
-      menu.dataset.popoverMode = 'fallback';
     }
-  } else {
-    menu.hidden = false;
-    menu.dataset.popoverMode = 'fallback';
   }
 
   wrapper.classList.remove('is-closing');
@@ -70,11 +82,12 @@ export function openCustomSelect(wrapper: HTMLElement): void {
   menu.classList.remove('is-closing');
   menu.classList.add('is-open');
   trigger.setAttribute('aria-expanded', 'true');
+  watchPosition(wrapper);
 }
 
 export function closeCustomSelect(wrapper: HTMLElement, restoreFocus = false): void {
   const { trigger, menu } = getParts(wrapper);
-  if (!trigger || !menu || (!wrapper.classList.contains('is-open') && menu.hidden)) return;
+  if (!trigger || !menu || !wrapper.classList.contains('is-open')) return;
 
   wrapper.classList.remove('is-open');
   wrapper.classList.add('is-closing');
@@ -88,9 +101,10 @@ export function closeCustomSelect(wrapper: HTMLElement, restoreFocus = false): v
   const timer = window.setTimeout(() => {
     if (wrapper.classList.contains('is-open')) return;
 
-    if (menu.dataset.popoverMode === 'native' && typeof menu.hidePopover === 'function') {
+    if (typeof menu.hidePopover === 'function') {
       try {
-        menu.hidePopover();
+        if (menu.matches(':popover-open')) menu.hidePopover();
+        else menu.hidden = true;
       } catch {
         menu.hidden = true;
       }
@@ -100,19 +114,11 @@ export function closeCustomSelect(wrapper: HTMLElement, restoreFocus = false): v
 
     menu.classList.remove('is-closing');
     wrapper.classList.remove('is-closing');
-    delete menu.dataset.popoverMode;
     closeTimers.delete(wrapper);
+    positionCleanups.get(wrapper)?.();
   }, duration);
 
   closeTimers.set(wrapper, timer);
-
-  if (menu.dataset.popoverMode === 'native' && typeof menu.hidePopover === 'function') {
-    try {
-      menu.hidePopover();
-    } catch {
-      // The fallback timer below will hide the menu if the Popover API is unavailable.
-    }
-  }
 }
 
 export function closeOpenCustomSelects(root: HTMLElement, except?: Node): void {
@@ -120,4 +126,46 @@ export function closeOpenCustomSelects(root: HTMLElement, except?: Node): void {
     if (except && wrapper.contains(except)) return;
     closeCustomSelect(wrapper);
   });
+}
+
+export function handleCustomSelectKeydown(event: KeyboardEvent, root: HTMLElement): boolean {
+  const target = event.target as HTMLElement;
+  const trigger = target.closest<HTMLButtonElement>('.custom-select__trigger');
+  if (trigger) {
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return false;
+    const wrapper = trigger.closest<HTMLElement>('.custom-select');
+    if (!wrapper) return false;
+    event.preventDefault();
+    openCustomSelect(wrapper);
+    window.requestAnimationFrame(() => {
+      const selected = wrapper.querySelector<HTMLButtonElement>('.custom-select__option[aria-selected="true"]');
+      const options = wrapper.querySelectorAll<HTMLButtonElement>('.custom-select__option');
+      (selected ?? (event.key === 'ArrowUp' ? options[options.length - 1] : options[0]))?.focus();
+    });
+    return true;
+  }
+
+  const option = target.closest<HTMLButtonElement>('.custom-select__option');
+  if (!option) return false;
+  const wrapper = option.closest<HTMLElement>('.custom-select');
+  if (!wrapper) return false;
+  const options = Array.from(wrapper.querySelectorAll<HTMLButtonElement>('.custom-select__option'));
+  const index = options.indexOf(option);
+  let nextIndex: number | undefined;
+
+  if (event.key === 'ArrowDown') nextIndex = Math.min(options.length - 1, index + 1);
+  else if (event.key === 'ArrowUp') nextIndex = Math.max(0, index - 1);
+  else if (event.key === 'Home') nextIndex = 0;
+  else if (event.key === 'End') nextIndex = options.length - 1;
+  else if (event.key === 'Escape') {
+    event.preventDefault();
+    closeCustomSelect(wrapper, true);
+    return true;
+  } else {
+    return false;
+  }
+
+  event.preventDefault();
+  if (nextIndex !== undefined) options[nextIndex]?.focus();
+  return true;
 }
