@@ -1,5 +1,5 @@
 import type {
-  DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation, PartOfSpeech,
+  DictionaryFormat, Entry, EntryDraft, Definition, LexicalRelation,
   RelationGroupKey, RelationSense,
 } from '../../domain/types';
 import { inferLanguageTagFromScript, parseRelations } from '../../domain/format';
