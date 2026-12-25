@@ -4,6 +4,7 @@ import { icon } from './icons';
 export interface CustomSelectOption {
   value: string;
   label: string;
+  example?: string;
 }
 
 export interface CustomSelectOptions {
