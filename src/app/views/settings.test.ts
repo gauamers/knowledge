@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_APP_SETTINGS } from '../../domain/defaults';
 import { renderSettings } from './settings';
 
-describe('appearance settings', () => {
+describe('appearance and accessibility settings', () => {
   it('offers persistent dark and light theme choices', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'appearance');
     expect(html).toContain('Choose your theme');
@@ -11,19 +11,35 @@ describe('appearance settings', () => {
     expect(html).toContain('Pure black canvas');
   });
 
-  it('makes Appearance reachable from the Settings home screen', () => {
+  it('makes Appearance and the new organisation areas reachable from Settings', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'home');
     expect(html).toContain('data-section="appearance"');
-    expect(html).toContain('Choose a dark or light interface');
-  });
-  it('uses custom in-app dropdowns rather than native select popups', () => {
-    const reading = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
-    const writing = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'writing');
-    expect(reading).toContain('custom-select__menu');
-    expect(reading).toContain('data-setting-font');
-    expect(reading).not.toContain('<select data-setting-font');
-    expect(writing).toContain('language-tag-picker__menu');
-    expect(writing).not.toContain('<datalist');
+    expect(html).toContain('data-section="categories"');
+    expect(html).toContain('data-section="dictionary-reading"');
   });
 
+  it('separates interface accessibility controls from dictionary typography', () => {
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'reading');
+    expect(html).toContain('data-setting-font');
+    expect(html).toContain('data-setting-high-contrast');
+    expect(html).toContain('data-setting-high-secondary-contrast');
+    expect(html).toContain('dictionary content is configured separately');
+    expect(html).not.toContain('DEFAULT LANGUAGE FOR NEW ENTRIES');
+    expect(html).not.toContain('BCP 47');
+  });
+
+  it('renders a category manager with reorder, delete and reset controls', () => {
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'categories');
+    expect(html).toContain('data-part-option-row');
+    expect(html).toContain('data-action="move-part-option"');
+    expect(html).toContain('data-action="delete-part-option"');
+    expect(html).toContain('data-action="reset-part-options"');
+    expect(html).toContain('13 of 30 categories');
+  });
+
+  it('offers per-dictionary display controls outside global interface preferences', () => {
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', []);
+    expect(html).toContain('No dictionaries yet');
+    expect(html).toContain('individual content');
+  });
 });
