@@ -1,20 +1,27 @@
 import '../styles/index.css';
-import { LexoraApp } from '../app/app';
-import { createLexoraStore } from '../data/factory';
-import { cleanLegacyStorage } from '../data/reset-legacy-storage';
-import { runBootSequence } from './boot-sequence';
+import { requireDictionaryMembership } from './hub-access';
 
 const rootElement = document.getElementById('app');
-const bootLayer = document.getElementById('boot-layer');
-
-if (!rootElement) throw new Error('The main Lexora element could not be found.');
-if (!bootLayer) throw new Error('The Lexora startup layer could not be found.');
-
+if (!rootElement) throw new Error('The DICTIONARY application root could not be found.');
 const root: HTMLElement = rootElement;
 
-// Clean only files, databases, caches and service workers owned by older Lexora builds.
-// Cleanup is deliberately non-blocking: it must never hold the application startup.
-void cleanLegacyStorage().catch(() => undefined);
+const membershipAllowed = await requireDictionaryMembership(root);
+if (!membershipAllowed) {
+  // Do not load the local library or initialize its editing interface while access is paused.
+} else {
+  const [{ LexoraApp }, { createLexoraStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
+    import('../app/app'),
+    import('../data/factory'),
+    import('../data/reset-legacy-storage'),
+    import('./boot-sequence'),
+  ]);
 
-const app = new LexoraApp(root, createLexoraStore());
-void runBootSequence(app, root, bootLayer);
+  const bootLayer = document.getElementById('boot-layer');
+  if (!bootLayer) throw new Error('The DICTIONARY startup layer could not be found.');
+
+  // Cleanup is deliberately non-blocking and runs only after membership has been verified.
+  void cleanLegacyStorage().catch(() => undefined);
+
+  const app = new LexoraApp(root, createLexoraStore());
+  void runBootSequence(app, root, bootLayer);
+}
