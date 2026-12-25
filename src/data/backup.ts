@@ -1,6 +1,6 @@
 import type { AppSettings, BackupEnvelope, Collection, Entry } from '../domain/types';
 import { validateEntry } from '../domain/validation';
-import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
+import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normalisePartOfSpeechOptions } from '../domain/defaults';
 
 const MAX_BACKUP_BYTES = 10 * 1024 * 1024;
 
@@ -13,6 +13,7 @@ export function createBackup(entries: Entry[], collections: Collection[], settin
     collections: collections.map((collection) => ({
       ...collection,
       format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+      display: normaliseDictionaryDisplay(collection.display ?? DEFAULT_DICTIONARY_DISPLAY),
     })),
     settings,
   };
@@ -53,8 +54,17 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   ).map((collection): Collection => ({
     ...collection,
     format: collection.format === 'monograph' ? 'monograph' : 'compendium',
+    display: normaliseDictionaryDisplay(collection.display ?? DEFAULT_DICTIONARY_DISPLAY),
   }));
-  const settings = { ...DEFAULT_APP_SETTINGS, ...(payload.settings as AppSettings), interfaceLanguage: 'en-CA' as const };
+  const legacySettings = payload.settings as AppSettings & { defaultLanguage?: string; writingDirection?: string; partOfSpeechOptions?: unknown };
+  const settings = {
+    ...DEFAULT_APP_SETTINGS,
+    ...legacySettings,
+    interfaceLanguage: 'en-CA' as const,
+    partOfSpeechOptions: normalisePartOfSpeechOptions(legacySettings.partOfSpeechOptions),
+  } as AppSettings;
+  delete (settings as AppSettings & { defaultLanguage?: string; writingDirection?: string }).defaultLanguage;
+  delete (settings as AppSettings & { defaultLanguage?: string; writingDirection?: string }).writingDirection;
   if (settings.key !== 'app' || !Number.isFinite(settings.fontScale)) {
     throw new Error('The saved preferences are invalid.');
   }
