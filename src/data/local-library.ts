@@ -41,6 +41,9 @@ export function readLocalLibrary(): LocalLibraryState {
   }
 
   const state = parsed as LocalLibraryState;
+  const savedSettings = { ...state.settings } as AppSettings & { defaultLanguage?: string; writingDirection?: string };
+  delete savedSettings.defaultLanguage;
+  delete savedSettings.writingDirection;
   return {
     ...state,
     collections: state.collections.map((collection) => ({
@@ -50,7 +53,7 @@ export function readLocalLibrary(): LocalLibraryState {
     })),
     settings: {
       ...DEFAULT_APP_SETTINGS,
-      ...state.settings,
+      ...savedSettings,
       interfaceLanguage: 'en-CA',
       partOfSpeechOptions: normalisePartOfSpeechOptions((state.settings as AppSettings & { partOfSpeechOptions?: unknown }).partOfSpeechOptions),
     },
