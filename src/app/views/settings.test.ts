@@ -38,7 +38,7 @@ describe('appearance and accessibility settings', () => {
   });
 
   it('offers per-dictionary display controls outside global interface preferences', () => {
-    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', []);
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', undefined, []);
     expect(html).toContain('No dictionaries yet');
     expect(html).toContain('individual content');
   });
