@@ -5,6 +5,7 @@ const rootElement = document.getElementById('app');
 if (!rootElement) throw new Error('The DICTIONARY application root could not be found.');
 const root: HTMLElement = rootElement;
 
+// Membership must be confirmed before local storage is loaded or initialised.
 const membershipAllowed = await requireDictionaryMembership(root);
 if (!membershipAllowed) {
   // Do not load the local library or initialize its editing interface while access is paused.
