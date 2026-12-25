@@ -22,6 +22,6 @@ if (!membershipAllowed) {
   // Cleanup is deliberately non-blocking and runs only after membership has been verified.
   void cleanLegacyStorage().catch(() => undefined);
 
-  const app = new DICTIONARYApp(root, createDICTIONARYStore());
+  const app = new LexoraApp(root, createLexoraStore());
   void runBootSequence(app, root, bootLayer);
 }
