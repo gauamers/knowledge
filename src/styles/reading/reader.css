@@ -121,3 +121,68 @@
   .reader-view--compendium .relations-grid { margin-left: 0; }
   .reader-view--monograph .reader-page { padding-top: 18px; }
 }
+
+
+/* Dictionary-local presentation. These variables are scoped to each saved reader or collection. */
+.reader-page .reader-entry-head h1 {
+  font-size: calc(clamp(42px, 7vw, 68px) * var(--dictionary-heading-scale, 1));
+}
+.reader-page .meaning-heading h2 {
+  font-size: calc(21px * var(--dictionary-meaning-scale, 1));
+}
+.reader-page .meaning-context,
+.reader-page .reader-notes p {
+  font-size: calc(16px * var(--dictionary-meaning-scale, 1));
+}
+.reader-page .examples-list blockquote p {
+  font-size: calc(16px * var(--dictionary-example-scale, 1));
+}
+.reader-page .examples-list blockquote small,
+.reader-page .detail-section h3,
+.reader-page .extra-block h3 {
+  font-size: calc(10px * var(--dictionary-example-scale, 1));
+}
+.reader-page .relation-item strong,
+.reader-page .relation-preview-term,
+.reader-page .relation-group-card__heading h3 {
+  font-size: calc(14px * var(--dictionary-relation-scale, 1));
+}
+.reader-page .relation-item small,
+.reader-page .relation-group-card__heading p,
+.reader-page .relation-group-card__open {
+  font-size: calc(10px * var(--dictionary-relation-scale, 1));
+}
+.collection-entry-list .dictionary-main > strong {
+  font-size: calc(16px * var(--dictionary-heading-scale, 1));
+}
+.collection-entry-list .entry-meta,
+.collection-entry-list .entry-preview {
+  font-size: calc(10px * var(--dictionary-meaning-scale, 1));
+}
+.collection-entry-list[data-dictionary-contrast="high"],
+.reader-page[data-dictionary-contrast="high"] {
+  --ink: #ffffff;
+  --ink-soft: #f3f3f3;
+  --muted: #d6d6d6;
+  --quiet: #b7b7b7;
+}
+:root[data-theme="light"] .collection-entry-list[data-dictionary-contrast="high"],
+:root[data-theme="light"] .reader-page[data-dictionary-contrast="high"] {
+  --ink: #111111;
+  --ink-soft: #202020;
+  --muted: #393939;
+  --quiet: #505050;
+}
+:root[data-theme="dark"] .reader-page[data-dictionary-contrast="high"] .reader-entry-head h1,
+:root[data-theme="dark"] .reader-page[data-dictionary-contrast="high"] .meaning-heading h2,
+:root[data-theme="dark"] .reader-page[data-dictionary-contrast="high"] .examples-list blockquote p,
+:root[data-theme="dark"] .reader-page[data-dictionary-contrast="high"] .relation-item strong {
+  color: #ffffff;
+}
+:root[data-theme="light"] .reader-page[data-dictionary-contrast="high"] .reader-entry-head h1,
+:root[data-theme="light"] .reader-page[data-dictionary-contrast="high"] .meaning-heading h2,
+:root[data-theme="light"] .reader-page[data-dictionary-contrast="high"] .examples-list blockquote p,
+:root[data-theme="light"] .reader-page[data-dictionary-contrast="high"] .relation-item strong {
+  color: #111111;
+}
+
