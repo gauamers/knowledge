@@ -20,28 +20,21 @@ export function renderCustomSelect(config: CustomSelectOptions): string {
   const selected = config.options.find((option) => option.value === config.value) ?? config.options[0];
   if (!selected) return '';
 
-  const nativeOptions = config.options.map((option) =>
-    '<option value="' + escapeHtml(option.value) + '"' + (option.value === selected.value ? ' selected' : '') + '>' +
-      escapeHtml(option.label) + '</option>',
-  ).join('');
-
-  const menuOptions = config.options.map((option) =>
-    '<button class="custom-select__option' + (option.value === selected.value ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (option.value === selected.value ? 'true' : 'false') + '" data-action="choose-custom-select" data-value="' + escapeHtml(option.value) + '">' +
-      '<span>' + escapeHtml(option.label) + '</span>' +
-      '<span class="custom-select__option-mark">' + icon('check', 16) + '</span>' +
+  const menuId = config.id + '-menu';
+  const menuOptions = config.options.map((option, index) =>
+    '<button id="' + escapeHtml(config.id + '-option-' + index) + '" class="custom-select__option' + (option.value === selected.value ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (option.value === selected.value ? 'true' : 'false') + '" data-action="choose-custom-select" data-value="' + escapeHtml(option.value) + '">' +
+      '<span class="custom-select__option-label">' + escapeHtml(option.label) + '</span>' +
+      '<span class="custom-select__option-mark" aria-hidden="true">' + icon('check', 16) + '</span>' +
     '</button>',
   ).join('');
 
   return '<div class="custom-select ' + escapeHtml(config.className ?? '') + '">' +
-    '<select class="custom-select__native" id="' + escapeHtml(config.id) + '"' +
-      (config.name ? ' name="' + escapeHtml(config.name) + '"' : '') + ' ' + (config.attributes ?? '') +
-      ' tabindex="-1" aria-hidden="true">' + nativeOptions + '</select>' +
-    '<details class="custom-select__details">' +
-      '<summary class="custom-select__trigger" aria-label="' + escapeHtml(config.label) + '">' +
-        '<span class="custom-select__value">' + escapeHtml(selected.label) + '</span>' +
-        '<span class="custom-select__chevron">' + icon('chevron-down', 17) + '</span>' +
-      '</summary>' +
-      '<div class="custom-select__menu" role="listbox" aria-label="' + escapeHtml(config.label) + '">' + menuOptions + '</div>' +
-    '</details>' +
+    '<input class="custom-select__value-input" type="hidden" id="' + escapeHtml(config.id) + '"' +
+      (config.name ? ' name="' + escapeHtml(config.name) + '"' : '') + ' value="' + escapeHtml(selected.value) + '" ' + (config.attributes ?? '') + '>' +
+    '<button class="custom-select__trigger" type="button" aria-label="' + escapeHtml(config.label) + '" aria-haspopup="listbox" aria-controls="' + escapeHtml(menuId) + '" aria-expanded="false" data-action="toggle-custom-select">' +
+      '<span class="custom-select__value">' + escapeHtml(selected.label) + '</span>' +
+      '<span class="custom-select__chevron" aria-hidden="true">' + icon('chevron-down', 17) + '</span>' +
+    '</button>' +
+    '<div id="' + escapeHtml(menuId) + '" class="custom-select__menu" role="listbox" aria-label="' + escapeHtml(config.label) + '" popover="manual" hidden>' + menuOptions + '</div>' +
   '</div>';
 }
