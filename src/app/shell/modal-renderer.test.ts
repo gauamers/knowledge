@@ -121,7 +121,7 @@ describe('relationship browser panels', () => {
     const modal: AppModal = {
       type: 'collection',
       collectionId: collection.id,
-      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph' },
+      draft: { name: collection.name, description: '', colour: 'blue', format: 'monograph', display: { ...DEFAULT_DICTIONARY_DISPLAY } },
     };
     const html = renderModal(modal, {
       ...state,
