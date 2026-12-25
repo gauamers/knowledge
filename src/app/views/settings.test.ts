@@ -23,7 +23,7 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('data-setting-font');
     expect(html).toContain('data-setting-high-contrast');
     expect(html).toContain('data-setting-high-secondary-contrast');
-    expect(html).toContain('dictionary content is configured separately');
+    expect(html).toContain('Dictionary content is configured separately.');
     expect(html).not.toContain('DEFAULT LANGUAGE FOR NEW ENTRIES');
     expect(html).not.toContain('BCP 47');
   });
@@ -40,6 +40,6 @@ describe('appearance and accessibility settings', () => {
   it('offers per-dictionary display controls outside global interface preferences', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', undefined, []);
     expect(html).toContain('No dictionaries yet');
-    expect(html).toContain('individual content');
+    expect(html).toContain('individual type, text sizes, contrast, and sorting');
   });
 });
