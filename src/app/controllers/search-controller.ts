@@ -13,7 +13,7 @@ export class SearchController {
   }
 
   handleChange(event: Event): void {
-    const target = event.target as HTMLSelectElement;
+    const target = event.target as HTMLInputElement;
     if (target.dataset.filterPos === undefined) return;
     this.runtime.state.partOfSpeech = target.value as PartOfSpeech | 'all';
     this.runtime.render();
