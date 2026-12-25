@@ -1167,9 +1167,15 @@ html { color-scheme: dark; }
   transition: opacity .16s ease, transform .16s ease;
 }
 .custom-select__menu:not([hidden]) { display: grid; }
-.custom-select__menu:popover-open.is-open {
+.custom-select__menu.is-open:not([hidden]) {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+@starting-style {
+  .custom-select__menu.is-open:not([hidden]) {
+    opacity: 0;
+    transform: translateY(-5px) scale(.99);
+  }
 }
 .custom-select__menu.is-closing {
   opacity: 0;
