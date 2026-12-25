@@ -24,6 +24,7 @@ export type AppModal =
   | { type: 'relation'; relation: LexicalRelation; sourceLanguage: string; browser?: RelationBrowserContext }
   | { type: 'delete'; entryId: string }
   | { type: 'delete-collection'; collectionId: string }
+  | { type: 'reset-categories' }
   | { type: 'import'; payload: BackupEnvelope; filename: string }
   | null;
 
@@ -82,7 +83,8 @@ export function createBlankDraft(settings: AppSettings): EntryDraft {
     term: '',
     pronunciation: '',
     language: 'en-CA',
-    partOfSpeech: 'unspecified',
+    partOfSpeech: settings.partOfSpeechOptions.some((option) => option.id === 'unspecified')
+      ? 'unspecified' : settings.partOfSpeechOptions[0]?.id ?? 'other',
     level: '',
     definitions: [createBlankDefinition()],
     inflections: [],
