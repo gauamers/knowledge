@@ -1,13 +1,47 @@
-import type { ContentFont, LanguageCode, LineSpacing, WritingDirection } from '../../domain/types';
-import { canonicalLanguageTag } from '../../domain/format';
+import type { ContentFont, LineSpacing } from '../../domain/types';
+import { DEFAULT_PART_OF_SPEECH_OPTIONS, normalisePartOfSpeechOptions } from '../../domain/defaults';
 import { isInterfaceTheme } from '../../domain/theme-registry';
+import { makeId } from '../../domain/validation';
 import type { AppRuntime } from '../core/runtime-contract';
 
 export class SettingsController {
   constructor(private readonly runtime: AppRuntime) {}
 
+  private async persist(nextSettings: typeof this.runtime.state.settings, message: string): Promise<void> {
+    try {
+      await this.runtime.store.saveSettings(nextSettings);
+      this.runtime.state.settings = nextSettings;
+      this.runtime.render();
+      this.runtime.notify(message);
+    } catch (error) {
+      this.runtime.notify(error instanceof Error ? error.message : 'Could not save this preference.', 'error');
+    }
+  }
+
+  private readCategoryOptionsFromScreen(): typeof this.runtime.state.settings.partOfSpeechOptions | undefined {
+    const rows = Array.from(this.runtime.root.querySelectorAll<HTMLElement>('[data-part-option-row]'));
+    if (rows.length < 1 || rows.length > 30) {
+      this.runtime.notify('Keep between 1 and 30 grammatical categories.', 'error');
+      return undefined;
+    }
+    const options = rows.map((row) => ({
+      id: row.dataset.optionId ?? '',
+      label: row.querySelector<HTMLInputElement>('[data-part-option-field="label"]')?.value.trim() ?? '',
+      description: row.querySelector<HTMLInputElement>('[data-part-option-field="description"]')?.value.trim().replace(/[\\r\\n]+/g, ' ') ?? '',
+    }));
+    if (options.some((option) => !option.id || !option.label)) {
+      this.runtime.notify('Every category needs a name before it can be saved.', 'error');
+      return undefined;
+    }
+    if (new Set(options.map((option) => option.id)).size !== options.length) {
+      this.runtime.notify('Each category must have a unique internal identity.', 'error');
+      return undefined;
+    }
+    return options;
+  }
+
   async handleChange(event: Event): Promise<void> {
-    const target = event.target as HTMLInputElement | HTMLSelectElement;
+    const target = event.target as HTMLInputElement;
     const current = this.runtime.state.settings;
     let nextSettings = current;
     let successMessage = '';
@@ -19,24 +53,7 @@ export class SettingsController {
         return;
       }
       nextSettings = { ...current, fontScale: scale };
-      successMessage = 'Text size updated.';
-    } else if (target.dataset.settingLanguage !== undefined) {
-      const language = canonicalLanguageTag(target.value);
-      if (!language) {
-        this.runtime.notify('Enter a valid BCP 47 language tag, such as ru, ar, hi, or zh-Hans.', 'error');
-        target.focus();
-        return;
-      }
-      nextSettings = { ...current, defaultLanguage: language as LanguageCode };
-      successMessage = 'Default language for new entries updated.';
-    } else if (target.dataset.settingDirection !== undefined) {
-      const direction = target.value as WritingDirection;
-      if (!['auto', 'ltr', 'rtl'].includes(direction)) {
-        this.runtime.notify('The selected writing direction is not valid.', 'error');
-        return;
-      }
-      nextSettings = { ...current, writingDirection: direction };
-      successMessage = 'Writing direction preference updated.';
+      successMessage = 'Interface text size updated.';
     } else if (target.dataset.settingContentFont !== undefined) {
       const font = target.value as ContentFont;
       if (!['system', 'serif', 'mono'].includes(font)) {
@@ -44,7 +61,7 @@ export class SettingsController {
         return;
       }
       nextSettings = { ...current, contentFont: font };
-      successMessage = 'Reading typeface updated.';
+      successMessage = 'Interface typeface updated.';
     } else if (target.dataset.settingLineSpacing !== undefined) {
       const spacing = target.value as LineSpacing;
       if (!['compact', 'normal', 'relaxed'].includes(spacing)) {
@@ -52,7 +69,13 @@ export class SettingsController {
         return;
       }
       nextSettings = { ...current, lineSpacing: spacing };
-      successMessage = 'Reading line spacing updated.';
+      successMessage = 'Interface line spacing updated.';
+    } else if (target.dataset.settingHighContrast !== undefined) {
+      nextSettings = { ...current, highContrast: target.checked };
+      successMessage = target.checked ? 'Primary text contrast increased.' : 'Primary text contrast restored.';
+    } else if (target.dataset.settingHighSecondaryContrast !== undefined) {
+      nextSettings = { ...current, highSecondaryContrast: target.checked };
+      successMessage = target.checked ? 'Secondary text contrast increased.' : 'Secondary text contrast restored.';
     } else if (target.dataset.settingTheme !== undefined) {
       const theme = target.value;
       if (!isInterfaceTheme(theme)) {
@@ -61,17 +84,68 @@ export class SettingsController {
       }
       nextSettings = { ...current, theme };
       successMessage = theme === 'dark' ? 'Dark theme applied.' : 'Light theme applied.';
+    } else if (target.dataset.partOptionField !== undefined) {
+      const options = this.readCategoryOptionsFromScreen();
+      if (!options) return;
+      nextSettings = { ...current, partOfSpeechOptions: options };
+      successMessage = 'Grammatical categories updated.';
     } else {
       return;
     }
 
-    try {
-      await this.runtime.store.saveSettings(nextSettings);
-      this.runtime.state.settings = nextSettings;
-      this.runtime.render();
-      this.runtime.notify(successMessage);
-    } catch (error) {
-      this.runtime.notify(error instanceof Error ? error.message : 'Could not save this preference.', 'error');
+    await this.persist(nextSettings, successMessage);
+  }
+
+  async addPartOfSpeech(): Promise<void> {
+    const current = this.runtime.state.settings;
+    if (current.partOfSpeechOptions.length >= 30) {
+      this.runtime.notify('You can create up to 30 grammatical categories.', 'error');
+      return;
     }
+    const nextSettings = {
+      ...current,
+      partOfSpeechOptions: [...current.partOfSpeechOptions, {
+        id: makeId('category'),
+        label: 'New category',
+        description: '',
+      }],
+    };
+    await this.persist(nextSettings, 'New category added.');
+    this.runtime.state.settingsSection = 'categories';
+    this.runtime.render();
+  }
+
+  async movePartOfSpeech(id: string, direction: -1 | 1): Promise<void> {
+    const current = this.runtime.state.settings;
+    const options = [...current.partOfSpeechOptions];
+    const index = options.findIndex((option) => option.id === id);
+    const nextIndex = index + direction;
+    if (index < 0 || nextIndex < 0 || nextIndex >= options.length) return;
+    [options[index], options[nextIndex]] = [options[nextIndex], options[index]];
+    await this.persist({ ...current, partOfSpeechOptions: options }, 'Category order updated.');
+    this.runtime.state.settingsSection = 'categories';
+    this.runtime.render();
+  }
+
+  async deletePartOfSpeech(id: string): Promise<void> {
+    const current = this.runtime.state.settings;
+    if (current.partOfSpeechOptions.length <= 1) {
+      this.runtime.notify('At least one category must remain available.', 'error');
+      return;
+    }
+    const selected = current.partOfSpeechOptions.find((option) => option.id === id);
+    if (!selected) return;
+    const options = current.partOfSpeechOptions.filter((option) => option.id !== id);
+    await this.persist({ ...current, partOfSpeechOptions: options }, 'Category deleted. Existing entries have been preserved.');
+    this.runtime.state.settingsSection = 'categories';
+    this.runtime.render();
+  }
+
+  async resetPartOfSpeech(): Promise<void> {
+    const options = DEFAULT_PART_OF_SPEECH_OPTIONS.map((option) => ({ ...option }));
+    await this.persist({ ...this.runtime.state.settings, partOfSpeechOptions: options }, 'Original grammatical categories restored.');
+    this.runtime.state.settingsSection = 'categories';
+    this.runtime.state.modal = null;
+    this.runtime.render();
   }
 }
