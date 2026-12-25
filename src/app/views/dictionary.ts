@@ -1,5 +1,5 @@
-import type { Entry, PartOfSpeech } from '../../domain/types';
-import { escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
+import type { Entry, PartOfSpeech, PartOfSpeechOption } from '../../domain/types';
+import { displayLanguageName, escapeHtml, firstGrapheme, labelForPartOfSpeech } from '../../domain/format';
 import { icon } from '../components/icons';
 import { renderCustomSelect } from '../components/custom-select';
 
@@ -10,6 +10,7 @@ interface DictionaryOptions {
   favouritesOnly: boolean;
   collectionName?: string;
   writingDirection?: 'auto' | 'ltr' | 'rtl';
+  partOfSpeechOptions?: readonly PartOfSpeechOption[];
 }
 
 export function renderDictionary(options: DictionaryOptions): string {
@@ -34,7 +35,7 @@ export function renderDictionary(options: DictionaryOptions): string {
           '<strong><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.term) + '</bdi></strong>' +
           '<span class="entry-meta">' +
             (entry.pronunciation ? '<bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.pronunciation) + '</bdi> <b>·</b> ' : '') +
-            escapeHtml(labelForPartOfSpeech(entry.partOfSpeech)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi>' +
+            escapeHtml(labelForPartOfSpeech(entry.partOfSpeech, options.partOfSpeechOptions)) + ' <b>·</b> <bdi dir="ltr">' + escapeHtml(entry.language) + '</bdi>' +
           '</span>' +
           '<span class="entry-preview"><bdi class="lexical-text" dir="' + (options.writingDirection ?? 'auto') + '">' + escapeHtml(entry.definitions[0]?.text ?? '') + '</bdi></span>' +
         '</button>' +
@@ -48,11 +49,8 @@ export function renderDictionary(options: DictionaryOptions): string {
       '<label class="search-field search-field--wide">' + icon('search', 19) + '<input data-focus="dictionary-search" data-search-input="true" type="search" placeholder="Search words, meanings, and examples…" value="' + escapeHtml(options.query) + '" autocomplete="off" dir="auto"><kbd>⌕</kbd></label>' +
       '<div class="select-field"><span>PART OF SPEECH</span>' +
       renderCustomSelect({ id: 'words-pos-filter', label: 'Filter by part of speech', value: options.partOfSpeech, attributes: 'data-filter-pos="true"', options: [
-        { value: 'all', label: 'All parts of speech' }, { value: 'noun', label: 'Nouns' }, { value: 'verb', label: 'Verbs' },
-        { value: 'adjective', label: 'Adjectives' }, { value: 'adverb', label: 'Adverbs' }, { value: 'pronoun', label: 'Pronouns' },
-        { value: 'preposition', label: 'Prepositions' }, { value: 'conjunction', label: 'Conjunctions' },
-        { value: 'interjection', label: 'Interjections' }, { value: 'phrase', label: 'Phrases' },
-        { value: 'other', label: 'Other' }, { value: 'unspecified', label: 'Not specified' },
+        { value: 'all', label: 'All parts of speech' },
+        ...(options.partOfSpeechOptions ?? []).map((option) => ({ value: option.id, label: option.label + (option.label.endsWith('s') ? '' : 's') })),
       ] }) + '</div>' +
       '<button class="filter-chip ' + (options.favouritesOnly ? 'is-active' : '') + '" data-action="toggle-favourites-filter">' + icon('heart', 16) + ' Favourites</button>' +
     '</div>' +
