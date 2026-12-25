@@ -33,6 +33,9 @@ export function registerEntryActions(actions: ActionRegistry, runtime: AppRuntim
     runtime.render();
   });
   actions.register('add-meaning', () => entries.addMeaning());
+  actions.register('editor-next-page', () => entries.nextEditorPage());
+  actions.register('editor-previous-page', () => entries.previousEditorPage());
+  actions.register('editor-go-page', (element) => entries.goToEditorPage(Number(element.dataset.page)));
   actions.register('open-editor-organization', () => {
     const menu = runtime.root.querySelector<HTMLDetailsElement>('.editor-overflow-menu');
     if (menu) menu.open = false;
