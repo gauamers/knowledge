@@ -201,7 +201,7 @@ export function renderEditor(optionsValue: EditorOptions): string {
 
   const pageButtons = [
     '<button type="button" class="editor-step-chip' + (page === 0 ? ' is-active' : '') + '" data-action="editor-go-page" data-page="0"><span>01</span> Word</button>',
-    ...draft.definitions.map((definition, index) =>
+    ...draft.definitions.map((_, index) =>
       '<button type="button" class="editor-step-chip' + (page === index + 1 ? ' is-active' : '') + '" data-action="editor-go-page" data-page="' + (index + 1) + '"><span>' + String(index + 2).padStart(2, '0') + '</span> Meaning ' + (index + 1) + '</button>'),
     '<button type="button" class="editor-step-chip' + (isOrganisationPage ? ' is-active' : '') + '" data-action="editor-go-page" data-page="' + (draft.definitions.length + 1) + '"><span>' + String(totalPages).padStart(2, '0') + '</span> Organise</button>',
   ].join('');
