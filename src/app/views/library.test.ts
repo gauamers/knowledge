@@ -57,4 +57,16 @@ describe('dictionary home and collection detail', () => {
     expect(html).toContain('QUICK REFERENCE');
     expect(html).toContain('DEEP STUDY');
   });
+
+  it('keeps the home focused on dictionaries instead of the statistics dashboard', () => {
+    const html = renderLibrary([], [], 'auto');
+    expect(html).not.toContain('YOUR PERSONAL LEXICAL LIBRARY');
+    expect(html).not.toContain('A home for');
+    expect(html).not.toContain('YOUR LIBRARY');
+    expect(html).not.toContain('DICTIONARIES</span><strong>');
+    expect(html).not.toContain('MEANINGS</span><strong>');
+    expect(html).not.toContain('FAVOURITES</span><strong>');
+    expect(html).toContain('Your dictionaries');
+    expect(html).toContain('Create your first dictionary');
+  });
 });
