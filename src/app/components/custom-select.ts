@@ -14,6 +14,7 @@ export interface CustomSelectOptions {
   label: string;
   attributes?: string;
   className?: string;
+  selectPurpose?: string;
 }
 
 export function renderCustomSelect(config: CustomSelectOptions): string {
@@ -22,13 +23,13 @@ export function renderCustomSelect(config: CustomSelectOptions): string {
 
   const menuId = config.id + '-menu';
   const menuOptions = config.options.map((option, index) =>
-    '<button id="' + escapeHtml(config.id + '-option-' + index) + '" class="custom-select__option' + (option.value === selected.value ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (option.value === selected.value ? 'true' : 'false') + '" data-action="choose-custom-select" data-value="' + escapeHtml(option.value) + '">' +
+    '<button id="' + escapeHtml(config.id + '-option-' + index) + '" data-example="' + escapeHtml(option.example ?? '') + '" class="custom-select__option' + (option.value === selected.value ? ' is-selected' : '') + '" type="button" role="option" aria-selected="' + (option.value === selected.value ? 'true' : 'false') + '" data-action="choose-custom-select" data-value="' + escapeHtml(option.value) + '">' +
       '<span class="custom-select__option-label">' + escapeHtml(option.label) + '</span>' +
       '<span class="custom-select__option-mark" aria-hidden="true">' + icon('check', 16) + '</span>' +
     '</button>',
   ).join('');
 
-  return '<div class="custom-select ' + escapeHtml(config.className ?? '') + '">' +
+  return '<div class="custom-select ' + escapeHtml(config.className ?? '') + '" data-select-purpose="' + escapeHtml(config.selectPurpose ?? '') + '">' +
     '<input class="custom-select__value-input" type="hidden" id="' + escapeHtml(config.id) + '"' +
       (config.name ? ' name="' + escapeHtml(config.name) + '"' : '') + ' value="' + escapeHtml(selected.value) + '" ' + (config.attributes ?? '') + '>' +
     '<button class="custom-select__trigger" type="button" aria-label="' + escapeHtml(config.label) + '" aria-haspopup="listbox" aria-controls="' + escapeHtml(menuId) + '" aria-expanded="false" data-action="toggle-custom-select">' +
