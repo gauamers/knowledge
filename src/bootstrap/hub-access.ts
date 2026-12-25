@@ -1,5 +1,6 @@
 const HUB_API_URL = "https://br-wild-sun-bmuy3nn2-hubapi.compute.c-18.us-east-1.aws.neon.tech";
 const HUB_SESSION_KEY = "southstar_hub_session";
+const HUB_SITE_ORIGIN = "https://southstabr.github.io";
 const PRODUCT_CODE = "DICTIONARY";
 let gateVisible = false;
 
@@ -49,7 +50,8 @@ function renderGate(
   title: string,
   description: string,
   status: string,
-  showRenew = true,
+  actionUrl: string,
+  actionLabel: string,
 ): void {
   if (gateVisible) return;
   gateVisible = true;
@@ -62,7 +64,7 @@ function renderGate(
   card.className = "hub-membership-card";
   const kicker = document.createElement("span");
   kicker.className = "hub-membership-kicker";
-  kicker.textContent = "SOUTHSTAR HUB / MEMBERSHIP CONTROL";
+  kicker.textContent = "SOUTHSTAR HUB / ACCESS CONTROL";
   const heading = document.createElement("h1");
   heading.textContent = title;
   const copy = document.createElement("p");
@@ -73,25 +75,17 @@ function renderGate(
   const actions = document.createElement("div");
   actions.className = "hub-membership-actions";
 
-  if (showRenew) {
-    const renew = document.createElement("a");
-    renew.href = "/renewal/";
-    renew.textContent = "Renew membership →";
-    actions.append(renew);
-  }
+  const hubLink = document.createElement("a");
+  hubLink.href = actionUrl;
+  hubLink.textContent = actionLabel;
+  actions.append(hubLink);
 
   const retry = document.createElement("button");
   retry.type = "button";
   retry.className = "secondary";
-  retry.textContent = "Check access again";
+  retry.textContent = "Try again";
   retry.addEventListener("click", () => window.location.reload());
   actions.append(retry);
-
-  const signIn = document.createElement("a");
-  signIn.href = "/account/";
-  signIn.className = "secondary";
-  signIn.textContent = "Sign in to another account";
-  actions.append(signIn);
 
   card.append(kicker, heading, copy, state, actions);
   screen.append(card);
@@ -101,33 +95,101 @@ function renderGate(
   window.__LEXORA_BOOT_FAILED = true;
   window.__LEXORA_BOOT_COMPLETED = true;
 }
+interface HubAccessDecision {
+  authorized: boolean;
+  reason?: "membership_active" | "login_required" | "payment_required" | "invalid_system";
+  message?: string;
+  redirectUrl?: string;
+  system?: HubSystem;
+  validUntil?: string;
+}
 
-async function readProfile(token: string): Promise<HubProfile> {
-  const response = await fetch(HUB_API_URL + "/auth/me", {
-    method: "GET",
-    headers: { Authorization: "Bearer " + token },
+class HubAccessRequestError extends Error {}
+
+function safeHubDestination(rawUrl: string | undefined, fallbackPath: "/account/" | "/renewal/"): string {
+  try {
+    const destination = new URL(rawUrl || fallbackPath, HUB_SITE_ORIGIN);
+    if (destination.origin !== HUB_SITE_ORIGIN ||
+        (destination.pathname !== "/account/" && destination.pathname !== "/renewal/")) {
+      return new URL(fallbackPath, HUB_SITE_ORIGIN).href;
+    }
+    return destination.href;
+  } catch {
+    return new URL(fallbackPath, HUB_SITE_ORIGIN).href;
+  }
+}
+
+async function requestHubDecision(): Promise<HubAccessDecision> {
+  const token = sessionStorage.getItem(HUB_SESSION_KEY);
+  const headers = new Headers({ "Content-Type": "application/json" });
+  if (token) headers.set("Authorization", "Bearer " + token);
+
+  const response = await fetch(HUB_API_URL + "/access/check", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ systemCode: PRODUCT_CODE }),
     mode: "cors",
     cache: "no-store",
     credentials: "omit",
   });
 
-  let data: HubProfile & HubErrorPayload = {};
+  let data: HubAccessDecision = { authorized: false };
   try {
-    data = (await response.json()) as HubProfile & HubErrorPayload;
+    data = (await response.json()) as HubAccessDecision;
   } catch {
-    // An empty response is handled through the HTTP status below.
+    throw new HubAccessRequestError("The HUB returned an unreadable access decision.");
   }
 
+  if (response.status === 401 || response.status === 403) return data;
   if (!response.ok) {
-    throw new HubAccessError(data.message || "Membership verification failed.", response.status);
+    throw new HubAccessRequestError("The HUB could not complete the access check.");
+  }
+  if (data.authorized !== true) {
+    throw new HubAccessRequestError("The HUB did not grant permission to open DICTIONARY.");
   }
   return data;
 }
 
-function hasDictionaryAccess(profile: HubProfile): boolean {
-  return profile.access?.status === "active" &&
-    Array.isArray(profile.systems) &&
-    profile.systems.some((system: HubSystem) => system.code === PRODUCT_CODE);
+function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
+  const loginRequired = decision.reason === "login_required";
+  const target = safeHubDestination(decision.redirectUrl, loginRequired ? "/account/" : "/renewal/");
+  const title = "Access denied";
+  const description = loginRequired
+    ? "Sign in to your SOUTHSTAR HUB account before opening DICTIONARY. This application will not start without HUB authorisation."
+    : "Your SOUTHSTAR membership does not currently include active access to DICTIONARY. Renew it in the HUB to continue. Your saved local library has not been changed.";
+  const status = loginRequired ? "HUB SIGN-IN REQUIRED" : "MEMBERSHIP RENEWAL REQUIRED";
+  const label = loginRequired ? "Sign in at SOUTHSTAR HUB" : "Renew membership at SOUTHSTAR HUB";
+
+  renderGate(root, title, description, status, target, label);
+  try {
+    window.location.replace(target);
+    window.setTimeout(() => {
+      if (window.location.origin === HUB_SITE_ORIGIN &&
+          window.location.pathname !== new URL(target).pathname &&
+          document.visibilityState === "visible") {
+        // Navigation did not leave the product page. Keep the explicit denial screen in place.
+        const message = loginRequired
+          ? "SOUTHSTAR HUB sign-in could not be opened automatically. Use the button below to continue."
+          : "SOUTHSTAR HUB renewal could not be opened automatically. Use the button below to continue.";
+        const copy = root.querySelector(".hub-membership-card p");
+        if (copy) copy.textContent = message;
+      }
+    }, 1800);
+  } catch {
+    // The access-denied screen already includes a direct HUB link.
+  }
+}
+
+function showVerificationFailure(root: HTMLElement): void {
+  const target = new URL("/account/", HUB_SITE_ORIGIN).href;
+  renderGate(
+    root,
+    "Access denied",
+    "The HUB could not verify your account or membership. DICTIONARY will not start until the central access service confirms permission. Check your connection and try again.",
+    "HUB VERIFICATION UNAVAILABLE",
+    target,
+    "Open SOUTHSTAR HUB",
+  );
 }
 
 export async function requireDictionaryMembership(root: HTMLElement): Promise<boolean> {
@@ -136,36 +198,16 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
     return true;
   }
 
-  const token = sessionStorage.getItem(HUB_SESSION_KEY);
-  if (!token) {
-    window.location.replace("/account/");
+  let decision: HubAccessDecision;
+  try {
+    decision = await requestHubDecision();
+  } catch {
+    showVerificationFailure(root);
     return false;
   }
 
-  try {
-    const profile = await readProfile(token);
-    if (!hasDictionaryAccess(profile)) {
-      renderGate(
-        root,
-        "Your Dictionary is ready when your membership is.",
-        "Your monthly SOUTHSTAR membership has ended or is awaiting payment. Renew it to reopen DICTIONARY and MONETA. Your saved local library is left untouched.",
-        "MEMBERSHIP RENEWAL REQUIRED",
-      );
-      return false;
-    }
-  } catch (error: unknown) {
-    if (error instanceof HubAccessError && error.status === 401) {
-      sessionStorage.removeItem(HUB_SESSION_KEY);
-      window.location.replace("/account/");
-      return false;
-    }
-    renderGate(
-      root,
-      "We could not verify your membership.",
-      "The HUB could not reach its account service. Your library has not been changed. Check your connection and try again.",
-      "ACCESS CHECK UNAVAILABLE",
-      false,
-    );
+  if (decision.authorized !== true) {
+    denyAndRedirect(root, decision);
     return false;
   }
 
@@ -174,28 +216,10 @@ export async function requireDictionaryMembership(root: HTMLElement): Promise<bo
     if (busy || gateVisible || document.visibilityState === "hidden") return;
     busy = true;
     try {
-      const freshProfile = await readProfile(token);
-      if (!hasDictionaryAccess(freshProfile)) {
-        renderGate(
-          root,
-          "Your Dictionary is paused.",
-          "Your monthly membership period has ended. Complete the next payment to unlock your SOUTHSTAR products again.",
-          "MEMBERSHIP RENEWAL REQUIRED",
-        );
-      }
-    } catch (error: unknown) {
-      if (error instanceof HubAccessError && error.status === 401) {
-        sessionStorage.removeItem(HUB_SESSION_KEY);
-        window.location.replace("/account/");
-      } else {
-        renderGate(
-          root,
-          "Membership verification is unavailable.",
-          "The HUB could not confirm that your membership is active. The Dictionary is locked until access can be verified.",
-          "ACCESS CHECK UNAVAILABLE",
-          false,
-        );
-      }
+      const nextDecision = await requestHubDecision();
+      if (nextDecision.authorized !== true) denyAndRedirect(root, nextDecision);
+    } catch {
+      showVerificationFailure(root);
     } finally {
       busy = false;
     }
