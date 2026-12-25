@@ -170,7 +170,7 @@ describe('relationship browser panels', () => {
 describe('donation modal', () => {
   it('offers only Pix and Wise with the configured receiving details', () => {
     const html = renderModal({ type: 'donations' }, state);
-    expect(html).toContain('Support Lexora');
+    expect(html).toContain('Support DICTIONARY');
     expect(html).toContain('b31bea2a-5133-480d-b767-0ded5a0ff832');
     expect(html).toContain('data-action="copy-donation-pix-key"');
     expect(html).toContain('href="https://wise.com/pay/me/marcoskauaf1"');
