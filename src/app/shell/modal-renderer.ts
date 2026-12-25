@@ -138,75 +138,95 @@ export function renderModal(modal: AppModal, state: AppState): string {
     const selectedFormat = formatLocked
       ? editingCollection?.format === 'monograph' ? 'monograph' : 'compendium'
       : modal.draft.format;
+    const page = modal.page ?? 0;
     const formatControl = formatLocked
       ? '<input type="hidden" name="format" value="' + selectedFormat + '">' +
         '<div class="dictionary-format-locked"><span class="eyebrow">FORMAT LOCKED</span><strong>' + (selectedFormat === 'monograph' ? 'Deep Study' : 'Quick Reference') + '</strong>' +
-          '<p>This dictionary contains ' + wordCount + ' ' + (wordCount === 1 ? 'word' : 'words') + '. Its format cannot be changed while it contains entries. Remove every word to unlock this setting.</p></div>'
+          '<p>This dictionary contains ' + wordCount + ' ' + (wordCount === 1 ? 'word' : 'words') + '. Its format cannot be changed until every word is removed.</p></div>'
       : '<fieldset class="dictionary-format-choices"><legend>DICTIONARY FORMAT</legend>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'compendium' ? 'is-selected' : '') + '"><input type="radio" name="format" value="compendium"' + (selectedFormat === 'compendium' ? ' checked' : '') + '>' +
-            '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">Compact entries, concise meanings, examples, synonyms, and antonyms.</span></label>' +
+            '<span class="dictionary-format-choice__title">Quick Reference</span><span class="dictionary-format-choice__description">A concise reference for everyday words, meanings, examples, and essential relationships.</span></label>' +
           '<label class="dictionary-format-choice ' + (selectedFormat === 'monograph' ? 'is-selected' : '') + '"><input type="radio" name="format" value="monograph"' + (selectedFormat === 'monograph' ? ' checked' : '') + '>' +
-            '<span class="dictionary-format-choice__title">Deep Study</span><span class="dictionary-format-choice__description">Detailed meanings with browsable pages for synonyms, antonyms, phrasal verbs, and expressions.</span></label>' +
+            '<span class="dictionary-format-choice__title">Deep Study</span><span class="dictionary-format-choice__description">A detailed study with distinct meanings and browsable lexical relationships.</span></label>' +
         '</fieldset>' +
         '<p class="dictionary-format-note">' + (editing
-          ? 'This format can be changed only while the dictionary is empty. Adding a word locks the selection until every word is removed.'
-          : 'The selected format becomes locked when you add the first word. Remove all words to choose a different format.') + '</p>';
-    const display = modal.draft.display;
-    const displayControls =
-      '<details class="dictionary-display-fields"' + (modal.displayOpen ? ' open' : '') + '><summary>Content appearance & order</summary>' +
-        '<p class="settings-footnote">These controls affect only the words inside this dictionary. Interface text size and typeface are configured separately.</p>' +
-        '<div class="form-field"><span>CONTENT TYPEFACE</span>' +
-          renderCustomSelect({ id: 'dictionary-display-font', name: 'displayFont', label: 'Dictionary typeface', value: display.font, options: [
-            { value: 'system', label: 'Device system' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>WORD HEADING SIZE</span>' +
-          renderCustomSelect({ id: 'dictionary-heading-scale', name: 'headingScale', label: 'Word heading size', value: String(display.headingScale), options: [
-            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>MEANING TEXT SIZE</span>' +
-          renderCustomSelect({ id: 'dictionary-meaning-scale', name: 'meaningScale', label: 'Meaning text size', value: String(display.meaningScale), options: [
-            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>EXAMPLE TEXT SIZE</span>' +
-          renderCustomSelect({ id: 'dictionary-example-scale', name: 'exampleScale', label: 'Example text size', value: String(display.exampleScale), options: [
-            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>RELATED WORDS TEXT SIZE</span>' +
-          renderCustomSelect({ id: 'dictionary-relation-scale', name: 'relationScale', label: 'Related words text size', value: String(display.relationScale), options: [
-            { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>CONTENT CONTRAST</span>' +
-          renderCustomSelect({ id: 'dictionary-display-contrast', name: 'displayContrast', label: 'Dictionary content contrast', value: display.highContrast ? 'high' : 'normal', options: [
-            { value: 'normal', label: 'Standard' }, { value: 'high', label: 'High contrast' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>ENTRY ORDER</span>' +
-          renderCustomSelect({ id: 'dictionary-display-sort', name: 'sortBy', label: 'Dictionary entry order', value: display.sortBy, options: [
-            { value: 'alphabetical', label: 'Alphabetical' }, { value: 'created', label: 'Date added' }, { value: 'updated', label: 'Last updated' }, { value: 'meanings', label: 'Number of meanings' }, { value: 'completeness', label: 'Record completeness' },
-          ] }) + '</div>' +
-        '<div class="form-field"><span>ORDER DIRECTION</span>' +
-          renderCustomSelect({ id: 'dictionary-display-sort-direction', name: 'sortDirection', label: 'Sort direction', value: display.sortDirection, options: [
-            { value: 'asc', label: 'A to Z / least to most' }, { value: 'desc', label: 'Z to A / most to least' },
-          ] }) + '</div>' +
-      '</details>';
+          ? 'The format is locked as soon as a word is added. Remove all words before changing it.'
+          : 'The format becomes locked after the first word is added. You can change it again once the dictionary is empty.') + '</p>';
 
-    return '<div class="modal-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
-      '<span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'New dictionary') + '</h2>' +
-      '<p>Choose a name and the way you want to work with its words.</p>' +
-      '<form data-form="collection" class="collection-form">' +
-        '<label class="form-field"><span>DICTIONARY NAME <b>*</b></span><input name="name" dir="auto" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
-        formatControl +
-        '<details class="collection-optional-fields"><summary>Description & appearance</summary>' +
-          '<label class="form-field"><span>DESCRIPTION</span><textarea name="description" dir="auto" rows="2" maxlength="240" placeholder="A short description, optional.">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
+    const display = modal.draft.display;
+    const pageOne = '<section class="collection-wizard-page collection-wizard-page--identity" aria-labelledby="collection-step-one-title">' +
+      '<span class="eyebrow">STEP 1 · THE BASICS</span><h3 id="collection-step-one-title">Give your dictionary its identity.</h3>' +
+      '<p class="collection-wizard-copy">Choose a clear name and the reference format that suits the way you want to study.</p>' +
+      '<label class="form-field"><span>DICTIONARY NAME <b>*</b></span><input name="name" dir="auto" required maxlength="80" value="' + escapeHtml(modal.draft.name) + '" placeholder="e.g. Canadian English"></label>' +
+      formatControl +
+      '</section>';
+    const pageTwo = '<section class="collection-wizard-page collection-wizard-page--presentation" aria-labelledby="collection-step-two-title">' +
+      '<span class="eyebrow">STEP 2 · PRESENTATION</span><h3 id="collection-step-two-title">Make the dictionary feel right.</h3>' +
+      '<p class="collection-wizard-copy">Set its description, visual identity, reading preferences, and the way entries are ordered.</p>' +
+      '<div class="collection-wizard-panel"><div class="collection-wizard-panel__heading"><strong>About this dictionary</strong><span>A short introduction and visual accent.</span></div>' +
+        '<div class="collection-wizard-grid collection-wizard-grid--about">' +
+          '<label class="form-field"><span>DESCRIPTION</span><textarea name="description" dir="auto" rows="2" maxlength="240" placeholder="What will this dictionary help you collect or study?">' + escapeHtml(modal.draft.description) + '</textarea></label>' +
           '<div class="form-field"><span>COLOUR</span>' +
             renderCustomSelect({ id: 'collection-colour', name: 'colour', label: 'Dictionary accent', value: modal.draft.colour, options: [
               { value: 'blue', label: 'Blue' }, { value: 'rose', label: 'Rose' }, { value: 'gold', label: 'Gold' }, { value: 'sage', label: 'Sage' },
             ] }) + '</div>' +
-        '</details>' +
-        displayControls +
-        '<div class="collection-form__actions"><button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="submit">' + icon('check', 17) + ' ' + (editing ? 'Save changes' : 'Create dictionary') + '</button></div>' +
-      '</form></section></div>';
-  }
+        '</div></div>' +
+      '<div class="collection-wizard-panel"><div class="collection-wizard-panel__heading"><strong>Content appearance</strong><span>Only affects words inside this dictionary.</span></div>' +
+        '<div class="collection-wizard-grid">' +
+          '<div class="form-field"><span>CONTENT TYPEFACE</span>' +
+            renderCustomSelect({ id: 'dictionary-display-font', name: 'displayFont', label: 'Dictionary typeface', value: display.font, options: [
+              { value: 'system', label: 'Device system' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>WORD HEADING SIZE</span>' +
+            renderCustomSelect({ id: 'dictionary-heading-scale', name: 'headingScale', label: 'Word heading size', value: String(display.headingScale), options: [
+              { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>MEANING TEXT SIZE</span>' +
+            renderCustomSelect({ id: 'dictionary-meaning-scale', name: 'meaningScale', label: 'Meaning text size', value: String(display.meaningScale), options: [
+              { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>EXAMPLE TEXT SIZE</span>' +
+            renderCustomSelect({ id: 'dictionary-example-scale', name: 'exampleScale', label: 'Example text size', value: String(display.exampleScale), options: [
+              { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>RELATED WORDS TEXT SIZE</span>' +
+            renderCustomSelect({ id: 'dictionary-relation-scale', name: 'relationScale', label: 'Related words text size', value: String(display.relationScale), options: [
+              { value: '0.85', label: 'Smaller' }, { value: '1', label: 'Standard' }, { value: '1.1', label: 'Large' }, { value: '1.2', label: 'Extra large' }, { value: '1.35', label: 'Largest' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>CONTENT CONTRAST</span>' +
+            renderCustomSelect({ id: 'dictionary-display-contrast', name: 'displayContrast', label: 'Dictionary content contrast', value: display.highContrast ? 'high' : 'normal', options: [
+              { value: 'normal', label: 'Standard' }, { value: 'high', label: 'High contrast' },
+            ] }) + '</div>' +
+        '</div></div>' +
+      '<div class="collection-wizard-panel"><div class="collection-wizard-panel__heading"><strong>Entry order</strong><span>Choose how words appear in the dictionary.</span></div>' +
+        '<div class="collection-wizard-grid collection-wizard-grid--order">' +
+          '<div class="form-field"><span>ENTRY ORDER</span>' +
+            renderCustomSelect({ id: 'dictionary-display-sort', name: 'sortBy', label: 'Dictionary entry order', value: display.sortBy, options: [
+              { value: 'alphabetical', label: 'Alphabetical' }, { value: 'created', label: 'Date added' }, { value: 'updated', label: 'Last updated' }, { value: 'meanings', label: 'Number of meanings' }, { value: 'completeness', label: 'Record completeness' },
+            ] }) + '</div>' +
+          '<div class="form-field"><span>ORDER DIRECTION</span>' +
+            renderCustomSelect({ id: 'dictionary-display-sort-direction', name: 'sortDirection', label: 'Sort direction', value: display.sortDirection, options: [
+              { value: 'asc', label: 'A to Z / least to most' }, { value: 'desc', label: 'Z to A / most to least' },
+            ] }) + '</div>' +
+        '</div></div>' +
+      '<p class="collection-wizard-note">You can return to the first page to rename the dictionary or change its format before saving.</p>' +
+      '</section>';
 
+    return '<div class="modal-scrim collection-wizard-scrim" data-action="close-modal"><section class="confirm-dialog collection-dialog collection-dialog--page-' + (page + 1) + '" role="dialog" aria-modal="true" aria-labelledby="collection-title" data-stop-close>' +
+      '<header class="collection-wizard-header"><div><span class="eyebrow">LEXORA · PERSONAL DICTIONARY</span><h2 id="collection-title">' + (editing ? 'Edit dictionary' : 'Create a dictionary') + '</h2>' +
+        '<p>' + (page === 0 ? 'Start with the essentials. You can customise its presentation on the next page.' : 'Your dictionary’s presentation is saved with it and can be changed later in Settings.') + '</p></div>' +
+        '<button class="icon-button" type="button" data-action="close-modal" aria-label="Close dictionary setup">' + icon('close', 19) + '</button></header>' +
+      '<div class="collection-wizard-progress" aria-label="Dictionary setup progress">' +
+        '<div class="' + (page === 0 ? 'is-current' : 'is-complete') + '"><span>01</span><strong>Basics</strong></div><i></i>' +
+        '<div class="' + (page === 1 ? 'is-current' : '') + '"><span>02</span><strong>Presentation</strong></div></div>' +
+      '<form data-form="collection" class="collection-form collection-wizard-form" novalidate>' +
+        (page === 0 ? pageOne : pageTwo) +
+        '<footer class="collection-form__actions">' +
+          (page === 0
+            ? '<button class="button button--quiet" type="button" data-action="close-modal">Cancel</button><button class="button button--accent" type="button" data-action="collection-next-page">Continue to presentation ' + icon('arrow', 15) + '</button>'
+            : '<button class="button button--quiet" type="button" data-action="collection-previous-page">' + icon('arrow-left', 15) + ' Back</button><button class="button button--accent" type="submit">' + icon('check', 17) + ' ' + (editing ? 'Save changes' : 'Create dictionary') + '</button>') +
+        '</footer></form></section></div>';
+  }
 
   if (modal.type === 'donations') {
     return '<div class="modal-scrim donation-scrim" data-action="close-modal"><section class="confirm-dialog donation-dialog" role="dialog" aria-modal="true" aria-labelledby="donation-title" data-stop-close>' +

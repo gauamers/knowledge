@@ -33,7 +33,6 @@ function renderDictionaryList(collections: Collection[], entries: Entry[], writi
         '<span class="collection-card__count">' + count + ' ' + (count === 1 ? 'word' : 'words') + '</span>' +
         '<span class="collection-card__arrow">' + icon('arrow', 18) + '</span>' +
       '</button>' +
-      '<button class="collection-card__edit" data-action="edit-collection" data-id="' + escapeHtml(collection.id) + '" aria-label="Edit ' + escapeHtml(collection.name) + '">' + icon('pencil', 16) + '</button>' +
     '</article>';
   }).join('');
 
@@ -125,13 +124,7 @@ function renderCollectionDetail(
   ];
 
   return '<section class="page-view collection-detail-view">' +
-    '<div class="collection-detail-toolbar"><button class="back-link" data-action="back-to-collections">' + icon('arrow-left', 17) + ' All dictionaries</button>' +
-      '<div class="collection-detail-toolbar__actions">' +
-        '<button class="button button--quiet" type="button" data-action="edit-collection-display" data-id="' + escapeHtml(collection.id) + '">' + icon('sliders-horizontal', 16) + ' Display & order</button>' +
-        '<details class="collection-detail-menu"><summary class="icon-button" aria-label="Dictionary actions">' + icon('more-vertical', 18) + '</summary>' +
-          '<div class="collection-detail-menu__panel"><button type="button" data-action="edit-collection" data-id="' + escapeHtml(collection.id) + '">' + icon('pencil', 15) + ' Edit dictionary</button>' +
-            '<button type="button" data-action="delete-collection" data-id="' + escapeHtml(collection.id) + '" class="is-danger">' + icon('trash', 15) + ' Delete dictionary</button></div></details>' +
-      '</div></div>' +
+    '<div class="collection-detail-toolbar"><button class="back-link" data-action="back-to-collections">' + icon('arrow-left', 17) + ' All dictionaries</button></div>' +
     '<header class="collection-detail-heading"><span class="eyebrow">' + formatLabel(format).toUpperCase() + ' DICTIONARY</span>' +
       '<h1>' + escapeHtml(collection.name) + '<span class="accent-dot">.</span></h1>' +
       (collection.description ? '<p>' + escapeHtml(collection.description) + '</p>' : '<p>' + (format === 'monograph' ? 'A detailed study of words and their relationships.' : 'A concise reference for meanings and essential relationships.') + '</p>') +

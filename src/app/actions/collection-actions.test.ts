@@ -27,6 +27,20 @@ describe('collection navigation', () => {
     expect(navigate).not.toHaveBeenCalled();
   });
 
+  it('routes the two wizard buttons to the correct setup page', async () => {
+    const goToPage = vi.fn();
+    const runtime = { state: { collections: [] }, render: vi.fn() } as unknown as AppRuntime;
+    const controller = { openEditor: vi.fn(), deleteCollection: vi.fn(), goToPage } as unknown as CollectionController;
+    const actions = new ActionRegistry();
+    registerCollectionActions(actions, runtime, controller);
+
+    await actions.dispatch('collection-next-page', {} as HTMLElement, new Event('click'));
+    await actions.dispatch('collection-previous-page', {} as HTMLElement, new Event('click'));
+
+    expect(goToPage).toHaveBeenNthCalledWith(1, 1);
+    expect(goToPage).toHaveBeenNthCalledWith(2, 0);
+  });
+
   it('opens a deletion confirmation before removing a dictionary', async () => {
     const collection = {
       id: 'collection-delete', name: 'Archive', description: '', colour: 'blue',

@@ -12,7 +12,7 @@ export class CollectionController {
     this.runtime.state.modal = {
       type: 'collection',
       collectionId: collection?.id,
-      displayOpen,
+      page: displayOpen ? 1 : 0,
       draft: {
         name: collection?.name ?? '',
         description: collection?.description ?? '',
@@ -22,7 +22,51 @@ export class CollectionController {
       },
     };
     this.runtime.render();
-    window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus(), 0);
+    if (!displayOpen) window.setTimeout(() => this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus(), 0);
+  }
+
+  private readDraftFromForm(modal: Extract<NonNullable<AppRuntime['state']['modal']>, { type: 'collection' }>) {
+    const form = this.runtime.root.querySelector<HTMLFormElement>('form[data-form="collection"]');
+    if (!form) return modal.draft;
+    const data = new FormData(form);
+    const value = (name: string, fallback: string): string =>
+      data.has(name) ? String(data.get(name) ?? '') : fallback;
+    const previous = modal.draft;
+    return {
+      name: value('name', previous.name),
+      description: value('description', previous.description),
+      colour: value('colour', previous.colour),
+      format: value('format', previous.format) === 'monograph' ? 'monograph' as const : 'compendium' as const,
+      display: normaliseDictionaryDisplay({
+        font: value('displayFont', previous.display.font),
+        headingScale: value('headingScale', String(previous.display.headingScale)),
+        meaningScale: value('meaningScale', String(previous.display.meaningScale)),
+        exampleScale: value('exampleScale', String(previous.display.exampleScale)),
+        relationScale: value('relationScale', String(previous.display.relationScale)),
+        highContrast: data.has('displayContrast') ? data.get('displayContrast') === 'high' : previous.display.highContrast,
+        sortBy: value('sortBy', previous.display.sortBy),
+        sortDirection: value('sortDirection', previous.display.sortDirection),
+      }),
+    };
+  }
+
+  goToPage(page: 0 | 1): void {
+    const modal = this.runtime.state.modal;
+    if (modal?.type !== 'collection' || (modal.page ?? 0) === page) return;
+    const draft = this.readDraftFromForm(modal);
+    if (page === 1 && !draft.name.trim()) {
+      this.runtime.notify('Give your dictionary a name before continuing.', 'error');
+      this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      return;
+    }
+    if (page === 1 && graphemeCount(draft.name.trim()) > 80) {
+      this.runtime.notify('The dictionary name exceeds the 80-character limit.', 'error');
+      this.runtime.root.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+      return;
+    }
+    modal.draft = draft;
+    modal.page = page;
+    this.runtime.render();
   }
 
   async deleteCollection(id: string): Promise<void> {
@@ -36,6 +80,7 @@ export class CollectionController {
     const exclusiveIds = new Set([...removedIds].filter((entryId) => !retainedIds.has(entryId)));
     const remainingEntries = state.entries.filter((entry) => !exclusiveIds.has(entry.id));
 
+    const returnToSettings = state.view === 'settings' && state.settingsSection === 'dictionary-reading';
     try {
       // One storage write keeps deletion atomic: shared words survive in their other dictionaries.
       await this.runtime.store.replaceAll(remainingEntries, remainingCollections, state.settings);
@@ -43,7 +88,8 @@ export class CollectionController {
       state.modal = null;
       state.selectedCollectionId = undefined;
       state.selectedId = undefined;
-      this.runtime.navigate('library');
+      if (returnToSettings) this.runtime.render();
+      else this.runtime.navigate('library');
       this.runtime.notify(
         'Dictionary deleted. ' + exclusiveIds.size + ' exclusive ' +
         (exclusiveIds.size === 1 ? 'entry was' : 'entries were') + ' also removed; shared entries were kept.',
@@ -89,24 +135,27 @@ export class CollectionController {
     if (modal?.type !== 'collection') return;
 
     const formData = new FormData(form);
-    const name = String(formData.get('name') ?? '').trim();
-    const description = String(formData.get('description') ?? '').trim();
-    const colour = String(formData.get('colour') ?? 'blue');
+    const draft = this.readDraftFromForm(modal);
+    const value = (name: string, fallback: string): string =>
+      formData.has(name) ? String(formData.get(name) ?? '') : fallback;
+    const name = value('name', draft.name).trim();
+    const description = value('description', draft.description).trim();
+    const colour = value('colour', draft.colour);
     const previous = modal.collectionId
       ? this.runtime.state.collections.find((item) => item.id === modal.collectionId)
       : undefined;
     const wordCount = previous ? getDictionaryWordCount(previous, this.runtime.state.entries) : 0;
     const formatLocked = wordCount > 0;
-    const requestedFormat = formData.get('format') === 'monograph' ? 'monograph' : 'compendium';
+    const requestedFormat = value('format', draft.format) === 'monograph' ? 'monograph' : 'compendium';
     const display = normaliseDictionaryDisplay({
-      font: formData.get('displayFont') ?? previous?.display?.font ?? 'system',
-      headingScale: formData.get('headingScale') ?? previous?.display?.headingScale ?? 1,
-      meaningScale: formData.get('meaningScale') ?? previous?.display?.meaningScale ?? 1,
-      exampleScale: formData.get('exampleScale') ?? previous?.display?.exampleScale ?? 1,
-      relationScale: formData.get('relationScale') ?? previous?.display?.relationScale ?? 1,
-      highContrast: formData.get('displayContrast') === 'high',
-      sortBy: formData.get('sortBy') ?? previous?.display?.sortBy ?? 'alphabetical',
-      sortDirection: formData.get('sortDirection') ?? previous?.display?.sortDirection ?? 'asc',
+      font: value('displayFont', draft.display.font),
+      headingScale: value('headingScale', String(draft.display.headingScale)),
+      meaningScale: value('meaningScale', String(draft.display.meaningScale)),
+      exampleScale: value('exampleScale', String(draft.display.exampleScale)),
+      relationScale: value('relationScale', String(draft.display.relationScale)),
+      highContrast: formData.has('displayContrast') ? formData.get('displayContrast') === 'high' : draft.display.highContrast,
+      sortBy: value('sortBy', draft.display.sortBy),
+      sortDirection: value('sortDirection', draft.display.sortDirection),
     });
     if (formatLocked && requestedFormat !== (previous?.format === 'monograph' ? 'monograph' : 'compendium')) {
       this.runtime.notify('This dictionary already contains words. Remove every word before changing its format.', 'error');

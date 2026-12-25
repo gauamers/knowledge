@@ -80,6 +80,38 @@ describe('relationship browser panels', () => {
     expect(html).toContain('OTHER RECORDED SENSES');
     expect(html).toContain('We checked out before noon.');
   });
+  it('starts dictionary creation on the first setup page with only its essential choices', () => {
+    const modal: AppModal = {
+      type: 'collection',
+      page: 0,
+      draft: { name: '', description: '', colour: 'blue', format: 'compendium', display: { ...DEFAULT_DICTIONARY_DISPLAY } },
+    };
+    const html = renderModal(modal, { ...state, collections: [] } as AppState);
+    expect(html).toContain('STEP 1 · THE BASICS');
+    expect(html).toContain('DICTIONARY NAME');
+    expect(html).toContain('DICTIONARY FORMAT');
+    expect(html).toContain('data-action="collection-next-page"');
+    expect(html).not.toContain('name="description"');
+    expect(html).not.toContain('CONTENT TYPEFACE');
+  });
+
+  it('shows presentation and ordering on the second horizontal setup page', () => {
+    const modal: AppModal = {
+      type: 'collection',
+      page: 1,
+      draft: { name: 'Canadian English', description: '', colour: 'blue', format: 'compendium', display: { ...DEFAULT_DICTIONARY_DISPLAY } },
+    };
+    const html = renderModal(modal, { ...state, collections: [] } as AppState);
+    expect(html).toContain('STEP 2 · PRESENTATION');
+    expect(html).toContain('name="description"');
+    expect(html).toContain('CONTENT TYPEFACE');
+    expect(html).toContain('WORD HEADING SIZE');
+    expect(html).toContain('ENTRY ORDER');
+    expect(html).toContain('data-action="collection-previous-page"');
+    expect(html).toContain('type="submit">');
+    expect(html).not.toContain('name="format"');
+  });
+
   it('locks the selected dictionary format while at least one word remains inside it', () => {
     const collection = {
       id: 'dictionary-1',

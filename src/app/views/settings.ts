@@ -82,8 +82,9 @@ function renderDictionaryPreferenceList(collections: Collection[]): string {
   }
   return '<div class="dictionary-preference-list">' + collections.map((collection) =>
     '<article class="dictionary-preference-row"><div><strong>' + escapeHtml(collection.name) + '</strong><small>' +
-      (collection.format === 'monograph' ? 'Deep Study' : 'Quick Reference') + ' · Individual content presentation</small></div>' +
-      '<button class="button button--quiet" type="button" data-action="edit-collection-display" data-id="' + escapeHtml(collection.id) + '">' + icon('sliders-horizontal', 15) + ' Customise</button></article>',
+      (collection.format === 'monograph' ? 'Deep Study' : 'Quick Reference') + ' · ' + collection.entryIds.length + ' ' + (collection.entryIds.length === 1 ? 'word' : 'words') + '</small></div>' +
+      '<div class="dictionary-preference-row__actions"><button class="button button--quiet" type="button" data-action="edit-collection-display" data-id="' + escapeHtml(collection.id) + '">' + icon('sliders-horizontal', 15) + ' Customise</button>' +
+      '<button class="button button--danger" type="button" data-action="delete-collection" data-id="' + escapeHtml(collection.id) + '">' + icon('trash', 15) + ' Delete</button></div></article>',
   ).join('') + '</div>';
 }
 

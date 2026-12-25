@@ -265,3 +265,27 @@ body { line-height: var(--interface-line-height); }
   .settings-view .settings-accessibility-field .settings-toggle small { font-size: calc(10px * var(--reading-scale)); }
   .type-preview { padding: 14px; }
 }
+
+
+.dictionary-preference-row__actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.settings-view .dictionary-preference-row__actions > .button {
+  width: auto;
+  min-width: 0;
+  justify-content: center;
+}
+.settings-view .dictionary-preference-row__actions > .button--danger {
+  border-color: rgba(217,132,125,.3);
+  background: rgba(217,132,125,.09);
+  color: #d88f88;
+}
+@media (max-width: 560px) {
+  .dictionary-preference-row__actions { width: 100%; }
+  .settings-view .dictionary-preference-row__actions > .button { flex: 1; }
+}

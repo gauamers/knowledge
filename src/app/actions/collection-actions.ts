@@ -16,6 +16,8 @@ export function registerCollectionActions(
     const collection = runtime.state.collections.find((item) => item.id === element.dataset.id);
     if (collection) collections.openEditor(collection, true);
   });
+  actions.register('collection-next-page', () => collections.goToPage(1));
+  actions.register('collection-previous-page', () => collections.goToPage(0));
   actions.register('open-collection', (element) => {
     const id = element.dataset.id;
     if (!id || !runtime.state.collections.some((item) => item.id === id)) return;

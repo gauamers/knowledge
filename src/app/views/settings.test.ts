@@ -50,6 +50,24 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('13 of 30 categories');
   });
 
+  it('centralises dictionary customisation and deletion in Settings', () => {
+    const collection = {
+      id: 'dictionary-managed',
+      name: 'Canadian English',
+      description: '',
+      colour: 'blue',
+      format: 'compendium' as const,
+      entryIds: ['word-1', 'word-2'],
+      createdAt: '2026-01-01',
+      updatedAt: '2026-01-01',
+    };
+    const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', undefined, [collection]);
+    expect(html).toContain('Canadian English');
+    expect(html).toContain('2 words');
+    expect(html).toContain('data-action="edit-collection-display" data-id="dictionary-managed"');
+    expect(html).toContain('data-action="delete-collection" data-id="dictionary-managed"');
+  });
+
   it('offers per-dictionary display controls outside global interface preferences', () => {
     const html = renderSettings('localstorage', DEFAULT_APP_SETTINGS, 'dictionary-reading', undefined, []);
     expect(html).toContain('No dictionaries yet');

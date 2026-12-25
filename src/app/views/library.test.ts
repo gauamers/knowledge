@@ -40,7 +40,9 @@ describe('dictionary home and collection detail', () => {
     expect(html).toContain('data-action="back-to-collections"');
     expect(html).toContain('data-action="open-entry"');
     expect(html).toContain('data-action="delete-entry"');
-    expect(html).toContain('data-action="delete-collection"');
+    expect(html).not.toContain('data-action="edit-collection"');
+    expect(html).not.toContain('data-action="edit-collection-display"');
+    expect(html).not.toContain('data-action="delete-collection"');
     expect(html).not.toContain('data-search-input');
     expect(html).not.toContain('DICTIONARY INDEX');
   });
@@ -56,6 +58,7 @@ describe('dictionary home and collection detail', () => {
     const html = renderLibrary([collection, deep], [entry], 'auto');
     expect(html).toContain('QUICK REFERENCE');
     expect(html).toContain('DEEP STUDY');
+    expect(html).not.toContain('collection-card__edit');
   });
 
   it('keeps the home focused on dictionaries instead of the statistics dashboard', () => {
