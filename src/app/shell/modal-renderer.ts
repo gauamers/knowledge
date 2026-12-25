@@ -116,8 +116,10 @@ export function renderModal(modal: AppModal, state: AppState): string {
       collections: state.collections,
       collectionIds: modal.collectionIds,
       requiredCollectionId: modal.requiredCollectionId,
-      writingDirection: state.settings.writingDirection ?? 'auto',
+      writingDirection: 'auto',
       format: modal.format,
+      currentPage: modal.page,
+      partOfSpeechOptions: state.settings.partOfSpeechOptions,
       expandedRelationGroup: modal.expandedRelationGroup,
     });
   }
