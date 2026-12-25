@@ -1,10 +1,9 @@
-import type { AppSettings } from '../../domain/types';
+import type { AppSettings, Collection, PartOfSpeechOption } from '../../domain/types';
 import type { LibraryIntegrityReport } from '../../domain/library-integrity';
 import type { SettingsSection } from '../core/app-state';
 import { escapeHtml } from '../../domain/format';
 import { icon } from '../components/icons';
 import { renderCustomSelect } from '../components/custom-select';
-import { renderLanguageTagPicker } from '../components/language-tag-picker';
 import { THEME_REGISTRY, isInterfaceTheme } from '../../domain/theme-registry';
 
 type CategoryColour = 'blue' | 'green' | 'amber' | 'purple';
@@ -61,11 +60,39 @@ function renderIntegrityReport(report?: LibraryIntegrityReport): string {
     '</div>';
 }
 
+function renderCategoryManager(options: PartOfSpeechOption[]): string {
+  const rows = options.map((option, index) =>
+    '<article class="part-category-row" data-part-option-row data-option-id="' + escapeHtml(option.id) + '">' +
+      '<div class="part-category-row__top"><span class="part-category-row__index">' + String(index + 1).padStart(2, '0') + '</span>' +
+        '<input type="text" maxlength="60" data-part-option-field="label" aria-label="Category name" value="' + escapeHtml(option.label) + '">' +
+        '<div class="part-category-row__actions">' +
+          '<button class="icon-button" type="button" data-action="move-part-option" data-id="' + escapeHtml(option.id) + '" data-direction="-1" aria-label="Move ' + escapeHtml(option.label) + ' up"' + (index === 0 ? ' disabled' : '') + '>' + icon('arrow-up', 15) + '</button>' +
+          '<button class="icon-button" type="button" data-action="move-part-option" data-id="' + escapeHtml(option.id) + '" data-direction="1" aria-label="Move ' + escapeHtml(option.label) + ' down"' + (index === options.length - 1 ? ' disabled' : '') + '>' + icon('arrow-down', 15) + '</button>' +
+          '<button class="icon-button" type="button" data-action="delete-part-option" data-id="' + escapeHtml(option.id) + '" aria-label="Delete ' + escapeHtml(option.label) + '"' + (options.length <= 1 ? ' disabled' : '') + '>' + icon('trash', 15) + '</button>' +
+        '</div></div>' +
+      '<input class="part-category-row__description" type="text" maxlength="150" data-part-option-field="description" aria-label="Description for ' + escapeHtml(option.label) + '" value="' + escapeHtml(option.description) + '" placeholder="One-line explanation, visible only in Settings">' +
+    '</article>',
+  ).join('');
+  return '<div class="part-category-list">' + rows + '</div>';
+}
+
+function renderDictionaryPreferenceList(collections: Collection[]): string {
+  if (!collections.length) {
+    return '<div class="empty-panel dictionary-preference-empty"><h3>No dictionaries yet</h3><p>Create a dictionary first. Its individual type, text sizes, contrast, and sorting can then be adjusted here.</p></div>';
+  }
+  return '<div class="dictionary-preference-list">' + collections.map((collection) =>
+    '<article class="dictionary-preference-row"><div><strong>' + escapeHtml(collection.name) + '</strong><small>' +
+      (collection.format === 'monograph' ? 'Deep Study' : 'Quick Reference') + ' · Individual content presentation</small></div>' +
+      '<button class="button button--quiet" type="button" data-action="edit-collection-display" data-id="' + escapeHtml(collection.id) + '">' + icon('sliders-horizontal', 15) + ' Customise</button></article>',
+  ).join('') + '</div>';
+}
+
 export function renderSettings(
   storageMode: string,
   settings: AppSettings,
   section: SettingsSection = 'home',
   integrityReport?: LibraryIntegrityReport,
+  collections: Collection[] = [],
 ): string {
   const scale = String(settings.fontScale || 1);
   const storageReady = storageMode === 'localstorage';
@@ -83,22 +110,23 @@ export function renderSettings(
       '<section class="settings-group"><h2 class="settings-group__heading">My library</h2><div class="settings-category-list">' +
       sectionButton('storage', 'database', 'Local storage & backups', 'Check storage, export, or restore your data', 'blue') +
       sectionButton('integrity', 'scan-search', 'Library diagnostics', 'Check entries and dictionary links', 'green') +
+      sectionButton('categories', 'list-checks', 'Grammatical categories', 'Create, rename, reorder, and restore categories', 'purple') +
       '</div></section>' +
       '<section class="settings-group"><h2 class="settings-group__heading">Experience</h2><div class="settings-category-list">' +
       sectionButton('appearance', 'settings', 'Appearance', 'Choose a dark or light interface', 'blue') +
-      sectionButton('reading', 'type', 'Reading & accessibility', 'Adjust text size, typeface, and line spacing', 'amber') +
-      sectionButton('writing', 'languages', 'Writing & languages', 'Text direction and language tags', 'purple') +
+      sectionButton('reading', 'type', 'Interface & accessibility', 'Adjust interface text, typeface, spacing, and contrast', 'amber') +
+      sectionButton('dictionary-reading', 'book-open', 'Dictionary presentation', 'Customise the content and order of each dictionary', 'purple') +
       '</div></section></div>';
   } else if (section === 'appearance') {
     const selectedTheme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     content = backButton() + '<section class="settings-panel settings-panel--detail settings-appearance-panel">' +
-      detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the entire app. Your choice is saved on this device and does not change your dictionary content.') +
+      detailHeading('settings', 'blue', 'APPEARANCE', 'Choose your theme', 'Set the visual environment for the application. Your choice is saved on this device.') +
       '<fieldset class="theme-picker"><legend>INTERFACE THEME</legend>' +
         Object.entries(THEME_REGISTRY).map(([themeId, theme]) =>
           '<label class="theme-choice ' + (selectedTheme === themeId ? 'is-selected' : '') + '"><input type="radio" name="interface-theme" data-setting-theme value="' + escapeHtml(themeId) + '"' + (selectedTheme === themeId ? ' checked' : '') + '><span class="theme-choice__preview theme-choice__preview--' + escapeHtml(theme.preview) + '"><i></i><i></i><i></i></span><span class="theme-choice__copy"><strong>' + escapeHtml(theme.label) + '</strong><small>' + escapeHtml(theme.description) + '</small></span><span class="theme-choice__mark">' + icon('check-circle', 19) + '</span></label>',
         ).join('') +
       '</fieldset>' +
-      '<p class="settings-footnote">The theme is applied immediately and remains active when you reopen Lexora on this device.</p></section>';
+      '<p class="settings-footnote">Dictionary content has its own presentation preferences, independent of this interface theme.</p></section>';
   } else if (section === 'storage') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('database', 'blue', 'LOCAL DATA', 'Local storage & backups', 'Your dictionaries are stored in this browser. Export a backup to transfer or recover your library.') +
@@ -109,37 +137,42 @@ export function renderSettings(
       '<p class="settings-footnote">Restoring a backup replaces the current data after validation and your confirmation.</p></section>';
   } else if (section === 'reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
-      detailHeading('type', 'amber', 'READING & ACCESSIBILITY', 'Make reading comfortable', 'Choose a presentation that works for you. These settings do not alter saved content.') +
-      '<div class="settings-field"><span>INTERFACE & READING TEXT SIZE</span>' +
-      renderCustomSelect({ id: 'setting-font-scale', label: 'Text size', value: scale, attributes: 'data-setting-font', options: [
+      detailHeading('type', 'amber', 'INTERFACE & ACCESSIBILITY', 'Make the interface comfortable', 'These preferences apply to navigation, controls, labels, and application chrome. Dictionary content is configured separately.') +
+      '<div class="settings-field"><span>INTERFACE TEXT SIZE</span>' +
+      renderCustomSelect({ id: 'setting-font-scale', label: 'Interface text size', value: scale, attributes: 'data-setting-font', options: [
         { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' }, { value: '1.4', label: 'Maximum' },
       ] }) +
-      '<small>This scales headings, labels, controls, navigation, and lexical content throughout the interface. Layouts reflow as text grows.</small></div>' +
-      '<div class="settings-field"><span>CONTENT TYPEFACE</span>' +
-      renderCustomSelect({ id: 'setting-content-font', label: 'Content typeface', value: settings.contentFont ?? 'system', attributes: 'data-setting-content-font', options: [
+      '<small>Scales the application interface without changing individual dictionary typography.</small></div>' +
+      '<div class="settings-field"><span>INTERFACE TYPEFACE</span>' +
+      renderCustomSelect({ id: 'setting-content-font', label: 'Interface typeface', value: settings.contentFont ?? 'system', attributes: 'data-setting-content-font', options: [
         { value: 'system', label: 'Device system (recommended)' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
       ] }) +
-      '<small>Available fonts depend on your device. The system option includes fallbacks for a range of writing systems.</small></div>' +
-      '<div class="settings-field"><span>LINE SPACING</span>' +
-      renderCustomSelect({ id: 'setting-line-spacing', label: 'Line spacing', value: settings.lineSpacing ?? 'normal', attributes: 'data-setting-line-spacing', options: [
+      '<small>Dictionary entries use their own saved typeface preference.</small></div>' +
+      '<div class="settings-field"><span>INTERFACE LINE SPACING</span>' +
+      renderCustomSelect({ id: 'setting-line-spacing', label: 'Interface line spacing', value: settings.lineSpacing ?? 'normal', attributes: 'data-setting-line-spacing', options: [
         { value: 'compact', label: 'Compact' }, { value: 'normal', label: 'Comfortable' }, { value: 'relaxed', label: 'Relaxed' },
       ] }) +
-      '<small>Adjust the space between lines in dictionary content and previews.</small></div>' +
+      '<small>Adjusts explanatory copy and other interface text.</small></div>' +
+      '<div class="settings-field settings-accessibility-field"><span>TEXT CONTRAST</span>' +
+        '<label class="settings-toggle"><input type="checkbox" data-setting-high-contrast' + (settings.highContrast ? ' checked' : '') + '><span><strong>Increase primary text contrast</strong><small>Strengthens the contrast of main headings and body text against the interface.</small></span></label>' +
+        '<label class="settings-toggle"><input type="checkbox" data-setting-high-secondary-contrast' + (settings.highSecondaryContrast ? ' checked' : '') + '><span><strong>Increase secondary text contrast</strong><small>Brightens muted captions, hints, labels, and small supporting text.</small></span></label>' +
+      '</div>' +
       '<div class="type-preview"><span class="eyebrow">MULTI-SCRIPT PREVIEW</span><p lang="en-CA">Words are the building blocks of thought.</p><p lang="ru" dir="auto">Пример текста</p><p lang="ar" dir="auto">مثال على النص</p><p lang="hi" dir="auto">पाठ का उदाहरण</p><p lang="ja" dir="auto">テキストの例</p><p lang="zh-Hans" dir="auto">中文示例</p><p lang="he" dir="auto">דוגמת טקסט</p></div></section>';
-  } else if (section === 'writing') {
-    const language = escapeHtml(settings.defaultLanguage || 'en-CA');
+  } else if (section === 'categories') {
+    content = backButton() + '<section class="settings-panel settings-panel--detail settings-categories-panel">' +
+      detailHeading('list-checks', 'purple', 'VOCABULARY ORGANISATION', 'Grammatical categories', 'Build the category list used by the entry editor and dictionary filters. Category descriptions appear only in this settings area.') +
+      '<div class="category-manager-summary"><span>' + settings.partOfSpeechOptions.length + ' of 30 categories</span><span>Minimum: 1</span></div>' +
+      renderCategoryManager(settings.partOfSpeechOptions) +
+      '<div class="settings-actions category-manager-actions">' +
+        '<button class="button button--accent" type="button" data-action="add-part-option"' + (settings.partOfSpeechOptions.length >= 30 ? ' disabled' : '') + '>' + icon('plus', 16) + ' Add category</button>' +
+        '<button class="button button--quiet" type="button" data-action="reset-part-options">' + icon('rotate-ccw', 16) + ' Restore original list</button>' +
+      '</div>' +
+      '<p class="settings-footnote">You can keep between 1 and 30 categories. Removing a category does not delete words already assigned to it; their saved category value remains intact.</p></section>';
+  } else if (section === 'dictionary-reading') {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
-      detailHeading('languages', 'purple', 'MULTILINGUAL WRITING', 'Write in any script', 'The interface language is fixed to Canadian English. This preference sets the default language for new entries; it does not restrict which characters you can use.') +
-      '<div class="settings-field"><label for="settings-language-tag">DEFAULT LANGUAGE FOR NEW ENTRIES · BCP 47 TAG</label><input id="settings-language-tag" data-setting-language type="text" inputmode="text" maxlength="35" dir="ltr" value="' + language + '" placeholder="e.g. ru, ar, hi, zh-Hans">' +
-      renderLanguageTagPicker('settings-language-tag') +
-      '<small>Enter any valid BCP 47 language tag. Examples: ru, ar-EG, zh-Hans, sr-Latn, or pa-Arab.</small></div>' +
-      '<div class="settings-field"><span>DEFAULT WRITING DIRECTION</span>' +
-      renderCustomSelect({ id: 'setting-writing-direction', label: 'Writing direction', value: settings.writingDirection ?? 'auto', attributes: 'data-setting-direction', options: [
-        { value: 'auto', label: 'Automatic (recommended)' }, { value: 'ltr', label: 'Left to right' }, { value: 'rtl', label: 'Right to left' },
-      ] }) +
-      '<small>Automatic detects the direction of each term and text field independently.</small></div>' +
-      '<div class="script-support"><div><strong>Alphabets and writing systems</strong><small>Latin · Cyrillic · Arabic · Hebrew · Greek · Devanagari · CJK · and others supported by your device.</small></div><span>' + icon('check-circle', 20) + '</span></div>' +
-      '<p class="settings-footnote">Content is stored as Unicode. The exact appearance of each script depends on the fonts available in your operating system or browser.</p></section>';
+      detailHeading('book-open', 'purple', 'DICTIONARY-SPECIFIC PRESENTATION', 'Customise each dictionary', 'These settings affect only the selected dictionary’s saved content. Interface size and interface contrast remain independent.') +
+      renderDictionaryPreferenceList(collections) +
+      '<p class="settings-footnote">You can also open a dictionary and choose its display settings from its own toolbar. Changes apply only to that dictionary.</p></section>';
   } else {
     content = backButton() + '<section class="settings-panel settings-panel--detail">' +
       detailHeading('scan-search', 'green', 'LOCAL CHECK', 'Library diagnostics', 'Check your library for consistency without changing any data. This analysis runs on your device.') +
@@ -152,12 +185,13 @@ export function renderSettings(
     home: 'Settings',
     appearance: 'Appearance',
     storage: 'Storage',
-    reading: 'Reading & accessibility',
-    writing: 'Writing & languages',
+    reading: 'Interface & accessibility',
+    categories: 'Grammatical categories',
+    'dictionary-reading': 'Dictionary presentation',
     integrity: 'Diagnostics',
   };
   return '<section class="page-view settings-view settings-view--' + section + '">' +
     '<div class="page-intro settings-intro"><div><span class="eyebrow">PREFERENCES</span><h1>' + titles[section] + '<span class="accent-dot">.</span></h1>' +
-    (section === 'home' ? '<p>Manage your library, reading, and writing preferences.</p>' : '<p>Settings for your Lexora library.</p>') +
+    (section === 'home' ? '<p>Manage your dictionaries, interface, and reading preferences.</p>' : '<p>Settings for your Lexora library.</p>') +
     '</div></div>' + content + '</section>';
 }
