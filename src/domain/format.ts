@@ -94,6 +94,38 @@ export function firstGrapheme(value: string): string {
   return limitGraphemes(value, 1);
 }
 
+/**
+ * Best-effort writing-system inference for content metadata.
+ * It recognises scripts, not the exact spoken language; Latin text therefore
+ * keeps the supplied default rather than pretending to identify English/French/etc.
+ */
+export function inferLanguageTagFromScript(value: string, fallback = 'en-CA'): string {
+  const text = value.normalize('NFC');
+  if (!text.trim()) return fallback;
+  const scriptRules: Array<[RegExp, string]> = [
+    [/\\p{Script=Arabic}/u, 'ar'],
+    [/\\p{Script=Hebrew}/u, 'he'],
+    [/\\p{Script=Cyrillic}/u, 'ru'],
+    [/\\p{Script=Devanagari}/u, 'hi'],
+    [/\\p{Script=Greek}/u, 'el'],
+    [/\\p{Script=Hangul}/u, 'ko'],
+    [/\\p{Script=Hiragana}|\\p{Script=Katakana}/u, 'ja'],
+    [/\\p{Script=Han}/u, 'zh-Hans'],
+  ];
+  for (const [pattern, tag] of scriptRules) {
+    if (pattern.test(text)) return tag;
+  }
+  return fallback;
+}
+
+export function displayLanguageName(tag: string): string {
+  try {
+    return new Intl.DisplayNames(['en-CA'], { type: 'language' }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
+}
+
 /** Validate and canonicalise a BCP 47 language tag without a closed language list. */
 export function canonicalLanguageTag(value: string): string | undefined {
   const tag = value.trim();
@@ -118,8 +150,10 @@ export function parseRelations(value: string) {
   }).filter((item) => item.term.length > 0);
 }
 
-export function labelForPartOfSpeech(value: PartOfSpeech): string {
-  const labels: Record<PartOfSpeech, string> = {
+export function labelForPartOfSpeech(value: PartOfSpeech, options: readonly { id: string; label: string }[] = []): string {
+  const custom = options.find((option) => option.id === value);
+  if (custom) return custom.label;
+  const labels: Record<string, string> = {
     noun: 'Noun',
     verb: 'Verb',
     adjective: 'Adjective',
@@ -129,10 +163,12 @@ export function labelForPartOfSpeech(value: PartOfSpeech): string {
     conjunction: 'Conjunction',
     interjection: 'Interjection',
     phrase: 'Phrase',
+    'phrasal-verb': 'Phrasal verb',
+    expression: 'Expression',
     other: 'Other',
     unspecified: 'Not specified',
   };
-  return labels[value];
+  return labels[value] ?? value.replace(/[-_]+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
 }
 
 export function shortDate(value: string): string {
