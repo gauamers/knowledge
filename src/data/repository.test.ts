@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AppSettings, Collection, Entry } from '../domain/types';
-import { DEFAULT_APP_SETTINGS } from '../domain/defaults';
+import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY } from '../domain/defaults';
 import { LocalStorageAdapter } from './adapters/local-storage-adapter';
 import { LOCAL_LIBRARY_KEY, createEmptyLocalLibrary } from './local-library';
 import { LexoraRepository } from './repository';
@@ -49,7 +49,7 @@ describe('Lexora single-store persistence', () => {
     const persisted = JSON.parse(storage.getItem(LOCAL_LIBRARY_KEY) ?? '{}');
     expect(persisted.version).toBe(2);
     expect(persisted.entries).toEqual([entry]);
-    expect(persisted.collections).toEqual([{ ...collection, format: 'compendium' }]);
+    expect(persisted.collections).toEqual([{ ...collection, format: 'compendium', display: DEFAULT_DICTIONARY_DISPLAY }]);
     expect(persisted.settings.fontScale).toBe(1.1);
   });
 
