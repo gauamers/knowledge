@@ -8,9 +8,10 @@ export const libraryFeature: PageFeature = {
   render: ({ state }) => renderLibrary(
     state.collections,
     state.entries,
-    state.settings.writingDirection ?? 'auto',
+    'auto',
     state.selectedCollectionId,
     state.selectedId,
     state.activeRelationGroup,
+    state.settings.partOfSpeechOptions,
   ),
 };
