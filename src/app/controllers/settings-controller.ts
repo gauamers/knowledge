@@ -1,5 +1,5 @@
 import type { ContentFont, LineSpacing } from '../../domain/types';
-import { DEFAULT_PART_OF_SPEECH_OPTIONS, normalisePartOfSpeechOptions } from '../../domain/defaults';
+import { DEFAULT_PART_OF_SPEECH_OPTIONS } from '../../domain/defaults';
 import { isInterfaceTheme } from '../../domain/theme-registry';
 import { makeId } from '../../domain/validation';
 import type { AppRuntime } from '../core/runtime-contract';
