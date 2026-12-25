@@ -103,14 +103,14 @@ export function inferLanguageTagFromScript(value: string, fallback = 'en-CA'): s
   const text = value.normalize('NFC');
   if (!text.trim()) return fallback;
   const scriptRules: Array<[RegExp, string]> = [
-    [/\\p{Script=Arabic}/u, 'ar'],
-    [/\\p{Script=Hebrew}/u, 'he'],
-    [/\\p{Script=Cyrillic}/u, 'ru'],
-    [/\\p{Script=Devanagari}/u, 'hi'],
-    [/\\p{Script=Greek}/u, 'el'],
-    [/\\p{Script=Hangul}/u, 'ko'],
-    [/\\p{Script=Hiragana}|\\p{Script=Katakana}/u, 'ja'],
-    [/\\p{Script=Han}/u, 'zh-Hans'],
+    [/\p{Script=Arabic}/u, 'ar'],
+    [/\p{Script=Hebrew}/u, 'he'],
+    [/\p{Script=Cyrillic}/u, 'ru'],
+    [/\p{Script=Devanagari}/u, 'hi'],
+    [/\p{Script=Greek}/u, 'el'],
+    [/\p{Script=Hangul}/u, 'ko'],
+    [/\p{Script=Hiragana}|\p{Script=Katakana}/u, 'ja'],
+    [/\p{Script=Han}/u, 'zh-Hans'],
   ];
   for (const [pattern, tag] of scriptRules) {
     if (pattern.test(text)) return tag;
@@ -168,7 +168,7 @@ export function labelForPartOfSpeech(value: PartOfSpeech, options: readonly { id
     other: 'Other',
     unspecified: 'Not specified',
   };
-  return labels[value] ?? value.replace(/[-_]+/g, ' ').replace(/\\b\\w/g, (letter) => letter.toUpperCase());
+  return labels[value] ?? value.replace(/[-_]+/g, ' ').replace(/\b\\w/g, (letter) => letter.toUpperCase());
 }
 
 export function shortDate(value: string): string {
