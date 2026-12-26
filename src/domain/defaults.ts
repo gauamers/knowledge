@@ -1,6 +1,6 @@
 import type { AppSettings, ContentFont, DictionaryDisplaySettings, PartOfSpeechOption, SmallTextFont } from './types';
 
-export const INTERFACE_TEXT_SCALES = [0.9, 1, 1.12, 1.24] as const;
+export const INTERFACE_TEXT_SCALES = [0.9, 1, 1.12, 1.24, 1.5, 1.75, 2] as const;
 
 export function normaliseInterfaceTextScale(value: unknown): number {
   const numeric = Number(value);
@@ -79,7 +79,7 @@ export function normaliseDictionaryDisplay(value: unknown): DictionaryDisplaySet
   const source = value && typeof value === 'object' ? value as Partial<DictionaryDisplaySettings> : {};
   const scale = (candidate: unknown) => {
     const numeric = Number(candidate);
-    return Number.isFinite(numeric) ? Math.min(1.6, Math.max(0.8, numeric)) : 1;
+    return Number.isFinite(numeric) ? Math.min(2, Math.max(0.8, numeric)) : 1;
   };
   const fonts = ['system', 'serif', 'mono'];
   const sortOptions = ['alphabetical', 'created', 'updated', 'meanings', 'completeness'];
