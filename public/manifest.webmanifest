@@ -1,6 +1,6 @@
 {
-  "name": "DICTIONARY — Personal Lexical Library",
-  "short_name": "DICTIONARY",
+  "name": "Personal Dictionary",
+  "short_name": "Dictionary",
   "description": "A personal library for vocabulary, language and lexical knowledge.",
   "lang": "en-CA",
   "start_url": "/dictionary/",

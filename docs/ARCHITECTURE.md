@@ -1,6 +1,6 @@
-# LEXORA — arquitectura
+# Personal Dictionary — arquitectura
 
-A Lexora separa conteúdo lexical, persistência, coordenação de interface, páginas, acções e apresentação.
+Personal Dictionary separa conteúdo lexical, persistência, coordenação de interface, páginas, acções e apresentação.
 
 ## Princípios
 
@@ -39,13 +39,13 @@ bootstrap/main.ts instancia LexoraApp e injecta LexoraStore através de createLe
 
 ## Persistência
 
-O repositório utiliza uma única chave versionada no localStorage: `lexora.library.v2`. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
+O repositório utiliza uma única chave versionada no localStorage: `lexora.library.v2`. O identificador legado é mantido para preservar bibliotecas existentes; não é o nome público actual do produto. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
 
 Se o navegador recusar o armazenamento local, a falha é apresentada directamente. Não existe fallback silencioso para IndexedDB ou memória temporária.
 
 ## Limpeza de legado
 
-A rotina de migração remove somente chaves antigas conhecidas da Lexora, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `lexora-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
+A rotina de migração remove somente chaves antigas conhecidas do produto, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `lexora-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
 
 ## Publicação
 

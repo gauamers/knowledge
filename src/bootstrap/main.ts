@@ -5,7 +5,7 @@ await window.SouthstarLanguage?.ready;
 window.SouthstarLanguage?.setProduct('lexora');
 
 const rootElement = document.getElementById('app');
-if (!rootElement) throw new Error('The DICTIONARY application root could not be found.');
+if (!rootElement) throw new Error('The Personal Dictionary application root could not be found.');
 const root: HTMLElement = rootElement;
 
 // Membership must be confirmed before local storage is loaded or initialised.

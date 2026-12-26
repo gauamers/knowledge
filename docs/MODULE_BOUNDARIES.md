@@ -1,4 +1,4 @@
-# LEXORA — fronteiras entre módulos
+# Personal Dictionary — fronteiras entre módulos
 
 ## Regra principal
 
@@ -27,11 +27,11 @@ A prática e os ajustes são extensões separáveis. O núcleo mantém bibliotec
 
 ## Persistência
 
-A interface depende de LexoraStore, não de LexoraRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `lexora.library.v2`. Entradas, colecções e preferências são gravadas no mesmo envelope.
+A interface depende de LexoraStore, não de LexoraRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `lexora.library.v2`, preservada como identificador legado para compatibilidade. Entradas, colecções e preferências são gravadas no mesmo envelope.
 
 Não há selecção automática entre IndexedDB, localStorage e memória; a instalação tem um único caminho de persistência. Não são inseridos dados de demonstração no primeiro arranque. Uma falha do armazenamento é apresentada explicitamente.
 
-A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo da Lexora, caches `lexora-shell-*` e Service Workers do escopo `/lexora/`. Nunca usa `localStorage.clear()`.
+A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo do Personal Dictionary, caches `lexora-shell-*` e Service Workers do escopo `/lexora/`. Nunca usa `localStorage.clear()`.
 
 ## Arranque e diagnóstico
 

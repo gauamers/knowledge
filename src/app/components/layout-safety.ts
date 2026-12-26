@@ -18,6 +18,11 @@ export function hasOverlappingRectangles(rectangles: readonly LayoutRect[]): boo
   return false;
 }
 
+export function gridNeedsStacking(containerWidth: number, childWidths: readonly number[], minimumCardWidth = 156): boolean {
+  if (!Number.isFinite(containerWidth) || containerWidth < minimumCardWidth) return true;
+  return childWidths.some((width) => Number.isFinite(width) && width > 0 && width < minimumCardWidth);
+}
+
 function hasTextOverflow(container: HTMLElement): boolean {
   return Array.from(container.querySelectorAll<HTMLElement>('[data-layout-text]'))
     .some((item) => item.clientWidth > 0 && item.scrollWidth > item.clientWidth + 1);
@@ -41,6 +46,21 @@ export function refreshLayoutSafety(root: ParentNode): void {
     const horizontalOverflow = toolbar.clientWidth > 0 && toolbar.scrollWidth > toolbar.clientWidth + 1;
     const textOverflow = hasTextOverflow(toolbar);
     if (overlaps || horizontalOverflow || textOverflow) toolbar.classList.add('layout-safety--stacked');
+  });
+
+  const adaptiveGrids = [
+    '.library-grid', '.stats-grid', '.settings-category-list', '.settings-layout',
+    '.form-columns', '.form-columns--identity', '.relations-grid', '.extras-grid',
+  ].join(',');
+  root.querySelectorAll<HTMLElement>(adaptiveGrids).forEach((grid) => {
+    const visibleChildren = Array.from(grid.children).filter((child): child is HTMLElement =>
+      child instanceof HTMLElement && child.getBoundingClientRect().width > 0 &&
+      getComputedStyle(child).display !== 'none'
+    );
+    const widths = visibleChildren.map((child) => child.getBoundingClientRect().width);
+    const shouldStack = visibleChildren.length > 1 &&
+      gridNeedsStacking(grid.getBoundingClientRect().width, widths);
+    grid.classList.toggle('layout-safety--stacked', shouldStack);
   });
 
   root.querySelectorAll<HTMLElement>('[data-layout-safety="navigation"]').forEach((nav) => {

@@ -37,7 +37,7 @@
 .settings-view .settings-category__copy small {
   font-size: calc(12px * var(--reading-scale));
   line-height: 1.5;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 /* Search controls use explicit grid tracks rather than competing flex widths. */
@@ -62,7 +62,7 @@
   max-width: 100%;
   justify-content: center;
   white-space: normal;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   text-align: center;
 }
 .dictionary-toolbar.layout-safety--stacked { grid-template-columns: minmax(0, 1fr); }
@@ -81,12 +81,14 @@
     display: block;
     max-width: 100%;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-align: center;
     line-height: 1.2;
   }
   .mobile-nav.layout-safety--wrap-labels .nav-item [data-layout-text] {
-    font-size: max(10px, calc(10px * var(--reading-scale)));
+    font-size: calc(14px * var(--reading-scale));
+    white-space: normal;
+    overflow-wrap: break-word;
   }
   .dictionary-toolbar { grid-template-columns: minmax(0, 1fr) minmax(0, auto); }
 }
@@ -95,4 +97,12 @@
   .settings-view .settings-group { gap: 14px; }
   .settings-view .settings-group__heading { font-size: calc(14px * var(--reading-scale)); }
   .settings-view .settings-category__copy small { font-size: calc(11px * var(--reading-scale)); }
+}
+
+/* A dense grid must become a vertical sequence before its cards lose legibility. */
+:where(.library-grid,.stats-grid,.settings-category-list,.settings-layout,.form-columns,.form-columns--identity,.relations-grid,.extras-grid).layout-safety--stacked{
+  grid-template-columns:minmax(0,1fr)!important;
+}
+:where(.library-grid,.stats-grid,.settings-category-list,.settings-layout,.form-columns,.form-columns--identity,.relations-grid,.extras-grid)>*{
+  min-width:0;max-width:100%;
 }

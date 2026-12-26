@@ -1,6 +1,6 @@
-# LEXORA — Personal Lexical Library
+# Personal Dictionary
 
-A Lexora é uma biblioteca lexical pessoal. Cada dicionário pode reunir palavras, acepções, exemplos, relações semânticas, variantes linguísticas e notas editoriais.
+Personal Dictionary é uma biblioteca lexical pessoal. Cada dicionário pode reunir palavras, acepções, exemplos, relações semânticas, variantes linguísticas e notas editoriais.
 
 ## Começar
 
@@ -46,11 +46,13 @@ Se o bundle de produção não iniciar, o HTML informa explicitamente que a falh
 
 O conteúdo é guardado numa única chave versionada (`lexora.library.v2`) no navegador e não é enviado para um servidor. A instalação começa vazia: não são criadas palavras, dicionários ou entradas fictícias automaticamente.
 
-A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado da Lexora, caches com o prefixo `lexora-shell-` e Service Workers registados no caminho do projecto. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
+A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado do produto, caches com o prefixo `lexora-shell-` e Service Workers registados no caminho do projecto. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
 
 ## Publicação
 
 A rotina de qualidade executa TypeScript, testes e build. Depois da rotina automática do GitHub Pages, um segundo workflow publica o artefacto Vite compilado por último, impedindo que o site-fonte do Jekyll substitua a aplicação compilada.
 
-Site: https://gauamers.github.io/lexora/
+Site: https://southstabr.github.io/dictionary/
 Branch: main.
+
+Para preservar bibliotecas existentes, a chave local `lexora.library.v2` e o formato de cópia `lexora-backup` permanecem estáveis. Esses identificadores são internos e não representam o nome actual do produto.

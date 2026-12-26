@@ -12,4 +12,6 @@
 
 @import './foundation/internationalization.css';
 @import './responsive/layout-safety.css';
+@import './responsive/adaptive-guard.css';
 @import url("https://southstabr.github.io/assets/css/global-compatibility.css?v=20261226");
+@import url("https://southstabr.github.io/assets/css/adaptive-layout.css?v=southstar-adaptive-v1");

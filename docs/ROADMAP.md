@@ -1,4 +1,4 @@
-# Roteiro da Lexora
+# Roteiro do Personal Dictionary
 
 ## Implementado
 

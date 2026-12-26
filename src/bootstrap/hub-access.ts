@@ -126,7 +126,7 @@ async function requestHubDecision(): Promise<HubAccessDecision> {
     throw new HubAccessRequestError("The HUB could not complete the access check.");
   }
   if (data.authorized !== true) {
-    throw new HubAccessRequestError("The HUB did not grant permission to open DICTIONARY.");
+    throw new HubAccessRequestError("The HUB did not grant permission to open Personal Dictionary.");
   }
   return data;
 }
@@ -136,8 +136,8 @@ function denyAndRedirect(root: HTMLElement, decision: HubAccessDecision): void {
   const target = safeHubDestination(decision.redirectUrl, loginRequired ? "/account/" : "/renewal/");
   const title = "Access denied";
   const description = loginRequired
-    ? "Sign in to your SOUTHSTAR HUB account before opening DICTIONARY. This application will not start without HUB authorisation."
-    : "Your SOUTHSTAR membership does not currently include active access to DICTIONARY. Renew it in the HUB to continue. Your saved local library has not been changed.";
+    ? "Sign in to your SOUTHSTAR HUB account before opening Personal Dictionary. This application will not start without HUB authorisation."
+    : "Your SOUTHSTAR membership does not currently include active access to Personal Dictionary. Renew it in the HUB to continue. Your saved local library has not been changed.";
   const status = loginRequired ? "HUB SIGN-IN REQUIRED" : "MEMBERSHIP RENEWAL REQUIRED";
   const label = loginRequired ? "Sign in at SOUTHSTAR HUB" : "Renew membership at SOUTHSTAR HUB";
 
@@ -166,7 +166,7 @@ function showVerificationFailure(root: HTMLElement): void {
   renderGate(
     root,
     "Access denied",
-    "The HUB could not verify your account or membership. DICTIONARY will not start until the central access service confirms permission. Check your connection and try again.",
+    "The HUB could not verify your account or membership. Personal Dictionary will not start until the central access service confirms permission. Check your connection and try again.",
     "HUB VERIFICATION UNAVAILABLE",
     target,
     "Open SOUTHSTAR HUB",

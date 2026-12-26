@@ -1,0 +1,33 @@
+/* Product-specific refinements layered over the shared SOUTHSTABR display contract. */
+:root{--dictionary-safe-gutter:clamp(12px,2.8vw,32px)}
+html,body,#app,.app-shell,.main-shell,.page-view,.topbar,.sidebar,.mobile-nav{min-width:0;max-width:100%}
+body{overflow-x:hidden;overflow-wrap:break-word;word-break:normal}
+.app-shell,.main-shell,.page-view{min-width:0}
+:where(.library-card,.stat-card,.settings-category,.settings-panel,.reader-page,.flashcard,.editor-dialog,.meaning-editor-card,.collection-card){min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+:where(.library-card,.stat-card,.settings-category,.settings-panel,.reader-page,.flashcard,.editor-dialog,.meaning-editor-card,.collection-card) :where(h1,h2,h3,h4,p,strong,small,button,label,span){min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+:where(.page-view,.settings-view,.exercises-view,.reader-view){min-width:0;max-width:100%}
+:where(.dictionary-toolbar,.form-columns,.form-columns--identity,.relations-grid,.extras-grid,.settings-layout,.library-grid,.stats-grid){min-width:0;max-width:100%}
+:where(.dictionary-toolbar,.form-columns,.form-columns--identity,.relations-grid,.extras-grid,.settings-layout,.library-grid,.stats-grid)>*{min-width:0;max-width:100%}
+.boot-primary-line{display:flex;max-width:100%;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;white-space:normal}
+.boot-splash__wordmark{max-width:100%;font-size:clamp(11px,2.8vw,16px);letter-spacing:clamp(.06em,.18vw,.16em);line-height:1.25;overflow-wrap:normal;text-wrap:balance}
+.boot-message{max-width:min(100%,340px);text-align:center;overflow-wrap:break-word;word-break:normal}
+@media(max-width:820px){
+  .main-shell{margin-left:0;min-width:0}
+  .page-view{padding-inline:clamp(12px,3.5vw,22px)}
+  .topbar{min-width:0;max-width:100%}
+}
+@media(max-width:560px){
+  .page-view{padding-inline:14px}
+  .mobile-nav .nav-item{min-width:0;overflow-wrap:normal}
+  .mobile-nav .nav-item [data-layout-text]{display:block;max-width:100%;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto;text-wrap:balance;text-align:center}
+  .reader-page,.editor-dialog{min-width:0;max-width:100%}
+  .entry-form,.form-columns,.form-columns--identity{min-width:0;max-width:100%}
+  .reader-entry-head h1,.meaning-heading h2,.flashcard-body h2{overflow-wrap:break-word;word-break:normal;hyphens:auto}
+  .modal-scrim{min-width:0;max-width:100%}
+}
+@media(max-height:620px){
+  .main-shell:has(.settings-view),.main-shell:has(.exercises-view){height:auto;min-height:0;overflow:visible}
+  .settings-view,.exercises-view{height:auto;min-height:0;overflow:visible}
+  .flashcard{min-height:260px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}

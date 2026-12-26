@@ -20,7 +20,7 @@
   .mobile-nav { position: fixed; z-index: 30; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); min-height: 94px; padding: 9px 8px max(9px,env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: rgba(21,19,18,.97); backdrop-filter: blur(18px); }
   .mobile-nav .nav-item { min-width: 0; min-height: 76px; flex-direction: column; justify-content: center; gap: 7px; padding: 6px 2px; border-radius: 12px; }
   .mobile-nav .nav-item .icon { width: 30px; height: 30px; }
-  .mobile-nav .nav-item span { font-size: calc(14px * var(--reading-scale)); line-height: 1.15; font-weight: 650; white-space: nowrap; }
+  .mobile-nav .nav-item span { display:block; max-width:100%; min-width:0; font-size:calc(14px * var(--reading-scale)); line-height:1.2; font-weight:650; white-space:normal; overflow-wrap:break-word; word-break:normal; hyphens:auto; text-wrap:balance; text-align:center; }
   .main-shell { padding-bottom: 94px; }
   .main-shell:has(.settings-view), .main-shell:has(.exercises-view) { height: 100svh; min-height: 0; overflow: hidden; }
   .settings-view, .exercises-view { height: calc(100svh - var(--topbar-height) - 94px); min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding-bottom: 16px; }

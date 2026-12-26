@@ -19,7 +19,7 @@
 - Ficheiro acima do limite de importação.
 - Armazenamento local indisponível.
 - Envelope JSON local inválido.
-- Remoção delimitada apenas de chaves e bases antigas pertencentes à Lexora.
+- Remoção delimitada apenas de chaves e bases antigas pertencentes ao produto.
 
 ## Revisão manual
 

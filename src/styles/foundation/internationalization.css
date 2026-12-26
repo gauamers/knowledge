@@ -6,7 +6,9 @@
 
 .lexical-text {
   unicode-bidi: isolate;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
   word-break: normal;
   text-align: start;
   font-family: var(--lexical-font);
@@ -19,13 +21,15 @@
   unicode-bidi: plaintext;
 }
 .form-field textarea, .form-field input, .settings-field input {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .reader-page, .flashcard-body, .dictionary-main, .collection-card__open {
   min-width: 0;
 }
 .reader-page .lexical-text, .flashcard-body .lexical-text {
   max-width: 100%;
+  min-width: 0;
+  word-break: normal;
 }
 .meaning-context, .register-tag, .detail-section, .relations-grid {
   margin-left: 0;
@@ -45,14 +49,14 @@
 }
 .reader-entry-head h1 {
   text-transform: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .reader-letter .lexical-text {
   line-height: 1;
 }
 .entry-preview, .collection-card__description, .meaning-heading h2, .relation-item,
 .flashcard-body h2, .flashcard-example {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   word-break: normal;
 }
 .search-field input, .top-search input {

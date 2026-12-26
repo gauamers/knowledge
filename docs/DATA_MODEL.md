@@ -31,7 +31,7 @@ A interface da aplicação é fixada em inglês canadiano (`en-CA`). O idioma de
 
 ## Persistência local
 
-Toda a biblioteca é guardada num único envelope JSON versionado na chave `lexora.library.v2` do localStorage. O envelope contém entradas, colecções e preferências. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências fiquem em versões diferentes.
+Toda a biblioteca é guardada num único envelope JSON versionado na chave `lexora.library.v2` do localStorage. O nome técnico antigo é preservado para manter a continuidade dos dados e não é apresentado como identidade pública do produto. O envelope contém entradas, colecções e preferências. Uma escrita substitui o envelope completo, evitando que entradas, colecções e preferências fiquem em versões diferentes.
 
 A instalação começa com arrays vazios. Não existe semeadura de dados demonstrativos. A limpeza de migração remove apenas chaves e estruturas antigas identificadas como pertencentes à Lexora.
 

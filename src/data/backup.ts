@@ -25,7 +25,7 @@ export function downloadBackup(payload: BackupEnvelope): void {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'lexora-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  anchor.download = 'personal-dictionary-backup-' + new Date().toISOString().slice(0, 10) + '.json';
   document.body.append(anchor);
   anchor.click();
   anchor.remove();
@@ -39,7 +39,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('The file contents are invalid.');
   const payload = raw as Partial<BackupEnvelope>;
   if ((payload.format !== 'lexora-backup' && payload.format !== 'knowledge-backup') || payload.schemaVersion !== 1) {
-    throw new Error('This file is not a compatible Lexora backup.');
+    throw new Error('This file is not a compatible Personal Dictionary backup.');
   }
   if (!Array.isArray(payload.entries) || !Array.isArray(payload.collections) ||
     !payload.settings || typeof payload.settings !== 'object' || Array.isArray(payload.settings)) {

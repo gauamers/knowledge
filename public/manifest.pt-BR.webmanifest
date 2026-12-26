@@ -1,0 +1,12 @@
+{
+  "name": "Dicionário pessoal",
+  "short_name": "Dicionário",
+  "description": "Uma biblioteca pessoal de vocabulário, linguagem e conhecimento lexical.",
+  "lang": "pt-BR",
+  "start_url": "/dictionary/",
+  "scope": "/dictionary/",
+  "display": "standalone",
+  "background_color": "#11100f",
+  "theme_color": "#11100f",
+  "icons": [{"src": "/dictionary/icon.svg","sizes": "any","type": "image/svg+xml","purpose": "any"}]
+}

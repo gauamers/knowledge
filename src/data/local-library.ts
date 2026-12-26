@@ -27,7 +27,7 @@ export function readLocalLibrary(): LocalLibraryState {
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new Error('The local Lexora file cannot be read. The data has been preserved for diagnostics.');
+    throw new Error('The local dictionary file cannot be read. The data has been preserved for diagnostics.');
   }
 
   if (
@@ -37,7 +37,7 @@ export function readLocalLibrary(): LocalLibraryState {
     !('collections' in parsed) || !Array.isArray(parsed.collections) ||
     !('settings' in parsed) || typeof parsed.settings !== 'object' || parsed.settings === null
   ) {
-    throw new Error('The local library structure does not match the current Lexora format.');
+    throw new Error('The local library structure does not match the current Personal Dictionary format.');
   }
 
   const state = parsed as LocalLibraryState;

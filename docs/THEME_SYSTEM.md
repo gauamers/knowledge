@@ -1,6 +1,6 @@
-# LEXORA theme system
+# Personal Dictionary theme system
 
-LEXORA keeps theme identifiers in one registry and palette tokens in the shared theme stylesheet.
+Personal Dictionary keeps theme identifiers in one registry and palette tokens in the shared theme stylesheet.
 
 ## Current themes
 

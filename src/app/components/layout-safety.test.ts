@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hasOverlappingRectangles, rectanglesOverlap } from './layout-safety';
+import { gridNeedsStacking, hasOverlappingRectangles, rectanglesOverlap } from './layout-safety';
 
 describe('responsive layout safety geometry', () => {
   it('recognises two controls occupying the same visible space', () => {
@@ -30,5 +30,24 @@ describe('responsive layout safety geometry', () => {
       { left: 110, right: 210, top: 0, bottom: 40 },
       { left: 0, right: 100, top: 48, bottom: 88 },
     ])).toBe(false);
+  });
+});
+
+describe('adaptive grid density contract', () => {
+  it('stacks a grid when its available width is below the safe card width', () => {
+    expect(gridNeedsStacking(148, [148])).toBe(true);
+  });
+
+  it('stacks columns when any card would become too narrow', () => {
+    expect(gridNeedsStacking(420, [204, 148])).toBe(true);
+  });
+
+  it('preserves columns when every card has adequate width', () => {
+    expect(gridNeedsStacking(520, [248, 248])).toBe(false);
+  });
+
+  it('treats zero or invalid measurements as unsafe', () => {
+    expect(gridNeedsStacking(0, [])).toBe(true);
+    expect(gridNeedsStacking(Number.NaN, [200])).toBe(true);
   });
 });

@@ -49,7 +49,15 @@ export class LexoraApp implements AppRuntime {
     this.root.addEventListener('change', (event) => void this.handleChange(event));
     this.root.addEventListener('keydown', (event) => handleCustomSelectKeydown(event as KeyboardEvent, this.root));
     this.root.addEventListener('focusout', (event) => this.handleFocusOut(event as FocusEvent));
-    window.addEventListener('resize', () => refreshLayoutSafety(this.root), { passive: true });
+    const refreshLayout = () => refreshLayoutSafety(this.root);
+    window.addEventListener('resize', refreshLayout, { passive: true });
+    window.addEventListener('orientationchange', refreshLayout, { passive: true });
+    window.visualViewport?.addEventListener('resize', refreshLayout, { passive: true });
+    window.addEventListener('southstar:languagechange', refreshLayout);
+    if ('ResizeObserver' in window) {
+      const layoutObserver = new ResizeObserver(refreshLayout);
+      layoutObserver.observe(this.root);
+    }
   }
 
   async init(onProgress?: (stage: AppStartupStage) => void, signal?: AbortSignal): Promise<void> {
