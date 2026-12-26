@@ -1,4 +1,4 @@
-name: Publish LEXORA Vite build
+name: Publish Personal Dictionary Vite build
 
 on:
   push:

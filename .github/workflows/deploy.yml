@@ -1,4 +1,4 @@
-name: LEXORA quality checks
+name: Personal Dictionary quality checks
 
 on:
   push:

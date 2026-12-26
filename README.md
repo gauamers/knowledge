@@ -29,8 +29,8 @@ Requer Node.js 20 ou superior.
 - Leitura editorial e revisão activa.
 - Cópias de segurança JSON com validação e compatibilidade com o formato anterior.
 - Uma única estrutura local versionada em localStorage.
-- Limpeza delimitada de chaves, banco IndexedDB e caches antigos da Lexora.
-- Interface responsiva em inglês canadiano (`en-CA`), com conteúdo lexical multilíngue.
+- Limpeza delimitada de chaves, banco IndexedDB e caches legados de versões anteriores.
+- Interface ligada à preferência linguística central da SOUTHSTABR, com suporte de locale para inglês canadiano (`en-CA`), português do Brasil (`pt-BR`) e espanhol da Argentina (`es-AR`). O conteúdo lexical pode utilizar qualquer idioma. A cobertura de tradução de textos próprios do produto continua a ser ampliada e verificada por catálogo.
 
 ## Arquitectura
 
