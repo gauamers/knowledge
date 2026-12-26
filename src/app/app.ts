@@ -124,7 +124,7 @@ export class LexoraApp implements AppRuntime {
     );
 
     const settings = this.state.settings;
-    document.documentElement.lang = 'en-CA';
+    document.documentElement.lang = window.SouthstarLanguage?.getLanguage() ?? document.documentElement.lang ?? 'en-CA';
     document.documentElement.dataset.theme = isInterfaceTheme(settings.theme) ? settings.theme : 'dark';
     document.documentElement.style.setProperty('--reading-scale', String(settings.fontScale || 1));
     document.documentElement.style.setProperty('--interface-scale', String(settings.fontScale || 1));
