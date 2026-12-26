@@ -1,4 +1,4 @@
-import type { LexoraApp } from '../app/app';
+import type { DictionaryApp } from '../app/app';
 import { escapeHtml } from '../domain/format';
 
 export type BootCheckStatus = 'checking' | 'passed' | 'failed';
@@ -9,7 +9,7 @@ function assertNotAborted(signal: AbortSignal): void {
   if (signal.aborted) throw new Error('Startup was interrupted.');
 }
 
-export function createBootChecks(app: LexoraApp, root: HTMLElement): BootCheck[] {
+export function createBootChecks(app: DictionaryApp, root: HTMLElement): BootCheck[] {
   return [
     { id: 'runtime', file: 'src/app/app.ts', verify: () => {
       if (!root.isConnected || typeof app.init !== 'function' || typeof app.render !== 'function') {
@@ -28,7 +28,7 @@ export function createBootChecks(app: LexoraApp, root: HTMLElement): BootCheck[]
       if (unavailable.length) throw new Error('Incomplete storage contract: ' + unavailable.join(', '));
     } },
     { id: 'domain', file: 'src/domain/format.ts', verify: () => {
-      if (typeof escapeHtml !== 'function' || escapeHtml('<lexora>') !== '&lt;lexora&gt;') {
+      if (typeof escapeHtml !== 'function' || escapeHtml('<dictionary>') !== '&lt;dictionary&gt;') {
         throw new Error('Essential domain functions did not respond as expected.');
       }
     } },

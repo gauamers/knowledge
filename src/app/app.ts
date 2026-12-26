@@ -1,5 +1,5 @@
 import type { AppView } from '../domain/types';
-import type { LexoraStore } from '../data/ports/lexora-store';
+import type { DictionaryStore } from '../data/ports/dictionary-store';
 import { createFeatureRegistry } from './features/registry';
 import { createInitialState, type AppState, type ToastKind } from './core/app-state';
 import type { AppRuntime, AppStartupStage } from './core/runtime-contract';
@@ -20,10 +20,10 @@ function assertStartupActive(signal?: AbortSignal): void {
   if (signal?.aborted) throw new Error('Startup was interrupted.');
 }
 
-export class LexoraApp implements AppRuntime {
+export class DictionaryApp implements AppRuntime {
   readonly root: HTMLElement;
   readonly state: AppState = createInitialState();
-  readonly store: LexoraStore;
+  readonly store: DictionaryStore;
   readonly features = createFeatureRegistry();
   private readonly entries: EntryController;
   private readonly collections: CollectionController;
@@ -33,7 +33,7 @@ export class LexoraApp implements AppRuntime {
   private readonly actions: ReturnType<typeof createActionRegistry>;
   private toastTimer?: number;
 
-  constructor(root: HTMLElement, store: LexoraStore) {
+  constructor(root: HTMLElement, store: DictionaryStore) {
     this.root = root;
     this.store = store;
     this.entries = new EntryController(this);

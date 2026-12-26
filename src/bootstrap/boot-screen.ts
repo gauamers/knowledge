@@ -25,10 +25,10 @@ export class BootScreen {
   constructor(private readonly root: HTMLElement) {}
 
   start(): void {
-    window.__LEXORA_BOOT_MANAGED = true;
+    window.__DICTIONARY_BOOT_MANAGED = true;
     this.setPhase('modules');
 
-    const pageStartedAt = window.__LEXORA_BOOT_STARTED_AT ?? Date.now();
+    const pageStartedAt = window.__DICTIONARY_BOOT_STARTED_AT ?? Date.now();
     const elapsed = Date.now() - pageStartedAt;
     const remaining = Math.max(0, DETAILS_REVEAL_AT_MS - elapsed);
 
@@ -73,16 +73,16 @@ export class BootScreen {
     document.documentElement.classList.remove('is-booting');
     document.body.classList.remove('is-booting');
 
-    window.__LEXORA_BOOT_COMPLETED = true;
-    window.__LEXORA_BOOT_MANAGED = false;
-    window.__LEXORA_BOOT_ABORT = undefined;
+    window.__DICTIONARY_BOOT_COMPLETED = true;
+    window.__DICTIONARY_BOOT_MANAGED = false;
+    window.__DICTIONARY_BOOT_ABORT = undefined;
 
     if (!this.root.classList.contains('is-visible')) {
       this.root.replaceChildren();
       return;
     }
 
-    const shownAt = window.__LEXORA_BOOT_SCREEN_SHOWN_AT ?? Date.now();
+    const shownAt = window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT ?? Date.now();
     const visibleFor = Date.now() - shownAt;
     const remaining = Math.max(0, MINIMUM_VISIBLE_MS - visibleFor);
     this.exitTimer = window.setTimeout(() => this.exit(), remaining);
@@ -94,9 +94,9 @@ export class BootScreen {
     document.documentElement.classList.remove('is-booting');
     document.body.classList.remove('is-booting');
 
-    window.__LEXORA_BOOT_FAILED = true;
-    window.__LEXORA_BOOT_MANAGED = false;
-    window.__LEXORA_BOOT_ABORT = undefined;
+    window.__DICTIONARY_BOOT_FAILED = true;
+    window.__DICTIONARY_BOOT_MANAGED = false;
+    window.__DICTIONARY_BOOT_ABORT = undefined;
 
     const message = error instanceof Error ? error.message : 'An unexpected error occurred during startup.';
     const panel = document.createElement('main');
@@ -144,7 +144,7 @@ export class BootScreen {
     this.root.classList.remove('boot-is-exiting');
     this.root.classList.add('is-visible');
     this.root.setAttribute('aria-hidden', 'false');
-    window.__LEXORA_BOOT_SCREEN_SHOWN_AT ??= Date.now();
+    window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT ??= Date.now();
     this.root.replaceChildren(panel);
   }
 
@@ -181,7 +181,7 @@ export class BootScreen {
       this.root.classList.remove('is-visible', 'boot-is-exiting', 'boot-has-elapsed');
       this.root.replaceChildren();
       this.root.setAttribute('aria-hidden', 'true');
-      window.__LEXORA_BOOT_SCREEN_SHOWN_AT = undefined;
+      window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT = undefined;
     }, EXIT_ANIMATION_MS);
   }
 

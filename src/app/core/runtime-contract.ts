@@ -1,6 +1,6 @@
 import type { AppState, ToastKind } from './app-state';
 import type { AppView, Entry, RelationGroupKey } from '../../domain/types';
-import type { LexoraStore } from '../../data/ports/lexora-store';
+import type { DictionaryStore } from '../../data/ports/dictionary-store';
 import type { FeatureRegistry } from './feature-registry';
 
 export type AppStartupStage = 'storage' | 'library' | 'interface';
@@ -8,7 +8,7 @@ export type AppStartupStage = 'storage' | 'library' | 'interface';
 export interface AppRuntime {
   readonly root: HTMLElement;
   readonly state: AppState;
-  readonly store: LexoraStore;
+  readonly store: DictionaryStore;
   readonly features: FeatureRegistry;
   render(preserveFocus?: boolean): void;
   refresh(): Promise<void>;
@@ -18,7 +18,7 @@ export interface AppRuntime {
 
 export interface FeatureRenderContext {
   readonly state: Readonly<AppState>;
-  readonly storageMode: ReturnType<LexoraStore['getStorageMode']>;
+  readonly storageMode: ReturnType<DictionaryStore['getStorageMode']>;
 }
 
 export interface EntryMutationPort {

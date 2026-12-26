@@ -1,4 +1,4 @@
-/* LEXORA colour system. The interface is monochrome by default; meaning and hierarchy do the visual work. */
+/* Personal Dictionary colour system. The interface is monochrome by default; meaning and hierarchy do the visual work. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --ink: #f4f4f4;

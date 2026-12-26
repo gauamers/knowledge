@@ -44,9 +44,9 @@ Se o bundle de produção não iniciar, o HTML informa explicitamente que a falh
 
 ## Armazenamento e privacidade
 
-O conteúdo é guardado numa única chave versionada (`lexora.library.v2`) no navegador e não é enviado para um servidor. A instalação começa vazia: não são criadas palavras, dicionários ou entradas fictícias automaticamente.
+O conteúdo é guardado numa única chave versionada (`personal-dictionary.library.v2`) no navegador e não é enviado para um servidor. Bibliotecas de instalações anteriores são migradas na primeira abertura, sem apagar entradas, dicionários ou preferências. A instalação começa vazia quando não há dados anteriores.
 
-A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado do produto, caches com o prefixo `lexora-shell-` e Service Workers registados no caminho do projecto. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
+A rotina de limpeza remove somente chaves antigas conhecidas, o banco IndexedDB legado do produto, caches do próprio Dictionary e Service Workers registados no caminho `/dictionary/`. Não utiliza `localStorage.clear()` nem apaga dados de outros sites.
 
 ## Publicação
 
@@ -55,4 +55,4 @@ A rotina de qualidade executa TypeScript, testes e build. Depois da rotina autom
 Site: https://southstabr.github.io/dictionary/
 Branch: main.
 
-Para preservar bibliotecas existentes, a chave local `lexora.library.v2` e o formato de cópia `lexora-backup` permanecem estáveis. Esses identificadores são internos e não representam o nome actual do produto.
+Novas cópias usam o formato `personal-dictionary-backup`. Ficheiros de cópia de versões anteriores continuam a ser aceites.

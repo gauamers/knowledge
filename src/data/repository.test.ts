@@ -3,8 +3,8 @@ import type { AppSettings, Collection, Entry } from '../domain/types';
 import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY } from '../domain/defaults';
 import { LocalStorageAdapter } from './adapters/local-storage-adapter';
 import { LOCAL_LIBRARY_KEY, createEmptyLocalLibrary } from './local-library';
-import { LexoraRepository } from './repository';
-import type { LexoraStorageAdapter } from './ports/storage-adapter';
+import { DictionaryRepository } from './repository';
+import type { DictionaryStorageAdapter } from './ports/storage-adapter';
 
 function createStorageMock(): Storage {
   const values = new Map<string, string>();
@@ -20,10 +20,10 @@ function createStorageMock(): Storage {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('Lexora single-store persistence', () => {
+describe('Dictionary single-store persistence', () => {
   it('starts with a genuinely empty library and default preferences', async () => {
     vi.stubGlobal('localStorage', createStorageMock());
-    const store = new LexoraRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter());
 
     await store.init();
 
@@ -42,7 +42,7 @@ describe('Lexora single-store persistence', () => {
       settings: { key: 'app', interfaceLanguage: 'en-CA', fontScale: 1.4, seeded: true },
     }));
     vi.stubGlobal('localStorage', storage);
-    const store = new LexoraRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter());
     await store.init();
 
     const settings = await store.getSettings();
@@ -53,7 +53,7 @@ describe('Lexora single-store persistence', () => {
   it('persists entries, collections and settings in one versioned envelope', async () => {
     const storage = createStorageMock();
     vi.stubGlobal('localStorage', storage);
-    const store = new LexoraRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter());
     await store.init();
 
     const entry = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
@@ -73,7 +73,7 @@ describe('Lexora single-store persistence', () => {
 
   it('removes deleted entries from every collection without touching other entries', async () => {
     vi.stubGlobal('localStorage', createStorageMock());
-    const store = new LexoraRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter());
     await store.init();
     const first = { id: 'entry-1', term: 'clarity' } as unknown as Entry;
     const second = { id: 'entry-2', term: 'nuance' } as unknown as Entry;
@@ -103,8 +103,8 @@ describe('Lexora single-store persistence', () => {
       replaceAll,
       deleteEntry,
       saveCollection,
-    } as unknown as LexoraStorageAdapter;
-    const store = new LexoraRepository(adapter);
+    } as unknown as DictionaryStorageAdapter;
+    const store = new DictionaryRepository(adapter);
 
     await store.deleteEntry(entry.id);
 
@@ -123,7 +123,7 @@ describe('Lexora single-store persistence', () => {
     const storage = createStorageMock();
     storage.setItem(LOCAL_LIBRARY_KEY, '{broken');
     vi.stubGlobal('localStorage', storage);
-    const store = new LexoraRepository(new LocalStorageAdapter());
+    const store = new DictionaryRepository(new LocalStorageAdapter());
     await expect(store.init()).rejects.toThrow('cannot be read');
     expect(storage.getItem(LOCAL_LIBRARY_KEY)).toBe('{broken');
   });

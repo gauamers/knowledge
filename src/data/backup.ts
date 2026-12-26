@@ -7,7 +7,7 @@ const COLLECTION_COLOURS = ['rose', 'gold', 'sage', 'blue'];
 
 export function createBackup(entries: Entry[], collections: Collection[], settings: AppSettings): BackupEnvelope {
   return {
-    format: 'lexora-backup',
+    format: 'personal-dictionary-backup',
     schemaVersion: 1,
     exportedAt: new Date().toISOString(),
     entries,
@@ -38,7 +38,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
   const raw: unknown = JSON.parse(await file.text());
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('The file contents are invalid.');
   const payload = raw as Partial<BackupEnvelope>;
-  if ((payload.format !== 'lexora-backup' && payload.format !== 'knowledge-backup') || payload.schemaVersion !== 1) {
+  if ((payload.format !== 'personal-dictionary-backup' && payload.format !== 'lexora-backup' && payload.format !== 'knowledge-backup') || payload.schemaVersion !== 1) {
     throw new Error('This file is not a compatible Personal Dictionary backup.');
   }
   if (!Array.isArray(payload.entries) || !Array.isArray(payload.collections) ||
@@ -112,7 +112,7 @@ export async function parseBackup(file: File): Promise<BackupEnvelope> {
     throw new Error('The saved preferences are invalid.');
   }
   return {
-    format: 'lexora-backup',
+    format: 'personal-dictionary-backup',
     schemaVersion: 1,
     exportedAt: typeof payload.exportedAt === 'string' ? payload.exportedAt : new Date().toISOString(),
     entries: payload.entries,

@@ -1,6 +1,6 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 
-export interface LexoraStorageAdapter {
+export interface DictionaryStorageAdapter {
   readonly mode: 'localstorage';
   init(): Promise<void>;
   listEntries(): Promise<Entry[]>;

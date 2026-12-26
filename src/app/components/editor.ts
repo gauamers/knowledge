@@ -262,7 +262,7 @@ export function renderEditor(optionsValue: EditorOptions): string {
         '<button class="icon-button" data-action="close-modal" type="button" aria-label="Close editor">' + icon('close', 20) + '</button>' +
       '</header>' +
       '<nav class="editor-step-navigation" aria-label="Entry pages">' + pageButtons + '</nav>' +
-      '<form id="lexora-entry-form" data-form="entry" class="entry-form" novalidate>' +
+      '<form id="dictionary-entry-form" data-form="entry" class="entry-form" novalidate>' +
         pageContent +
         '<footer class="editor-footer editor-footer--app">' +
           '<button class="button button--quiet" type="button" data-action="' + previousAction + '">' + (page === 0 ? 'Cancel' : icon('arrow-left', 15) + ' Back') + '</button>' +

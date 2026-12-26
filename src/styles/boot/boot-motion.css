@@ -17,9 +17,9 @@
   border: 1px solid transparent;
   border-top-color: var(--rose-bright);
   border-right-color: var(--rose-bright);
-  animation: lexora-spin .85s linear infinite;
+  animation: dictionary-spin .85s linear infinite;
 }
-@keyframes lexora-spin { to { transform: rotate(360deg); } }
+@keyframes dictionary-spin { to { transform: rotate(360deg); } }
 @keyframes boot-pulse { 0%,100% { opacity: .45; } 50% { opacity: 1; } }
 
 .boot-layer.boot-is-exiting .boot-splash__content {

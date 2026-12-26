@@ -1,7 +1,8 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
 import { DEFAULT_APP_SETTINGS, DEFAULT_DICTIONARY_DISPLAY, normaliseDictionaryDisplay, normaliseInterfaceLanguage, normaliseInterfaceTextScale, normalisePartOfSpeechOptions, normaliseSmallTextFont } from '../domain/defaults';
 
-export const LOCAL_LIBRARY_KEY = 'lexora.library.v2';
+export const LOCAL_LIBRARY_KEY = 'personal-dictionary.library.v2';
+const LEGACY_LOCAL_LIBRARY_KEY = 'lexora.library.v2';
 
 export interface LocalLibraryState {
   version: 2;
@@ -20,7 +21,7 @@ export function createEmptyLocalLibrary(): LocalLibraryState {
 }
 
 export function readLocalLibrary(): LocalLibraryState {
-  const raw = localStorage.getItem(LOCAL_LIBRARY_KEY);
+  const raw = localStorage.getItem(LOCAL_LIBRARY_KEY) ?? localStorage.getItem(LEGACY_LOCAL_LIBRARY_KEY);
   if (!raw) return createEmptyLocalLibrary();
 
   let parsed: unknown;
@@ -79,4 +80,14 @@ export function writeLocalLibrary(state: LocalLibraryState): void {
   } catch {
     throw new Error('Your browser could not save the local library. Check available storage and site permissions.');
   }
+}
+
+/** Moves an existing library only after it has been read and saved successfully. */
+export function migrateLocalLibrary(): LocalLibraryState {
+  const hasCurrent = localStorage.getItem(LOCAL_LIBRARY_KEY) !== null;
+  const hasLegacy = localStorage.getItem(LEGACY_LOCAL_LIBRARY_KEY) !== null;
+  const state = readLocalLibrary();
+  if (!hasCurrent) writeLocalLibrary(state);
+  if (hasLegacy) localStorage.removeItem(LEGACY_LOCAL_LIBRARY_KEY);
+  return state;
 }

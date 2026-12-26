@@ -2,7 +2,7 @@ import '../styles/index.css';
 import { requireDictionaryMembership } from './hub-access';
 
 await window.SouthstarLanguage?.ready;
-window.SouthstarLanguage?.setProduct('lexora');
+window.SouthstarLanguage?.setProduct('dictionary');
 
 const rootElement = document.getElementById('app');
 if (!rootElement) throw new Error('The Personal Dictionary application root could not be found.');
@@ -13,7 +13,7 @@ const membershipAllowed = await requireDictionaryMembership(root);
 if (!membershipAllowed) {
   // Do not load the local library or initialize its editing interface while access is paused.
 } else {
-  const [{ LexoraApp }, { createLexoraStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
+  const [{ DictionaryApp }, { createDictionaryStore }, { cleanLegacyStorage }, { runBootSequence }] = await Promise.all([
     import('../app/app'),
     import('../data/factory'),
     import('../data/reset-legacy-storage'),
@@ -26,6 +26,6 @@ if (!membershipAllowed) {
   // Cleanup is deliberately non-blocking and runs only after membership has been verified.
   void cleanLegacyStorage().catch(() => undefined);
 
-  const app = new LexoraApp(root, createLexoraStore());
+  const app = new DictionaryApp(root, createDictionaryStore());
   void runBootSequence(app, root, bootLayer);
 }

@@ -1,6 +1,6 @@
 import type { AppSettings, Collection, Entry } from '../domain/types';
-import type { LexoraStore } from './ports/lexora-store';
-import type { LexoraStorageAdapter } from './ports/storage-adapter';
+import type { DictionaryStore } from './ports/lexora-store';
+import type { DictionaryStorageAdapter } from './ports/storage-adapter';
 import { LocalStorageAdapter } from './adapters/local-storage-adapter';
 
 /**
@@ -8,8 +8,8 @@ import { LocalStorageAdapter } from './adapters/local-storage-adapter';
  * The local adapter owns the complete persisted state; there are no hidden
  * fallbacks, sample-data seeds, or competing storage engines.
  */
-export class LexoraRepository implements LexoraStore {
-  constructor(private readonly storage: LexoraStorageAdapter = new LocalStorageAdapter()) {}
+export class DictionaryRepository implements DictionaryStore {
+  constructor(private readonly storage: DictionaryStorageAdapter = new LocalStorageAdapter()) {}
 
   init(): Promise<void> { return this.storage.init(); }
 

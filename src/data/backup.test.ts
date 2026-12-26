@@ -41,7 +41,7 @@ const collection: Collection = {
 
 function payload(overrides: Partial<BackupEnvelope> = {}): BackupEnvelope {
   return {
-    format: 'lexora-backup',
+    format: 'personal-dictionary-backup',
     schemaVersion: 1,
     exportedAt: '2026-01-01T00:00:00.000Z',
     entries: [entry],
@@ -54,13 +54,18 @@ function payload(overrides: Partial<BackupEnvelope> = {}): BackupEnvelope {
 function fileFor(value: unknown): File {
   const text = JSON.stringify(value);
   return {
-    name: 'lexora-backup.json',
+    name: 'personal-dictionary-backup.json',
     size: text.length,
     text: async () => text,
   } as File;
 }
 
 describe('backup validation', () => {
+  it('imports backups created by earlier versions and exports the current format', async () => {
+    const result = await parseBackup(fileFor(payload({ format: 'lexora-backup' })));
+    expect(result.format).toBe('personal-dictionary-backup');
+  });
+
   it('accepts a valid backup and normalises legacy dictionary defaults', async () => {
     const oldCollection = { id: collection.id, name: collection.name, entryIds: [entry.id] };
     const result = await parseBackup(fileFor(payload({ collections: [oldCollection as Collection] })));

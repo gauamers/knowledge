@@ -27,11 +27,11 @@ A prática e os ajustes são extensões separáveis. O núcleo mantém bibliotec
 
 ## Persistência
 
-A interface depende de LexoraStore, não de LexoraRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `lexora.library.v2`, preservada como identificador legado para compatibilidade. Entradas, colecções e preferências são gravadas no mesmo envelope.
+A interface depende de DictionaryStore, não de DictionaryRepository ou localStorage. O adaptador guarda toda a biblioteca numa única chave JSON versionada: `personal-dictionary.library.v2`, preservada como identificador legado para compatibilidade. Entradas, colecções e preferências são gravadas no mesmo envelope.
 
 Não há selecção automática entre IndexedDB, localStorage e memória; a instalação tem um único caminho de persistência. Não são inseridos dados de demonstração no primeiro arranque. Uma falha do armazenamento é apresentada explicitamente.
 
-A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo do Personal Dictionary, caches `lexora-shell-*` e Service Workers do escopo `/lexora/`. Nunca usa `localStorage.clear()`.
+A limpeza legada remove apenas chaves antigas conhecidas, o banco IndexedDB antigo do Personal Dictionary, caches `dictionary-shell-*` e Service Workers do escopo `/dictionary/`. Nunca usa `localStorage.clear()`.
 
 ## Arranque e diagnóstico
 
@@ -44,7 +44,7 @@ O watchdog fica no HTML inicial, fora do bundle principal. Assim, também conseg
 - O estado de ecrã fica centralizado em app-state.ts.
 - A falha de renderização de uma feature é isolada pelo FeatureRegistry.
 - Uma feature ausente é tratada como rota indisponível, não como erro fatal.
-- O armazenamento pode ser substituído através do contrato LexoraStore.
+- O armazenamento pode ser substituído através do contrato DictionaryStore.
 - O shell não depende de nenhuma feature específica além do contrato do registry.
 - O estado de pertença às colecções é guardado nas próprias colecções, não duplicado nas entradas.
 

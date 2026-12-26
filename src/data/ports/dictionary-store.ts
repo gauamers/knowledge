@@ -1,7 +1,7 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
 
 /** Application-facing contract; pages and controllers never depend on a storage engine. */
-export interface LexoraStore {
+export interface DictionaryStore {
   init(): Promise<void>;
   listEntries(): Promise<Entry[]>;
   getEntry(id: string): Promise<Entry | undefined>;

@@ -29,8 +29,8 @@
       .boot-spinner{position:relative;width:17px;height:17px;flex:0 0 auto;border-radius:50%}
       .boot-spinner::before,.boot-spinner::after{position:absolute;inset:0;border-radius:50%;content:""}
       .boot-spinner::before{border:1px solid rgba(240,233,229,.13)}
-      .boot-spinner::after{border:1px solid transparent;border-top-color:#e3a3bd;border-right-color:#e3a3bd;animation:lexora-spin .85s linear infinite}
-      @keyframes lexora-spin{to{transform:rotate(360deg)}}
+      .boot-spinner::after{border:1px solid transparent;border-top-color:#e3a3bd;border-right-color:#e3a3bd;animation:dictionary-spin .85s linear infinite}
+      @keyframes dictionary-spin{to{transform:rotate(360deg)}}
       .boot-message{max-width:min(65vw,340px);margin:0;overflow:hidden;color:#c5bcb7;font-size:clamp(12px,2.5vw,14px);letter-spacing:.015em;text-align:left;text-overflow:ellipsis;opacity:1;transform:translateY(0);transition:opacity .3s ease,transform .3s ease}
       .boot-progress{width:0;height:2px;overflow:hidden;border-radius:99px;background:#2b2726;opacity:0;transition:width .55s ease,opacity .45s ease,margin .45s ease}
       .boot-progress__fill{display:block;width:4%;height:100%;border-radius:inherit;background:#e3a3bd;transition:width .45s cubic-bezier(.2,.75,.25,1)}
@@ -121,21 +121,21 @@
         const clock = bootLayer?.querySelector('[data-boot-clock]');
         let messageIndex = 0;
 
-        window.__LEXORA_BOOT_STARTED_AT = startedAt;
+        window.__DICTIONARY_BOOT_STARTED_AT = startedAt;
 
         const reveal = (force = false) => {
           if (!bootLayer) return;
-          if (!force && (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED || window.__LEXORA_BOOT_TIMED_OUT)) return;
+          if (!force && (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED || window.__DICTIONARY_BOOT_TIMED_OUT)) return;
           if (bootLayer.classList.contains('is-visible')) return;
           bootLayer.classList.add('is-visible');
           bootLayer.setAttribute('aria-hidden', 'false');
-          window.__LEXORA_BOOT_SCREEN_SHOWN_AT = Date.now();
+          window.__DICTIONARY_BOOT_SCREEN_SHOWN_AT = Date.now();
         };
 
         window.setTimeout(() => reveal(), revealDelay);
 
         const messageTicker = window.setInterval(() => {
-          if (window.__LEXORA_BOOT_MANAGED || window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+          if (window.__DICTIONARY_BOOT_MANAGED || window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED) {
             window.clearInterval(messageTicker);
             return;
           }
@@ -144,7 +144,7 @@
         }, 3000);
 
         const watchdog = window.setInterval(() => {
-          if (window.__LEXORA_BOOT_COMPLETED || window.__LEXORA_BOOT_FAILED) {
+          if (window.__DICTIONARY_BOOT_COMPLETED || window.__DICTIONARY_BOOT_FAILED) {
             window.clearInterval(watchdog);
             window.clearInterval(messageTicker);
             return;
@@ -160,22 +160,22 @@
 
           window.clearInterval(watchdog);
           window.clearInterval(messageTicker);
-          window.__LEXORA_BOOT_TIMED_OUT = true;
-          window.__LEXORA_BOOT_FAILED = true;
-          window.__LEXORA_BOOT_ABORT?.();
+          window.__DICTIONARY_BOOT_TIMED_OUT = true;
+          window.__DICTIONARY_BOOT_FAILED = true;
+          window.__DICTIONARY_BOOT_ABORT?.();
           reveal(true);
           document.documentElement.classList.remove('is-booting');
 
           if (!bootLayer) return;
 
-          const managed = Boolean(window.__LEXORA_BOOT_MANAGED);
+          const managed = Boolean(window.__DICTIONARY_BOOT_MANAGED);
           const checking = bootLayer.querySelector('[data-boot-check][data-status="checking"]');
           const passedChecks = Array.from(bootLayer.querySelectorAll('[data-boot-check][data-status="passed"]'));
           const lastPassed = passedChecks.length ? passedChecks[passedChecks.length - 1] : null;
           const pending = bootLayer.querySelector('[data-boot-check][data-status="pending"]');
           const current = checking || pending;
           const stageMessage = message?.textContent || 'The main application bundle did not respond.';
-          const currentFile = managed ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts') : '/lexora/assets/*.js';
+          const currentFile = managed ? (current?.getAttribute('data-file') || 'src/bootstrap/boot-sequence.ts') : '/dictionary/assets/*.js';
           const currentDetail = managed
             ? (current?.querySelector('.boot-check__label')?.textContent || stageMessage)
             : 'The main application bundle did not start';

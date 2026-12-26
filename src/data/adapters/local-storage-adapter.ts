@@ -1,19 +1,18 @@
 import type { AppSettings, Collection, Entry } from '../../domain/types';
-import type { LexoraStorageAdapter } from '../ports/storage-adapter';
-import { readLocalLibrary, writeLocalLibrary } from '../local-library';
+import type { DictionaryStorageAdapter } from '../ports/storage-adapter';
+import { migrateLocalLibrary, readLocalLibrary, writeLocalLibrary } from '../local-library';
 
-export class LocalStorageAdapter implements LexoraStorageAdapter {
+export class LocalStorageAdapter implements DictionaryStorageAdapter {
   readonly mode = 'localstorage' as const;
 
   async init(): Promise<void> {
     if (typeof localStorage === 'undefined') {
       throw new Error('O armazenamento local não está disponível neste navegador.');
     }
-    const probe = '__lexora_storage_probe__';
+    const probe = '__dictionary_storage_probe__';
     localStorage.setItem(probe, 'ok');
     localStorage.removeItem(probe);
-    const state = readLocalLibrary();
-    if (!localStorage.getItem('lexora.library.v2')) writeLocalLibrary(state);
+    migrateLocalLibrary();
   }
 
   async listEntries(): Promise<Entry[]> { return readLocalLibrary().entries; }

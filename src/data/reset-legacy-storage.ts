@@ -2,7 +2,7 @@ const LEGACY_LOCAL_KEYS = [
   'knowledge.entries.v1',
   'knowledge.collections.v1',
   'knowledge.settings.v1',
-  '__lexora_storage_probe__',
+  '__dictionary_storage_probe__',
 ] as const;
 
 const LEGACY_DATABASE = 'knowledge-personal-lexicon';
@@ -39,7 +39,7 @@ function requestLegacyDatabaseRemoval(): Promise<boolean> {
 }
 
 /**
- * Removes only legacy Lexora-owned state. It never calls localStorage.clear()
+ * Removes only legacy application state. It never calls localStorage.clear()
  * and never touches unrelated applications on the same origin.
  */
 export async function cleanLegacyStorage(): Promise<StorageCleanupReport> {
@@ -61,7 +61,7 @@ export async function cleanLegacyStorage(): Promise<StorageCleanupReport> {
   if ('caches' in window) {
     try {
       const keys = await caches.keys();
-      const legacy = keys.filter((key) => key.startsWith('lexora-shell-'));
+      const legacy = keys.filter((key) => key.startsWith('dictionary-shell-'));
       const removed = await Promise.all(legacy.map((key) => caches.delete(key)));
       cachesRemoved = removed.filter(Boolean).length;
     } catch {
@@ -73,7 +73,7 @@ export async function cleanLegacyStorage(): Promise<StorageCleanupReport> {
     try {
       const registrations = await navigator.serviceWorker.getRegistrations();
       const scoped = registrations.filter((registration) =>
-        new URL(registration.scope).pathname.startsWith('/lexora/'),
+        new URL(registration.scope).pathname.startsWith('/dictionary/'),
       );
       const removed = await Promise.all(scoped.map((registration) => registration.unregister()));
       serviceWorkersRemoved = removed.filter(Boolean).length;

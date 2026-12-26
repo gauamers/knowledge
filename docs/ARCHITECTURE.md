@@ -35,17 +35,17 @@ Personal Dictionary separa conteúdo lexical, persistência, coordenação de in
 
 ## Composição
 
-bootstrap/main.ts instancia LexoraApp e injecta LexoraStore através de createLexoraStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação comunica o progresso por um contrato tipado e não importa o ecrã de arranque.
+bootstrap/main.ts instancia DictionaryApp e injecta DictionaryStore através de createDictionaryStore(). boot-sequence.ts coordena verificações de módulos e etapas de inicialização. A aplicação comunica o progresso por um contrato tipado e não importa o ecrã de arranque.
 
 ## Persistência
 
-O repositório utiliza uma única chave versionada no localStorage: `lexora.library.v2`. O identificador legado é mantido para preservar bibliotecas existentes; não é o nome público actual do produto. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
+O repositório utiliza uma única chave versionada no localStorage: `personal-dictionary.library.v2`. Na primeira abertura, as bibliotecas existentes são migradas para a chave actual antes da remoção da origem. Entradas, colecções e preferências são gravadas no mesmo envelope JSON, reduzindo estados parcialmente escritos. A aplicação não cria dados de demonstração no primeiro arranque.
 
 Se o navegador recusar o armazenamento local, a falha é apresentada directamente. Não existe fallback silencioso para IndexedDB ou memória temporária.
 
 ## Limpeza de legado
 
-A rotina de migração remove somente chaves antigas conhecidas do produto, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `lexora-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
+A rotina de migração remove somente chaves antigas conhecidas do produto, solicita a remoção do banco IndexedDB legado `knowledge-personal-lexicon`, elimina caches `dictionary-shell-*` e anula Service Workers com escopo do projecto. Essa limpeza é não bloqueante e nunca utiliza `localStorage.clear()`.
 
 ## Publicação
 
