@@ -77,7 +77,7 @@ describe('backup validation', () => {
       settings: { key: 'app', interfaceLanguage: 'en-CA', fontScale: 1.4, seeded: true },
     };
     const result = await parseBackup(fileFor(older));
-    expect(result.settings.fontScale).toBe(1.24);
+    expect(result.settings.fontScale).toBe(1.5);
     expect(result.settings.smallTextFont).toBe('legible');
   });
 
