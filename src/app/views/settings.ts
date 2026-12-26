@@ -146,9 +146,9 @@ export function renderSettings(
       detailHeading('type', 'amber', 'INTERFACE & ACCESSIBILITY', 'Make the interface comfortable', 'These preferences apply to navigation, controls, labels, and application chrome. Dictionary content is configured separately.') +
       '<div class="settings-field"><span>INTERFACE TEXT SIZE</span>' +
       renderCustomSelect({ id: 'setting-font-scale', label: 'Interface text size', value: scale, attributes: 'data-setting-font', options: [
-        { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' },
+        { value: '0.9', label: 'Compact' }, { value: '1', label: 'Standard' }, { value: '1.12', label: 'Large' }, { value: '1.24', label: 'Extra large' }, { value: '1.5', label: '150%' }, { value: '1.75', label: '175%' }, { value: '2', label: '200%' },
       ] }) +
-      '<small>Scales the application interface without changing individual dictionary typography.</small></div>' +
+      '<small>Scales the application interface up to 200% without changing your browser zoom.</small></div>' +
       '<div class="settings-field"><span>INTERFACE TYPEFACE</span>' +
       renderCustomSelect({ id: 'setting-content-font', label: 'Interface typeface', value: settings.contentFont ?? 'system', attributes: 'data-setting-content-font', options: [
         { value: 'system', label: 'Device system (recommended)' }, { value: 'serif', label: 'Serif' }, { value: 'mono', label: 'Monospaced' },
