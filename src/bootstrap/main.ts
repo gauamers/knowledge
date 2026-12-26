@@ -1,6 +1,9 @@
 import '../styles/index.css';
 import { requireDictionaryMembership } from './hub-access';
 
+await window.SouthstarLanguage?.ready;
+window.SouthstarLanguage?.setProduct('lexora');
+
 const rootElement = document.getElementById('app');
 if (!rootElement) throw new Error('The DICTIONARY application root could not be found.');
 const root: HTMLElement = rootElement;
