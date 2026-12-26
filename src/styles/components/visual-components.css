@@ -56,7 +56,7 @@
 .select-field span, .settings-select span { color: var(--quiet); font-size: calc(8px * var(--reading-scale)); font-weight: 750; letter-spacing: .15em; }
 .select-field select, .settings-select select { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink-soft); font-size: calc(11px * var(--reading-scale)); }
 .select-field option, .settings-select option, .form-field option { background: #211e1d; color: var(--ink); }
-.filter-chip { display: inline-flex; height: 44px; align-items: center; gap: 8px; padding: 0 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: calc(11px * var(--reading-scale)); white-space: nowrap; }
+.filter-chip { display: inline-flex; min-width: 0; min-height: 44px; height: auto; max-width: 100%; align-items: center; gap: 8px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: calc(11px * var(--reading-scale)); line-height: 1.35; white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .filter-chip.is-active { border-color: rgba(207,136,165,.4); background: var(--rose-wash); color: var(--rose-bright); }
 .results-line { display: flex; justify-content: space-between; padding: 10px 2px 12px; color: var(--muted); font-size: calc(10px * var(--reading-scale)); }
 .results-line > span:last-child { color: var(--quiet); font-size: calc(8px * var(--reading-scale)); letter-spacing: .14em; }
@@ -71,7 +71,7 @@
 .dictionary-main strong { font-family: var(--serif); font-size: calc(20px * var(--reading-scale)); font-weight: 400; }
 .entry-meta { margin-top: 3px; color: var(--muted); font-size: calc(10px * var(--reading-scale)); }
 .entry-meta b { padding: 0 4px; color: var(--rose); font-weight: 400; }
-.entry-preview { max-width: 780px; margin-top: 6px; overflow: hidden; color: #a49a95; font-size: calc(11px * var(--reading-scale)); text-overflow: ellipsis; white-space: nowrap; }
+.entry-preview { max-width: 780px; min-width: 0; margin-top: 6px; color: #a49a95; font-size: calc(11px * var(--reading-scale)); line-height: 1.5; white-space: normal; overflow-wrap: break-word; word-break: normal; hyphens: auto; }
 .icon-button { display: inline-grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border: 1px solid transparent; border-radius: 9px; background: transparent; color: var(--muted); }
 .icon-button:hover { border-color: var(--line); background: var(--surface-soft); color: var(--ink); }
 .icon-button.is-active { color: var(--rose-bright); }

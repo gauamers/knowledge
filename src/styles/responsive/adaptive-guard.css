@@ -31,3 +31,18 @@ body{overflow-x:hidden;overflow-wrap:break-word;word-break:normal}
   .flashcard{min-height:260px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+/* Search and editing controls reflow before labels or actions become compressed. */
+.dictionary-toolbar{display:flex;min-width:0;flex-wrap:wrap;align-items:stretch}
+.dictionary-toolbar>.search-field--wide{flex:1 1 13rem;min-width:min(100%,12rem)}
+.dictionary-toolbar>.select-field{flex:1 1 9rem;min-width:0}
+:where(.editor-organization-details>summary,.editor-footer--app,.editor-step-navigation,.editor-step-chip,.filter-chip,.top-add){min-width:0;max-width:100%;flex-wrap:wrap;white-space:normal;overflow-wrap:break-word;word-break:normal}
+@media(max-width:560px){
+  .editor-footer--app{grid-template-columns:minmax(0,1fr);gap:10px}
+  .editor-footer--app>*{min-width:0;max-width:100%}
+  .editor-step-navigation{display:flex;align-items:stretch;gap:8px}
+  .editor-step-navigation>*{min-width:0;max-width:100%;flex:1 1 7rem}
+  .editor-organization-details>summary{align-items:flex-start;gap:8px}
+  .filter-chip{flex:0 1 auto}
+  .page-intro,.page-intro h1,.page-intro p{min-width:0;max-width:100%;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+}

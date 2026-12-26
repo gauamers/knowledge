@@ -731,7 +731,7 @@ html { color-scheme: dark; }
 .editor-organization-copy { display: grid; gap: 4px; }
 .editor-organization-copy strong { color: var(--ink); font-size: calc(12px * var(--reading-scale)); }
 .editor-organization-copy small { color: var(--muted); font-size: calc(10px * var(--reading-scale)); }
-.editor-organization-count { color: var(--muted); font-size: calc(10px * var(--reading-scale)); white-space: nowrap; }
+.editor-organization-count { color: var(--muted); font-size: calc(10px * var(--reading-scale)); white-space: normal; overflow-wrap: break-word; word-break: normal; }
 .editor-organization-details .collection-assignment { padding: 0 14px 14px; }
 .editor-footer--app {
   position: sticky;
@@ -1064,7 +1064,8 @@ html { color-scheme: dark; }
   color: var(--muted);
   font-size: calc(9px * var(--reading-scale));
   letter-spacing: .1em;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .flashcard {
   min-height: 440px;
@@ -1573,7 +1574,8 @@ input[type="radio"]:focus-visible {
 .editor-page-count {
   color: var(--muted);
   font-size: calc(10px * var(--reading-scale));
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 .editor-step-navigation + .entry-form {
   min-height: 0;
