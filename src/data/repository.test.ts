@@ -46,7 +46,7 @@ describe('Lexora single-store persistence', () => {
     await store.init();
 
     const settings = await store.getSettings();
-    expect(settings.fontScale).toBe(1.24);
+    expect(settings.fontScale).toBe(1.5);
     expect(settings.smallTextFont).toBe('legible');
   });
 
