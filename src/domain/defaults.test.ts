@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   INTERFACE_TEXT_SCALES,
   normaliseDictionaryDisplay,
+  normaliseInterfaceLanguage,
   normaliseInterfaceTextScale,
 } from './defaults';
 
@@ -22,5 +23,19 @@ describe('display scale compatibility', () => {
     expect(display.meaningScale).toBe(2);
     expect(display.exampleScale).toBe(2);
     expect(display.relationScale).toBe(2);
+  });
+});
+
+
+describe('interface locale compatibility', () => {
+  it('preserves each supported product locale', () => {
+    expect(normaliseInterfaceLanguage('en-CA')).toBe('en-CA');
+    expect(normaliseInterfaceLanguage('pt-BR')).toBe('pt-BR');
+    expect(normaliseInterfaceLanguage('es-AR')).toBe('es-AR');
+  });
+
+  it('falls back safely for unknown or malformed locales', () => {
+    expect(normaliseInterfaceLanguage('pt-PT')).toBe('en-CA');
+    expect(normaliseInterfaceLanguage(null)).toBe('en-CA');
   });
 });

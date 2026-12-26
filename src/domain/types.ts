@@ -5,6 +5,7 @@ export type LanguageCode = string;
 export type WritingDirection = 'auto' | 'ltr' | 'rtl';
 export type ContentFont = 'system' | 'serif' | 'mono';
 export type SmallTextFont = 'legible' | 'match';
+export type InterfaceLanguage = 'en-CA' | 'pt-BR' | 'es-AR';
 export type LineSpacing = 'compact' | 'normal' | 'relaxed';
 export type DictionarySortBy = 'alphabetical' | 'created' | 'updated' | 'meanings' | 'completeness';
 export type SortDirection = 'asc' | 'desc';
@@ -113,7 +114,7 @@ export interface Collection {
 
 export interface AppSettings {
   key: 'app';
-  interfaceLanguage: 'en-CA';
+  interfaceLanguage: InterfaceLanguage;
   fontScale: number;
   contentFont?: ContentFont;
   smallTextFont?: SmallTextFont;

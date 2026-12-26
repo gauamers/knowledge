@@ -1,6 +1,10 @@
-import type { AppSettings, ContentFont, DictionaryDisplaySettings, PartOfSpeechOption, SmallTextFont } from './types';
+import type { AppSettings, ContentFont, DictionaryDisplaySettings, InterfaceLanguage, PartOfSpeechOption, SmallTextFont } from './types';
 
 export const INTERFACE_TEXT_SCALES = [0.9, 1, 1.12, 1.24, 1.5, 1.75, 2] as const;
+
+export function normaliseInterfaceLanguage(value: unknown): InterfaceLanguage {
+  return value === 'pt-BR' || value === 'es-AR' || value === 'en-CA' ? value : 'en-CA';
+}
 
 export function normaliseInterfaceTextScale(value: unknown): number {
   const numeric = Number(value);

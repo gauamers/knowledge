@@ -81,6 +81,12 @@ describe('backup validation', () => {
     expect(result.settings.smallTextFont).toBe('legible');
   });
 
+  it('preserves the selected interface locale in a backup', async () => {
+    const saved = { ...payload(), settings: { ...DEFAULT_APP_SETTINGS, interfaceLanguage: 'pt-BR' as const } };
+    const result = await parseBackup(fileFor(saved));
+    expect(result.settings.interfaceLanguage).toBe('pt-BR');
+  });
+
   it('rejects malformed dictionaries instead of silently dropping them', async () => {
     await expect(parseBackup(fileFor(payload({ collections: [null as unknown as Collection] }))))
       .rejects.toThrow('invalid structure');
