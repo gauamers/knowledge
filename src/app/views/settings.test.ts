@@ -37,6 +37,8 @@ describe('appearance and accessibility settings', () => {
     expect(html).toContain('data-setting-high-contrast');
     expect(html).toContain('data-setting-high-secondary-contrast');
     expect(html).toContain('Dictionary content is configured separately.');
+    expect(html).toContain('200%');
+    expect(html).toContain('value="2"');
     expect(html).not.toContain('DEFAULT LANGUAGE FOR NEW ENTRIES');
     expect(html).not.toContain('BCP 47');
   });
