@@ -151,7 +151,9 @@
   font-size: clamp(calc(23px * var(--reading-scale)), calc(2.4vw * var(--reading-scale)), calc(31px * var(--reading-scale)));
   font-weight: 400;
   line-height: 1.08;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .collection-card__description {
   max-width: 450px;
@@ -255,7 +257,9 @@
   font-size: clamp(calc(38px * var(--reading-scale)), calc(5vw * var(--reading-scale)), calc(62px * var(--reading-scale)));
   font-weight: 400;
   letter-spacing: -.045em;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .collection-detail-heading > p {
   max-width: 660px;
@@ -313,7 +317,9 @@
 }
 .collection-entry-row .dictionary-main strong {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .collection-entry-row .entry-meta,
 .collection-entry-row .entry-preview {
@@ -609,7 +615,9 @@
   font-family: var(--lexical-font);
   font-size: calc(18px * var(--reading-scale));
   font-weight: 500;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .relation-page__nuance {
   margin-top: 5px;
@@ -679,7 +687,9 @@
   font-family: var(--serif);
   font-size: calc(32px * var(--reading-scale));
   font-weight: 400;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .relation-detail-header p {
   margin: 0;
@@ -972,7 +982,9 @@
   font-family: var(--lexical-font);
   font-size: calc(15px * var(--reading-scale));
   font-weight: 600;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 .relation-browser-item__labels {
   display: flex;

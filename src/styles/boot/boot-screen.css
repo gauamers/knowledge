@@ -202,7 +202,7 @@
   letter-spacing: -.025em;
   line-height: 1.18;
 }
-.boot-failure p { color: var(--ink-soft); font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+.boot-failure p { color: var(--ink-soft); font-size: 12px; line-height: 1.7; overflow-wrap: break-word; word-break: normal; hyphens: auto; }
 .boot-failure__description { margin: 13px 0 5px; }
 .boot-failure__last { margin: 0 0 12px; color: var(--muted) !important; font-size: 10px !important; }
 .boot-failure__diagnostic { width: 100%; padding: 11px 0; border-top: 1px solid var(--line-soft); border-bottom: 1px solid var(--line-soft); color: var(--muted); font-size: 10px; }

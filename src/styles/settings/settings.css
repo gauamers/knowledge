@@ -103,7 +103,7 @@
   }
   .settings-view .settings-intro h1 {
     max-width: 100%;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word; word-break: normal; hyphens: auto;
     line-height: 1.08;
   }
   .settings-panel--detail {
@@ -135,7 +135,7 @@
   }
   .settings-field > span {
     line-height: 1.45;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word; word-break: normal; hyphens: auto;
   }
   .settings-field select,
   .settings-field input {
@@ -144,7 +144,7 @@
     white-space: normal;
   }
   .type-preview p {
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word; word-break: normal; hyphens: auto;
   }
 }
 
@@ -251,7 +251,7 @@ body { line-height: var(--interface-line-height); }
 .type-preview__scripts p {
   margin: 0; color: var(--ink); font-family: var(--sans);
   font-size: calc(17px * var(--reading-scale));
-  line-height: var(--interface-line-height); overflow-wrap: anywhere;
+  line-height: var(--interface-line-height); overflow-wrap: break-word; word-break: normal; hyphens: auto;
 }
 @media (max-width: 560px) {
   .settings-view .settings-group__heading { font-size: calc(13px * var(--reading-scale)); }

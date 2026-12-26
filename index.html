@@ -23,7 +23,7 @@
       .boot-layer.boot-is-exiting::before{opacity:0}
       .boot-splash{position:relative;z-index:1;display:grid;width:100%;min-height:100svh;place-items:center;overflow:hidden;padding:28px 20px;text-align:center}
       .boot-splash__content{position:relative;display:flex;width:min(100%,610px);flex-direction:column;align-items:center;transform:translateY(-2vh)}
-      .boot-primary-line{position:relative;display:flex;width:100%;min-height:38px;align-items:center;justify-content:center;gap:15px;white-space:nowrap}
+      .boot-primary-line{position:relative;display:flex;width:100%;min-height:38px;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 15px;white-space:normal}
       .boot-primary-line::after{position:absolute;top:-65%;right:-20%;bottom:-65%;z-index:3;width:22%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),#fff,rgba(255,255,255,.62),transparent);content:"";opacity:0;pointer-events:none}
       .boot-splash__wordmark{color:#f0e9e5;font-family:Georgia,"Times New Roman",serif;font-size:16px;font-weight:700;letter-spacing:.27em;line-height:1;padding-left:.27em}
       .boot-spinner{position:relative;width:17px;height:17px;flex:0 0 auto;border-radius:50%}
@@ -52,7 +52,7 @@
       .boot-failure__content{width:min(100%,460px);text-align:left}
       .boot-failure__eyebrow{display:block;margin-bottom:15px;color:#d9847d;font-size:9px;font-weight:700;letter-spacing:.17em}
       .boot-failure h1{margin:0;font-family:Georgia,serif;font-size:clamp(25px,5vw,32px);font-weight:400;letter-spacing:-.025em;line-height:1.18}
-      .boot-failure p{color:#c5bcb7;font-size:12px;line-height:1.7;overflow-wrap:anywhere}
+      .boot-failure p{color:#c5bcb7;font-size:12px;line-height:1.7;overflow-wrap:break-word;word-break:normal;hyphens:auto}
       .boot-failure__description{margin:13px 0 5px}
       .boot-failure__last{margin:0 0 12px;color:#8b817d!important;font-size:10px!important}
       .boot-failure__diagnostic{width:100%;padding:11px 0;border-top:1px solid #2b2726;border-bottom:1px solid #2b2726;color:#8b817d;font-size:10px}

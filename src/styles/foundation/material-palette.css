@@ -1186,7 +1186,9 @@ html { color-scheme: dark; }
 }
 .custom-select__value {
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
   color: var(--ink);
 }
 .custom-select__chevron {
@@ -1249,7 +1251,9 @@ html { color-scheme: dark; }
   font-size: calc(12px * var(--reading-scale));
   line-height: 1.4;
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
   cursor: pointer;
   transition: background .14s ease, border-color .14s ease, color .14s ease;
 }
@@ -1264,7 +1268,9 @@ html { color-scheme: dark; }
   background: var(--blue-wash);
   color: var(--ink);
 }
-.custom-select__option-label { min-width: 0; overflow-wrap: anywhere; }
+.custom-select__option-label { min-width: 0; overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto; }
 .custom-select__option-mark {
   display: grid;
   width: 20px;

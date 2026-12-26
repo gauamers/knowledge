@@ -76,7 +76,9 @@
 /* Unicode and bidirectional content support. The interface remains Portuguese/LTR. */
 .lexical-text {
   unicode-bidi: isolate;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
   word-break: normal;
   text-align: start;
   font-family: var(--lexical-font);
@@ -93,7 +95,9 @@
   text-align: start;
 }
 .form-field textarea, .form-field input {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
 }
 
 
